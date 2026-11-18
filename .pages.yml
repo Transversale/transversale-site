@@ -159,7 +159,83 @@ content:
         type: rich-text
 
   # ==========================================
-  # 3. PARAMÈTRES & COORDONNÉES GLOBALES
+  # 3. AGENDA & CONCERTS (GESTION DIRECTE CMS)
+  # ==========================================
+  - name: events
+    label: Agenda & Concerts
+    type: collection
+    path: src/content/events
+    format: yaml-frontmatter
+    filename: "{fields.date}-{fields.slug}.md"
+    view:
+      primary: title
+      sort: date
+      order: asc
+      fields: [date, title, project, city]
+    fields:
+      - name: title
+        label: Intitulé de la date / du concert
+        type: string
+        required: true
+
+      - name: slug
+        label: Identifiant URL
+        type: string
+        required: true
+        pattern: "^[a-z0-9-]+$"
+
+      - name: date
+        label: Date de la représentation
+        type: date
+        required: true
+
+      - name: time
+        label: Heure (ex: 20:00)
+        type: string
+
+      - name: project
+        label: Projet associé
+        type: select
+        required: true
+        options:
+          values:
+            - Potlatch Orchestra
+            - "L'Épicerie Musicale"
+            - "Canti d'Acqua"
+            - Caliban et la Macrale
+            - Un Dimanche au Soleil
+            - Ateliers Voix et Rythmes
+            - "Lutherie Récup'"
+            - Balade Contes et Musique
+            - Uniforme Polyphonie
+            - IMANA
+            - Autre création
+
+      - name: venue
+        label: Salle / Lieu (ex: Kiosque du Parc d'Avroy)
+        type: string
+        required: true
+
+      - name: city
+        label: Ville (ex: Liège)
+        type: string
+        required: true
+
+      - name: ticket_url
+        label: Lien billetterie ou réservation (optionnel)
+        type: string
+
+      - name: free_entry
+        label: Entrée libre / Accès gratuit
+        type: boolean
+        default: false
+
+      - name: body
+        label: Note d'intention ou détails pratiques
+        type: rich-text
+
+  # ==========================================
+  # 4. PARAMÈTRES & COORDONNÉES GLOBALES
   # ==========================================
   - name: settings
     label: Coordonnées & Réglages
@@ -184,7 +260,4 @@ content:
         type: string
       - name: enterprise_number
         label: Numéro d'entreprise BCE
-        type: string
-      - name: google_sheet_agenda_url
-        label: URL CSV Google Sheets de l'Agenda
         type: string

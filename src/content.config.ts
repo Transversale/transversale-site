@@ -31,4 +31,19 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { news, projects };
+const events = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/events' }),
+  schema: z.object({
+    title: z.string(),
+    slug: z.string().optional(),
+    date: z.string().or(z.date()),
+    time: z.string().optional(),
+    project: z.string(),
+    venue: z.string(),
+    city: z.string(),
+    ticket_url: z.string().optional(),
+    free_entry: z.boolean().default(false),
+  }),
+});
+
+export const collections = { news, projects, events };

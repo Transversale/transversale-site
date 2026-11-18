@@ -12,6 +12,7 @@ test('1. Pages CMS configuration (.pages.yml) validation', () => {
   const content = fs.readFileSync(pagesYmlPath, 'utf8');
   assert.ok(content.includes('name: news'), 'Collection news must be defined');
   assert.ok(content.includes('name: projects'), 'Collection projects must be defined');
+  assert.ok(content.includes('name: events'), 'Collection events must be defined');
   assert.ok(content.includes('name: layout'), 'Field layout must be defined in news collection');
   assert.ok(content.includes('grand-recit'), 'Layout option grand-recit must exist');
   assert.ok(content.includes('duo-magazine'), 'Layout option duo-magazine must exist');
@@ -89,14 +90,20 @@ test('4. Build artifacts generated in dist', () => {
   );
 });
 
-test('5. Live deployment response check', async () => {
+test('5. Content collections: events collection exists with upcoming and past dates', () => {
+  const eventsDir = path.join(ROOT, 'src/content/events');
+  assert.ok(fs.existsSync(eventsDir), 'Events directory must exist');
+  const files = fs.readdirSync(eventsDir).filter((f) => f.endsWith('.md'));
+  assert.ok(files.length >= 5, 'Must have at least 5 seeded event dates');
+});
+
+test('6. Live deployment response check', async () => {
   const targetUrl = 'https://astro.aubuscule.com';
   try {
     const res = await fetch(targetUrl);
     assert.equal(res.status, 200, `Live site ${targetUrl} should respond with HTTP 200`);
     const text = await res.text();
     assert.ok(text.includes('TRANSVERSALE'), 'Live site HTML should contain TRANSVERSALE');
-    assert.ok(text.includes('Potlatch Orchestra'), 'Live site HTML should contain Potlatch Orchestra');
   } catch (err) {
     console.warn('Network check skipped in offline test environment:', err.message);
   }

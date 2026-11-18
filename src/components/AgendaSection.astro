@@ -1,98 +1,18 @@
 ---
-import settings from '../data/settings.json';
+import { getCollection } from 'astro:content';
 
-// In production, Astro or a client-side fetch can read the published CSV from Google Sheets:
-// const res = await fetch(settings.google_sheet_agenda_url);
-// For the POC, we demonstrate the CSV parsing algorithm + dynamic date filtering
-
-interface EventItem {
-  date: string;
-  time: string;
-  project: string;
-  title: string;
-  venue: string;
-  city: string;
-  ticketUrl?: string;
-  isPast?: boolean;
-}
-
-// Sample events dataset demonstrating upcoming vs past dynamic filtering
-const rawEvents: EventItem[] = [
-  {
-    date: "2026-06-21",
-    time: "18:00",
-    project: "Potlatch Orchestra",
-    title: "Concert de Solstice & Conduction Gestuelle",
-    venue: "Parc d'Avroy (Kiosque)",
-    city: "Liège",
-    ticketUrl: "https://transversale.be/reserver"
-  },
-  {
-    date: "2026-07-04",
-    time: "20:30",
-    project: "Canti d'Acqua",
-    title: "Polyphonies Nocturnes sur la Meuse",
-    venue: "Halte fluviale des Bateaux Mouches",
-    city: "Namur",
-    ticketUrl: "https://transversale.be/reserver"
-  },
-  {
-    date: "2026-07-18",
-    time: "14:00",
-    project: "Lutherie Récup'",
-    title: "Atelier Fabrique d'Instruments Sauvages",
-    venue: "Centre Culturel Les Chiroux",
-    city: "Liège",
-  },
-  {
-    date: "2026-08-12",
-    time: "16:00",
-    project: "Un Dimanche au Soleil",
-    title: "Sieste Musicale sous la Canopée",
-    venue: "Jardin Botanique",
-    city: "Liège",
-  },
-  {
-    date: "2026-09-25",
-    time: "20:00",
-    project: "Caliban et la Macrale",
-    title: "Représentation contée & résonances",
-    venue: "Maison de la Poésie",
-    city: "Amay",
-    ticketUrl: "https://transversale.be/reserver"
-  },
-  // Dates passées (démontre que l'ancien site avait 75% de dates expirées qui polluaient la page)
-  {
-    date: "2025-11-14",
-    time: "19:00",
-    project: "Uniforme Polyphonie",
-    title: "Création vocale contemporaine",
-    venue: "Église Saint-Barthélemy",
-    city: "Liège"
-  },
-  {
-    date: "2025-09-08",
-    time: "15:00",
-    project: "L'Épicerie Musicale",
-    title: "Concert acoustique au Marché de la Batte",
-    venue: "Quai Van Beneden",
-    city: "Liège"
-  },
-  {
-    date: "2025-06-20",
-    time: "20:00",
-    project: "Potlatch Orchestra",
-    title: "Session inaugurale de conduction",
-    venue: "Cour des Mineurs",
-    city: "Liège"
-  }
-];
+const allEvents = await getCollection('events');
 
 // Reference date for simulation (in production: new Date().toISOString().split('T')[0])
 const todayStr = "2026-05-01";
 
-const upcomingEvents = rawEvents.filter(e => e.date >= todayStr).sort((a, b) => a.date.localeCompare(b.date));
-const pastEvents = rawEvents.filter(e => e.date < todayStr).sort((a, b) => b.date.localeCompare(a.date));
+const upcomingEvents = allEvents
+  .filter((e) => e.data.date >= todayStr)
+  .sort((a, b) => a.data.date.localeCompare(b.data.date));
+
+const pastEvents = allEvents
+  .filter((e) => e.data.date < todayStr)
+  .sort((a, b) => b.data.date.localeCompare(a.data.date));
 
 function formatDate(iso: string) {
   const parts = iso.split('-');
@@ -109,32 +29,44 @@ function formatDate(iso: string) {
 <section id="agenda" class="agenda-section">
   <div class="container">
     <div class="section-header">
-      <span class="section-label">Calendrier & Concerts</span>
-      <h2 class="section-title">L'Agenda en Direct</h2>
+      <div class="section-header-top">
+        <span class="section-label">Calendrier & Représentations</span>
+        <a
+          href="https://app.pagescms.org/aubuscule/transversale-site/main/collection/events"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="badge badge-vermilion cms-link-pill"
+        >
+          Gérer les dates sur Pages CMS ↗
+        </a>
+      </div>
+      <h2 class="section-title">L'Agenda des Concerts</h2>
       <p class="section-intro">
-        Synchronisé automatiquement avec un tableur Google Sheets partagé. 
-        Les dates passées s'archivent d'elles-mêmes : votre calendrier reste toujours à jour sans aucune maintenance technique.
+        Géré directement dans votre espace Pages CMS (sans dépendre d'un tableur Google externe).
+        Les dates passées sont automatiquement archivées : votre calendrier reste toujours propre et à jour.
       </p>
     </div>
 
-    <!-- Info Banner Google Sheets -->
-    <div class="sheet-sync-card">
-      <div class="sheet-icon">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#10B981" stroke-width="2">
-          <path d="M 4 3 L 16 3 L 20 7 L 20 21 L 4 21 Z" />
-          <path d="M 16 3 L 16 7 L 20 7" />
-          <path d="M 8 11 L 16 11 M 8 15 L 16 15 M 8 19 L 13 19" />
+    <!-- Info Banner Pages CMS Agenda -->
+    <div class="cms-agenda-card">
+      <div class="cms-agenda-icon">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#EB1908" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
         </svg>
       </div>
-      <div class="sheet-info">
-        <strong>Fini les dates périmées sur le site :</strong>
+      <div class="cms-agenda-info">
+        <strong>Un seul outil pour tout votre site (Articles, Projets, Agenda) :</strong>
         <p>
-          Pour ajouter ou décaler une représentation, vous écrivez simplement dans votre feuille Google Sheets habituelle. 
-          Le filtre intelligent <code>date &gt;= aujourd'hui</code> classe automatiquement les concerts dans les prochaines dates.
+          Plus besoin de basculer sur un compte Google ou de maintenir un fichier Excel partagé. 
+          Dans Pages CMS, vous remplissez simplement le formulaire : date avec sélecteur de calendrier, projet rattaché en liste déroulante et lieu. 
+          Le filtre intelligent <code>date &gt;= aujourd'hui</code> s'occupe de tout classer à la seconde près.
         </p>
       </div>
-      <div class="sheet-badge">
-        <span class="badge badge-live">Sync Active</span>
+      <div class="cms-agenda-badge">
+        <span class="badge badge-live">100% Autonome</span>
       </div>
     </div>
 
@@ -143,7 +75,7 @@ function formatDate(iso: string) {
       <h3 class="events-group-title">Prochaines Représentations & Ateliers ({upcomingEvents.length})</h3>
 
       {upcomingEvents.map((evt) => {
-        const d = formatDate(evt.date);
+        const d = formatDate(evt.data.date);
         return (
           <div class="event-row">
             <div class="event-date-col">
@@ -154,25 +86,27 @@ function formatDate(iso: string) {
 
             <div class="event-main-col">
               <div class="event-project-badge">
-                <span class="badge">{evt.project}</span>
-                <span class="event-time">à {evt.time}</span>
+                <span class="badge">{evt.data.project}</span>
+                {evt.data.time && (
+                  <span class="event-time">à {evt.data.time}</span>
+                )}
               </div>
-              <h4 class="event-title">{evt.title}</h4>
+              <h4 class="event-title">{evt.data.title}</h4>
               <p class="event-venue">
                 <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
                   <path d="M 8 1 C 5 1 2.5 3.5 2.5 6.5 C 2.5 10.5 8 15 8 15 C 8 15 13.5 10.5 13.5 6.5 C 13.5 3.5 11 1 8 1 Z M 8 8.5 C 6.9 8.5 6 7.6 6 6.5 C 6 5.4 6.9 4.5 8 4.5 C 9.1 4.5 10 5.4 10 6.5 C 10 7.6 9.1 8.5 8 8.5 Z"/>
                 </svg>
-                {evt.venue}, <strong>{evt.city}</strong>
+                {evt.data.venue}, <strong>{evt.data.city}</strong>
               </p>
             </div>
 
             <div class="event-action-col">
-              {evt.ticketUrl ? (
-                <a href={evt.ticketUrl} class="btn btn-primary btn-sm">
+              {evt.data.ticket_url ? (
+                <a href={evt.data.ticket_url} class="btn btn-primary btn-sm">
                   Réserver / Infos →
                 </a>
               ) : (
-                <span class="badge">Accès libre</span>
+                <span class="badge">{evt.data.free_entry ? 'Entrée libre' : 'Sur place'}</span>
               )}
             </div>
           </div>
@@ -189,13 +123,13 @@ function formatDate(iso: string) {
 
       <div class="past-events-table">
         {pastEvents.map((evt) => {
-          const d = formatDate(evt.date);
+          const d = formatDate(evt.data.date);
           return (
             <div class="past-event-row">
               <span class="past-date">{d.day} {d.month} {d.year}</span>
-              <span class="past-project">{evt.project}</span>
-              <span class="past-title">{evt.title}</span>
-              <span class="past-city">{evt.venue} ({evt.city})</span>
+              <span class="past-project">{evt.data.project}</span>
+              <span class="past-title">{evt.data.title}</span>
+              <span class="past-city">{evt.data.venue} ({evt.data.city})</span>
             </div>
           );
         })}
@@ -211,36 +145,55 @@ function formatDate(iso: string) {
     border-bottom: 1px solid var(--color-sand-border);
   }
 
-  .sheet-sync-card {
+  .section-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .cms-link-pill {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.78rem;
+    transition: var(--transition);
+  }
+
+  .cms-link-pill:hover {
+    background: var(--color-vermilion);
+    color: #FFFFFF;
+  }
+
+  .cms-agenda-card {
     display: flex;
     align-items: center;
     gap: 1.25rem;
     padding: 1.25rem 1.5rem;
     background: var(--color-surface);
     border: 1px solid var(--color-sand-border);
-    border-left: 4px solid #10B981;
+    border-left: 4px solid var(--color-vermilion);
     border-radius: var(--radius-sm);
     margin-bottom: 2.5rem;
   }
 
-  .sheet-icon {
+  .cms-agenda-icon {
     flex-shrink: 0;
   }
 
-  .sheet-info {
+  .cms-agenda-info {
     flex: 1;
     font-size: 0.92rem;
     color: var(--color-ink-muted);
     line-height: 1.5;
   }
 
-  .sheet-info strong {
+  .cms-agenda-info strong {
     color: var(--color-earth-dark);
     display: block;
     margin-bottom: 0.2rem;
   }
 
-  .sheet-info code {
+  .cms-agenda-info code {
     font-family: var(--font-mono);
     font-size: 0.85rem;
     background: var(--color-sand-muted);
