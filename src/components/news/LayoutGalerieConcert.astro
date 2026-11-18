@@ -1,0 +1,219 @@
+---
+interface Props {
+  article: any;
+  Content: any;
+}
+
+const { article, Content } = Astro.props;
+const galleryImages = article.data.images || [
+  '/images/news/canti-photo-1.svg',
+  '/images/news/canti-photo-2.svg',
+  '/images/news/canti-photo-3.svg'
+];
+---
+
+<article class="layout-galerie-concert">
+  <div class="container">
+    <header class="galerie-header">
+      <div class="galerie-badge-group">
+        <span class="badge badge-vermilion">Gabarit 3 • Galerie Concert</span>
+        <time class="galerie-date" datetime={article.data.date}>
+          {new Date(article.data.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+        </time>
+      </div>
+
+      <h1 class="galerie-title">{article.data.title}</h1>
+
+      {article.data.excerpt && (
+        <p class="galerie-lead">{article.data.excerpt}</p>
+      )}
+    </header>
+
+    <!-- Main Hero Shot -->
+    {article.data.cover_image && (
+      <figure class="galerie-hero-fig">
+        <img
+          src={article.data.cover_image}
+          alt={article.data.title}
+          class="galerie-hero-img"
+        />
+        {article.data.caption && (
+          <figcaption class="galerie-caption">{article.data.caption}</figcaption>
+        )}
+      </figure>
+    )}
+
+    <!-- Multi-Photo Grid -->
+    <section class="photos-grid-section">
+      <h3 class="grid-subtitle">Instantanés de scène & Écoutes au fil de l'eau</h3>
+      <div class="gallery-grid">
+        {galleryImages.map((imgUrl: string, idx: number) => (
+          <div class="gallery-item">
+            <img src={imgUrl} alt={`Cliché ${idx + 1}`} class="gallery-shot" loading="lazy" />
+            <div class="gallery-overlay">
+              <span class="overlay-tag">Photo 0{idx + 1}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Narrative Prose -->
+    <div class="container-narrow galerie-prose-wrap">
+      <div class="galerie-prose">
+        <Content />
+      </div>
+
+      <div class="galerie-nav-footer">
+        <a href="/#actualites" class="btn btn-outline">
+          ← Retour aux 4 gabarits éditoriaux
+        </a>
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .layout-galerie-concert {
+    padding: 4rem 0 6rem;
+  }
+
+  .galerie-header {
+    max-width: 840px;
+    margin: 0 auto 3rem;
+    text-align: center;
+  }
+
+  .galerie-badge-group {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .galerie-date {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--color-ink-muted);
+  }
+
+  .galerie-title {
+    font-size: 2.85rem;
+    font-weight: 700;
+    color: var(--color-earth-dark);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.25rem;
+  }
+
+  .galerie-lead {
+    font-size: 1.25rem;
+    color: var(--color-ink-muted);
+    line-height: 1.6;
+  }
+
+  .galerie-hero-fig {
+    margin-bottom: 3.5rem;
+  }
+
+  .galerie-hero-img {
+    width: 100%;
+    max-height: 550px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 30px rgba(65, 46, 37, 0.08);
+  }
+
+  .galerie-caption {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--color-ink-muted);
+    text-align: center;
+    margin-top: 0.85rem;
+  }
+
+  .photos-grid-section {
+    margin-bottom: 4rem;
+  }
+
+  .grid-subtitle {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--color-earth-dark);
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .gallery-item {
+    position: relative;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--color-sand-muted);
+    border: 1px solid var(--color-sand-border);
+    aspect-ratio: 4/3;
+  }
+
+  .gallery-shot {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .gallery-item:hover .gallery-shot {
+    transform: scale(1.05);
+  }
+
+  .gallery-overlay {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 0.75rem;
+  }
+
+  .overlay-tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    background: rgba(65, 46, 37, 0.85);
+    color: var(--color-sand);
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .galerie-prose-wrap {
+    margin-top: 3rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--color-sand-border);
+  }
+
+  .galerie-prose {
+    font-size: 1.125rem;
+    line-height: 1.8;
+    color: var(--color-ink);
+  }
+
+  .galerie-prose :global(p) {
+    margin-bottom: 1.5rem;
+  }
+
+  .galerie-nav-footer {
+    margin-top: 3rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  @media (max-width: 768px) {
+    .galerie-title {
+      font-size: 2.1rem;
+    }
+    .gallery-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
