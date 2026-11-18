@@ -1,46 +1,45 @@
 ---
 import settings from '../data/settings.json';
+import about from '../data/about.json';
 ---
 
 <section id="a-propos" class="about-section">
   <div class="container">
     <div class="about-grid">
       <div class="about-text-col">
-        <span class="section-label">L'Association Sans But Lucratif</span>
-        <h2 class="section-title">À Propos de Transversale</h2>
+        <span class="section-label">{about.section_label}</span>
+        <h2 class="section-title">{about.title}</h2>
         
         <p class="about-lead">
-          Fondée à Liège, <strong>Transversale asbl</strong> œuvre au croisement de la création sonore d'avant-garde, 
-          du chant polyphonique populaire et de l'animation citoyenne.
+          {about.lead}
         </p>
 
         <p class="about-p">
-          Notre conviction est simple : la pratique musicale et vocale collective n'est pas un luxe réservé aux salles de concert feutrées. 
-          Elle constitue un outil d'émancipation politique et sensible, capable de recréer du lien là où le tissu social s'étiole.
+          {about.mission}
         </p>
 
         <div class="about-pillars">
           <div class="pillar-item">
             <span class="pillar-icon">◈</span>
             <div>
-              <strong>L'Espace Public comme Scène</strong>
-              <p>Jouer dans la rue, les parcs, les marchés et les lieux patrimoniaux sans barrière financière pour les auditeurs.</p>
+              <strong>{about.pillar_1_title}</strong>
+              <p>{about.pillar_1_desc}</p>
             </div>
           </div>
 
           <div class="pillar-item">
             <span class="pillar-icon">◈</span>
             <div>
-              <strong>La Voix Nue sans Amplification</strong>
-              <p>Redécouvrir la puissance acoustique naturelle du corps humain et la résonance des matières brutes.</p>
+              <strong>{about.pillar_2_title}</strong>
+              <p>{about.pillar_2_desc}</p>
             </div>
           </div>
 
           <div class="pillar-item">
             <span class="pillar-icon">◈</span>
             <div>
-              <strong>Transmission Radicale</strong>
-              <p>Des ateliers ouverts à tous, sans prérequis académique ni sélection élitiste, fondés sur l'écoute active.</p>
+              <strong>{about.pillar_3_title}</strong>
+              <p>{about.pillar_3_desc}</p>
             </div>
           </div>
         </div>

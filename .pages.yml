@@ -235,7 +235,77 @@ content:
         type: rich-text
 
   # ==========================================
-  # 4. PARAMÈTRES & COORDONNÉES GLOBALES
+  # 4. PAGE D'ACCUEIL (CONTENU HOME)
+  # ==========================================
+  - name: home
+    label: "Page d'Accueil (Home)"
+    type: file
+    path: src/data/home.json
+    format: json
+    fields:
+      - name: hero_badge
+        label: Badge d'introduction
+        type: string
+      - name: hero_title
+        label: Grand titre d'accroche (Hero)
+        type: string
+        required: true
+      - name: hero_lead
+        label: Texte de présentation principale
+        type: text
+        required: true
+      - name: cta_primary_label
+        label: Libellé bouton principal
+        type: string
+      - name: cta_secondary_label
+        label: Libellé bouton secondaire
+        type: string
+
+  # ==========================================
+  # 5. PAGE À PROPOS (VISION & MANIFESTE)
+  # ==========================================
+  - name: about
+    label: "Page À Propos"
+    type: file
+    path: src/data/about.json
+    format: json
+    fields:
+      - name: section_label
+        label: Surtitre de section
+        type: string
+      - name: title
+        label: Titre de la page
+        type: string
+        required: true
+      - name: lead
+        label: Paragraphe d'introduction
+        type: text
+        required: true
+      - name: mission
+        label: Texte de mission / manifeste
+        type: text
+        required: true
+      - name: pillar_1_title
+        label: "Pilier 1 - Titre"
+        type: string
+      - name: pillar_1_desc
+        label: "Pilier 1 - Description"
+        type: text
+      - name: pillar_2_title
+        label: "Pilier 2 - Titre"
+        type: string
+      - name: pillar_2_desc
+        label: "Pilier 2 - Description"
+        type: text
+      - name: pillar_3_title
+        label: "Pilier 3 - Titre"
+        type: string
+      - name: pillar_3_desc
+        label: "Pilier 3 - Description"
+        type: text
+
+  # ==========================================
+  # 6. PARAMÈTRES & COORDONNÉES GLOBALES
   # ==========================================
   - name: settings
     label: Coordonnées & Réglages
