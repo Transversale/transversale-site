@@ -1,0 +1,180 @@
+# Pages CMS Configuration (https://pagescms.org)
+# Architecture artisanale Aubuscule pour Transversale asbl
+
+media:
+  input: public/images
+  output: /images
+  extensions: [png, jpg, jpeg, webp, svg]
+
+content:
+  # ==========================================
+  # 1. ACTUALITÉS & ARTICLES
+  # ==========================================
+  - name: news
+    label: Actualités
+    type: collection
+    path: src/content/news
+    format: yaml-frontmatter
+    filename: "{fields.slug}.md"
+    view:
+      primary: title
+      sort: date
+      order: desc
+      fields: [title, date, layout]
+    fields:
+      - name: title
+        label: Titre de l'article
+        type: string
+        required: true
+
+      - name: slug
+        label: Identifiant URL (ex: residence-potlatch-2026)
+        type: string
+        required: true
+        pattern: "^[a-z0-9-]+$"
+
+      - name: date
+        label: Date de publication
+        type: date
+        required: true
+
+      - name: layout
+        label: Gabarit de mise en page éditoriale
+        type: select
+        required: true
+        default: grand-recit
+        options:
+          values:
+            - name: grand-recit
+              label: "1. Grand Récit (Format immersif plein écran)"
+            - name: duo-magazine
+              label: "2. Duo Magazine (Texte & Image côte à côte)"
+            - name: galerie-concert
+              label: "3. Galerie Concert (Grille de photos scéniques)"
+            - name: encart-action
+              label: "4. Encart Action (Annonce, billetterie, inscription)"
+
+      - name: excerpt
+        label: Résumé court (chapeau introductif)
+        type: text
+
+      - name: cover_image
+        label: Photo principale (glisser-déposer)
+        type: image
+
+      - name: caption
+        label: Légende ou crédit photo
+        type: string
+
+      - name: images
+        label: Photos supplémentaires (pour galerie ou duo)
+        type: image
+        list: true
+
+      - name: cta_label
+        label: "Libellé du bouton d'action (optionnel, ex: Réserver ma place)"
+        type: string
+
+      - name: cta_url
+        label: "Lien du bouton d'action (ex: https://billetterie...)"
+        type: string
+
+      - name: body
+        label: Contenu détaillé de l'article
+        type: rich-text
+
+  # ==========================================
+  # 2. PROJETS ARTISTIQUES (10 CRÉATIONS)
+  # ==========================================
+  - name: projects
+    label: Projets Artistiques
+    type: collection
+    path: src/content/projects
+    format: yaml-frontmatter
+    filename: "{fields.slug}.md"
+    view:
+      primary: title
+      fields: [title, category, order]
+    fields:
+      - name: title
+        label: Nom du projet
+        type: string
+        required: true
+
+      - name: slug
+        label: Identifiant URL
+        type: string
+        required: true
+        pattern: "^[a-z0-9-]+$"
+
+      - name: order
+        label: Ordre d'affichage
+        type: number
+        default: 1
+
+      - name: category
+        label: Discipline / Catégorie
+        type: string
+        required: true
+
+      - name: short_desc
+        label: Description courte (visible sur la carte fermée)
+        type: text
+        required: true
+
+      - name: cover_image
+        label: Image du projet
+        type: image
+
+      - name: contact_email
+        label: Email de contact / diffusion
+        type: string
+
+      - name: tags
+        label: Étiquettes / Mots-clés
+        type: select
+        list: true
+        options:
+          values:
+            - Polyphonie
+            - Improvisation
+            - Conte
+            - Pédagogie
+            - Écologie
+            - Espace public
+            - Tout public
+
+      - name: body
+        label: Présentation détaillée (visible en dépliant la carte)
+        type: rich-text
+
+  # ==========================================
+  # 3. PARAMÈTRES & COORDONNÉES GLOBALES
+  # ==========================================
+  - name: settings
+    label: Coordonnées & Réglages
+    type: file
+    path: src/data/settings.json
+    format: json
+    fields:
+      - name: site_title
+        label: Titre du site
+        type: string
+      - name: baseline
+        label: Signature artistique
+        type: string
+      - name: contact_email
+        label: Email officiel
+        type: string
+      - name: phone
+        label: Téléphone
+        type: string
+      - name: address
+        label: Adresse postale
+        type: string
+      - name: enterprise_number
+        label: Numéro d'entreprise BCE
+        type: string
+      - name: google_sheet_agenda_url
+        label: URL CSV Google Sheets de l'Agenda
+        type: string

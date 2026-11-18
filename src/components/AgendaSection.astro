@@ -1,0 +1,416 @@
+---
+import settings from '../data/settings.json';
+
+// In production, Astro or a client-side fetch can read the published CSV from Google Sheets:
+// const res = await fetch(settings.google_sheet_agenda_url);
+// For the POC, we demonstrate the CSV parsing algorithm + dynamic date filtering
+
+interface EventItem {
+  date: string;
+  time: string;
+  project: string;
+  title: string;
+  venue: string;
+  city: string;
+  ticketUrl?: string;
+  isPast?: boolean;
+}
+
+// Sample events dataset demonstrating upcoming vs past dynamic filtering
+const rawEvents: EventItem[] = [
+  {
+    date: "2026-06-21",
+    time: "18:00",
+    project: "Potlatch Orchestra",
+    title: "Concert de Solstice & Conduction Gestuelle",
+    venue: "Parc d'Avroy (Kiosque)",
+    city: "Liège",
+    ticketUrl: "https://transversale.be/reserver"
+  },
+  {
+    date: "2026-07-04",
+    time: "20:30",
+    project: "Canti d'Acqua",
+    title: "Polyphonies Nocturnes sur la Meuse",
+    venue: "Halte fluviale des Bateaux Mouches",
+    city: "Namur",
+    ticketUrl: "https://transversale.be/reserver"
+  },
+  {
+    date: "2026-07-18",
+    time: "14:00",
+    project: "Lutherie Récup'",
+    title: "Atelier Fabrique d'Instruments Sauvages",
+    venue: "Centre Culturel Les Chiroux",
+    city: "Liège",
+  },
+  {
+    date: "2026-08-12",
+    time: "16:00",
+    project: "Un Dimanche au Soleil",
+    title: "Sieste Musicale sous la Canopée",
+    venue: "Jardin Botanique",
+    city: "Liège",
+  },
+  {
+    date: "2026-09-25",
+    time: "20:00",
+    project: "Caliban et la Macrale",
+    title: "Représentation contée & résonances",
+    venue: "Maison de la Poésie",
+    city: "Amay",
+    ticketUrl: "https://transversale.be/reserver"
+  },
+  // Dates passées (démontre que l'ancien site avait 75% de dates expirées qui polluaient la page)
+  {
+    date: "2025-11-14",
+    time: "19:00",
+    project: "Uniforme Polyphonie",
+    title: "Création vocale contemporaine",
+    venue: "Église Saint-Barthélemy",
+    city: "Liège"
+  },
+  {
+    date: "2025-09-08",
+    time: "15:00",
+    project: "L'Épicerie Musicale",
+    title: "Concert acoustique au Marché de la Batte",
+    venue: "Quai Van Beneden",
+    city: "Liège"
+  },
+  {
+    date: "2025-06-20",
+    time: "20:00",
+    project: "Potlatch Orchestra",
+    title: "Session inaugurale de conduction",
+    venue: "Cour des Mineurs",
+    city: "Liège"
+  }
+];
+
+// Reference date for simulation (in production: new Date().toISOString().split('T')[0])
+const todayStr = "2026-05-01";
+
+const upcomingEvents = rawEvents.filter(e => e.date >= todayStr).sort((a, b) => a.date.localeCompare(b.date));
+const pastEvents = rawEvents.filter(e => e.date < todayStr).sort((a, b) => b.date.localeCompare(a.date));
+
+function formatDate(iso: string) {
+  const parts = iso.split('-');
+  const months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  const monthIdx = parseInt(parts[1], 10) - 1;
+  return {
+    day: parts[2],
+    month: months[monthIdx],
+    year: parts[0]
+  };
+}
+---
+
+<section id="agenda" class="agenda-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-label">Calendrier & Concerts</span>
+      <h2 class="section-title">L'Agenda en Direct</h2>
+      <p class="section-intro">
+        Synchronisé automatiquement avec un tableur Google Sheets partagé. 
+        Les dates passées s'archivent d'elles-mêmes : votre calendrier reste toujours à jour sans aucune maintenance technique.
+      </p>
+    </div>
+
+    <!-- Info Banner Google Sheets -->
+    <div class="sheet-sync-card">
+      <div class="sheet-icon">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#10B981" stroke-width="2">
+          <path d="M 4 3 L 16 3 L 20 7 L 20 21 L 4 21 Z" />
+          <path d="M 16 3 L 16 7 L 20 7" />
+          <path d="M 8 11 L 16 11 M 8 15 L 16 15 M 8 19 L 13 19" />
+        </svg>
+      </div>
+      <div class="sheet-info">
+        <strong>Fini les dates périmées sur le site :</strong>
+        <p>
+          Pour ajouter ou décaler une représentation, vous écrivez simplement dans votre feuille Google Sheets habituelle. 
+          Le filtre intelligent <code>date &gt;= aujourd'hui</code> classe automatiquement les concerts dans les prochaines dates.
+        </p>
+      </div>
+      <div class="sheet-badge">
+        <span class="badge badge-live">Sync Active</span>
+      </div>
+    </div>
+
+    <!-- Prochaines Dates -->
+    <div class="events-list">
+      <h3 class="events-group-title">Prochaines Représentations & Ateliers ({upcomingEvents.length})</h3>
+
+      {upcomingEvents.map((evt) => {
+        const d = formatDate(evt.date);
+        return (
+          <div class="event-row">
+            <div class="event-date-col">
+              <span class="date-day">{d.day}</span>
+              <span class="date-month">{d.month}</span>
+              <span class="date-year">{d.year}</span>
+            </div>
+
+            <div class="event-main-col">
+              <div class="event-project-badge">
+                <span class="badge">{evt.project}</span>
+                <span class="event-time">à {evt.time}</span>
+              </div>
+              <h4 class="event-title">{evt.title}</h4>
+              <p class="event-venue">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
+                  <path d="M 8 1 C 5 1 2.5 3.5 2.5 6.5 C 2.5 10.5 8 15 8 15 C 8 15 13.5 10.5 13.5 6.5 C 13.5 3.5 11 1 8 1 Z M 8 8.5 C 6.9 8.5 6 7.6 6 6.5 C 6 5.4 6.9 4.5 8 4.5 C 9.1 4.5 10 5.4 10 6.5 C 10 7.6 9.1 8.5 8 8.5 Z"/>
+                </svg>
+                {evt.venue}, <strong>{evt.city}</strong>
+              </p>
+            </div>
+
+            <div class="event-action-col">
+              {evt.ticketUrl ? (
+                <a href={evt.ticketUrl} class="btn btn-primary btn-sm">
+                  Réserver / Infos →
+                </a>
+              ) : (
+                <span class="badge">Accès libre</span>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+
+    <!-- Archives / Dates passées -->
+    <details class="past-events-disclosure">
+      <summary class="past-events-summary">
+        <span>Afficher les archives des représentations passées ({pastEvents.length} dates)</span>
+        <span class="past-toggle-icon">▾</span>
+      </summary>
+
+      <div class="past-events-table">
+        {pastEvents.map((evt) => {
+          const d = formatDate(evt.date);
+          return (
+            <div class="past-event-row">
+              <span class="past-date">{d.day} {d.month} {d.year}</span>
+              <span class="past-project">{evt.project}</span>
+              <span class="past-title">{evt.title}</span>
+              <span class="past-city">{evt.venue} ({evt.city})</span>
+            </div>
+          );
+        })}
+      </div>
+    </details>
+  </div>
+</section>
+
+<style>
+  .agenda-section {
+    padding: 5rem 0;
+    background: var(--color-sand-muted);
+    border-bottom: 1px solid var(--color-sand-border);
+  }
+
+  .sheet-sync-card {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-sand-border);
+    border-left: 4px solid #10B981;
+    border-radius: var(--radius-sm);
+    margin-bottom: 2.5rem;
+  }
+
+  .sheet-icon {
+    flex-shrink: 0;
+  }
+
+  .sheet-info {
+    flex: 1;
+    font-size: 0.92rem;
+    color: var(--color-ink-muted);
+    line-height: 1.5;
+  }
+
+  .sheet-info strong {
+    color: var(--color-earth-dark);
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  .sheet-info code {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    background: var(--color-sand-muted);
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+  }
+
+  .events-group-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-earth-dark);
+    margin-bottom: 1.25rem;
+  }
+
+  .events-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .event-row {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-sand-border);
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+  }
+
+  .event-row:hover {
+    border-color: var(--color-earth-light);
+    transform: translateX(4px);
+  }
+
+  .event-date-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 65px;
+    height: 65px;
+    background: var(--color-sand-muted);
+    border: 1px solid var(--color-sand-border);
+    border-radius: var(--radius-sm);
+    line-height: 1.1;
+    flex-shrink: 0;
+  }
+
+  .date-day {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--color-vermilion);
+  }
+
+  .date-month {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    color: var(--color-earth-dark);
+  }
+
+  .date-year {
+    font-size: 0.65rem;
+    color: var(--color-ink-light);
+  }
+
+  .event-main-col {
+    flex: 1;
+  }
+
+  .event-project-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .event-time {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-ink-muted);
+  }
+
+  .event-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--color-earth-dark);
+    margin-bottom: 0.25rem;
+  }
+
+  .event-venue {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    color: var(--color-ink-muted);
+  }
+
+  .event-action-col {
+    flex-shrink: 0;
+  }
+
+  /* Past events */
+  .past-events-disclosure {
+    background: var(--color-surface);
+    border: 1px solid var(--color-sand-border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1.25rem;
+  }
+
+  .past-events-summary {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-ink-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+  }
+
+  .past-events-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .past-events-disclosure[open] .past-toggle-icon {
+    transform: rotate(180deg);
+  }
+
+  .past-events-table {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-sand-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .past-event-row {
+    display: grid;
+    grid-template-columns: 120px 180px 1fr 1fr;
+    font-size: 0.85rem;
+    color: var(--color-ink-muted);
+    padding: 0.4rem 0;
+    border-bottom: 1px dashed var(--color-sand-border);
+  }
+
+  .past-date {
+    font-family: var(--font-mono);
+    color: var(--color-ink-light);
+  }
+
+  .past-project {
+    font-weight: 600;
+    color: var(--color-earth-dark);
+  }
+
+  @media (max-width: 768px) {
+    .event-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .past-event-row {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+  }
+</style>
