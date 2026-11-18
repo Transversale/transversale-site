@@ -6,6 +6,7 @@ category: Grand ensemble & Improvisation
 short_desc: Grand ensemble acoustique et laboratoire sonore réunissant musiciens
   professionnels et amateurs passionnés autour de partitions graphiques et de
   conduction intuitive.
+cover_image: /images/screenshot-2026-11-11_17-46-46.png
 contact_email: diffusion@transversale.be
 tags:
   - Improvisation
