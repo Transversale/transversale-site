@@ -4,7 +4,8 @@
 media:
   input: public/images
   output: /images
-  extensions: [png, jpg, jpeg, webp, svg]
+  rename: safe
+  categories: [image]
 
 content:
   # ==========================================
@@ -61,6 +62,9 @@ content:
       - name: cover_image
         label: Photo principale (glisser-déposer)
         type: image
+        options:
+          categories: [image]
+          rename: safe
 
       - name: caption
         label: Légende ou crédit photo
@@ -70,6 +74,9 @@ content:
         label: Photos supplémentaires (pour galerie ou duo)
         type: image
         list: true
+        options:
+          categories: [image]
+          rename: safe
 
       - name: cta_label
         label: "Libellé du bouton d'action (optionnel, ex: Réserver ma place)"
@@ -125,6 +132,9 @@ content:
       - name: cover_image
         label: Image du projet
         type: image
+        options:
+          categories: [image]
+          rename: safe
 
       - name: contact_email
         label: Email de contact / diffusion
