@@ -31,3 +31,4 @@ pnpm-debug.log*
 .taste-skill/
 shots/
 tools-tmp/
+.jury/
