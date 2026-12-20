@@ -1,0 +1,12 @@
+/* Reset minimal. Aucun parti pris visuel : le design vient à l'étape suivante. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
+img, svg { max-width: 100%; height: auto; }

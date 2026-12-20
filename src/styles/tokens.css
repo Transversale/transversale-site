@@ -1,0 +1,92 @@
+/* ==========================================================================
+   Design tokens — identité « Le Trait » (Transversale asbl)
+   Source : brand kit /transversale-brandkits (palette, fontes). Aucune valeur
+   inventée : la palette de marque compte cinq couleurs, rien de plus.
+   Les noms « rôle » (--color-ink…) pointent vers la palette brute (--palette-*).
+   Utiliser les rôles dans les composants, jamais la palette brute directement.
+   ========================================================================== */
+
+:root {
+  /* ---- Palette brute (kit Le Trait) ---- */
+  --palette-prune: #4a1230;
+  --palette-vermillon: #e8361f;
+  --palette-orange: #ff9a1f;
+  --palette-sarcelle: #0b8f96;
+  --palette-blanc: #ffffff;
+
+  /* ---- Couleurs par rôle ---- */
+  --color-ink: var(--palette-prune); /* texte, lettrage, fonds sombres, boutons */
+  --color-paper: var(--palette-blanc); /* fond principal */
+  --color-accent-1: var(--palette-vermillon); /* la barre transversale, accents forts */
+  --color-accent-2: var(--palette-orange); /* dates, accents chauds sur prune */
+  --color-accent-3: var(--palette-sarcelle); /* contrepoint froid, repères */
+  --color-on-ink: var(--palette-blanc); /* texte sur fond prune */
+  --color-on-accent-1: var(--palette-blanc); /* grands titres seulement (4,2:1) */
+  --color-on-accent-2: var(--palette-prune); /* texte sur pastille orange (7:1) */
+  --color-on-accent-3: var(--palette-blanc); /* grands titres seulement (3,9:1) */
+
+  /* Contrastes WCAG indiqués par le kit :
+     blanc/prune 14,8:1 AAA · orange/prune 7,0:1 AA · prune/orange 7,0:1 AA
+     blanc/sarcelle 3,9:1 et blanc/vermillon 4,2:1 : AA grand texte (≥ 18 pt) uniquement. */
+
+  /* ---- Familles de fontes (auto-hébergées, voir fonts.css) ---- */
+  --font-display: 'Shrikhand', 'Georgia', serif; /* titres, affiches, accroches (400) */
+  --font-body: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif; /* texte (400), intertitres (700), boutons/nav/dates (800) */
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+  --font-weight-heavy: 800;
+
+  /* ---- Échelle typographique (fluide, rapport ~1.25) ---- */
+  --text-xs: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --text-sm: clamp(0.9375rem, 0.92rem + 0.1vw, 1rem);
+  --text-base: clamp(1.125rem, 1.09rem + 0.2vw, 1.25rem); /* Alegreya Sans est petite : 18–20 px */
+  --text-lg: clamp(1.25rem, 1.18rem + 0.4vw, 1.5rem);
+  --text-xl: clamp(1.5rem, 1.35rem + 0.8vw, 2rem);
+  --text-2xl: clamp(2rem, 1.7rem + 1.5vw, 3rem);
+  --text-3xl: clamp(2.5rem, 2rem + 2.6vw, 4.5rem);
+  --text-4xl: clamp(3.25rem, 2.4rem + 4.5vw, 7rem);
+
+  --leading-tight: 1;
+  --leading-snug: 1.15;
+  --leading-normal: 1.5;
+  --tracking-tight: -0.015em;
+  --tracking-wide: 0.08em;
+
+  /* ---- Espacement (base 4 px) ---- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --gutter: clamp(1rem, 4vw, 6rem); /* marge latérale de page (kit : clamp(16px, 4vw, 100px)) */
+  --measure: 65ch; /* largeur de ligne confortable */
+  --container: 77.5rem; /* 1240 px, comme le kit */
+
+  /* ---- Rayons : le kit est « sharp » (angles droits) ---- */
+  --radius-none: 0;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-pill: 999px; /* pastilles rondes du kit */
+  --radius-default: var(--radius-none);
+
+  /* ---- Mouvement ---- */
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ---- Biais de la barre transversale (kit : −3° à −6°) ---- */
+  --bar-tilt: -4deg;
+
+  /* ---- Points de rupture (les media queries ne lisent pas les variables :
+         recopier les valeurs) ----
+     --bp-sm: 600px   (téléphone large)
+     --bp-md: 820px   (tablette portrait)
+     --bp-lg: 1100px  (tablette paysage / petit portable)
+     --bp-xl: 1440px  (grand écran)
+  */
+}
