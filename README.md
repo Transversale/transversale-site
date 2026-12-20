@@ -70,7 +70,7 @@ Quand on ajoute ou renomme un champ : modifier **les deux** — `src/lib/schemas
 
 ## Jetons de design
 
-`src/styles/tokens.css` (chargé par `Base.astro` avec `fonts.css` et `base.css`) vient du kit « Le Trait ».
+`src/styles/tokens.css` (chargé par `Base.astro` avec `fonts.css` et `site.css`) vient du kit « Le Trait ». C'est la **seule** source de couleurs et de typographie : `site.css` ne contient que des `var(--…)`.
 
 - **Palette brute** `--palette-*` : prune `#4a1230`, vermillon `#e8361f`, orange `#ff9a1f`, sarcelle `#0b8f96`, blanc `#ffffff` (les 5 couleurs du kit, rien d'autre).
 - **Rôles** `--color-ink`, `--color-paper`, `--color-accent-1/2/3`, `--color-on-*` : à utiliser dans les composants.
@@ -78,19 +78,39 @@ Quand on ajoute ou renomme un champ : modifier **les deux** — `src/lib/schemas
 - Échelle typographique `--text-xs … --text-4xl` (fluide), espacements `--space-1 … --space-10`, rayons (kit « sharp » : `--radius-default: 0`), mouvement, biais de la barre (`--bar-tilt`). Points de rupture en commentaire dans le fichier.
 - Contrastes WCAG du kit notés dans le fichier : blanc et vermillon/sarcelle seulement pour grands textes.
 
+## Mise en page : kit design-taste-frontend
+
+Le kit de mise en page (grille, sections d'un écran, en-tête, pied de page, mouvement au survol, un moment « la photo se développe ») est copié **tel quel** dans `public/assets/` et chargé comme fichiers simples avant le CSS d'Astro. Ne jamais l'éditer : `src/styles/site.css` relie ses variables (`--p-*`, `--t-*`, `--r-*`) aux jetons de `tokens.css` et règle les détails (cartes, héros, pied de page).
+
+- Trois fonds : blanc (`ground-base`), orange (`ground-surface`), prune (`ground-inverse`). Le texte courant (paragraphes) ne se pose pas sur l'orange en petit : le prune y fait 6,97 : 1, il y faut du grand (≥ 24 px).
+- Chaque section de l'accueil fait un ou deux écrans de haut ; les pages libres (Projets, pages à venir) utilisent `Page.astro` (pas de hauteur d'écran).
+- Vérifications (hors dépôt, `.taste-skill/` est ignoré) : `consistency.mjs`, `assets/layout/check.mjs`, `perf.mjs`, `gate.mjs` du skill, sur `dist/` après `npm run build`. Dérogations motivées : `.taste-skill/waivers.json` (adresse du siège et numéro BCE, voulus dans le pied de page).
+
 ## Structure
 
 ```
 src/
   assets/{brand,photos,partners}/
+  components/               # Header, Footer, Logo, Button, Section, SectionHead, EventCard, ProjectCard,
+                            # FeaturedBlock, FillPhoto, PartnerStrip, Barre, Page
   content/{projects,events,news,home,settings}/
-  layouts/Base.astro        # <head>, fontes, jetons, squelette
-  lib/{schemas,events,content}.ts
-  pages/{index.astro,projets/index.astro}   # HTML sémantique, sans design
-  styles/{tokens,fonts,base}.css
-test/content.test.js
+  layouts/Base.astro        # <head>, fontes, jetons, kit, en-tête, pied de page
+  lib/{schemas,events,content,clean,featured,markdown,nav,palette,typo}.ts
+  pages/{index.astro,projets,agenda,actualites,a-propos}/
+  styles/{tokens,fonts,site}.css
+public/assets/              # kit de mise en page (copie non modifiée)
+test/{content,helpers}.test.js
 .pages.yml  wrangler.jsonc
 ```
+
+### Accueil : d'où vient chaque bloc
+
+- **À la une** (carte posée sur la photo du héros) : `home.hero` (une actualité, un événement ou un texte libre) ; la photo est `home.hero.image`.
+- **Prochaines dates** : `events` à venir (les dates passées disparaissent seules), `home.agendaCount` (3 au plus), photo `home.agenda.image`.
+- **Projets** : les 9 fiches de `projects`, première photo de chaque fiche.
+- **Notre asbl** : `home.intro` (texte, missions, photo) et les partenaires marqués « sur l'accueil ».
+- **Programmateurs** : texte écrit dans `src/pages/index.astro`, photo `home.programmers.image`, contact `settings.email`.
+- Les textes encore marqués `TODO:` ne s'affichent jamais (`src/lib/clean.ts`).
 
 ## Contenus à compléter (`TODO:`)
 
