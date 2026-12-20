@@ -1,13 +1,42 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Page from '../../components/Page.astro';
 import Button from '../../components/Button.astro';
+import PartnerStrip from '../../components/PartnerStrip.astro';
+import { getHome, getSettings } from '../../lib/content.ts';
+import { typo } from '../../lib/typo.ts';
+
+const home = await getHome();
+const settings = await getSettings();
+const { intro } = home;
 ---
 
 <Base title="À propos" description="Transversale asbl : qui nous sommes, ce que nous faisons à Neder-over-Heembeek.">
-  <Page ground="surface">
+  <Page>
     <h1>À propos</h1>
-    <p class="page__lead">Cette page est en préparation. Notre présentation est déjà sur l’accueil.</p>
-    <div class="btn-row"><Button href="/#association" arrow>Lire notre présentation</Button></div>
+    <div class="grid about">
+      <div class="span-6 stack-4">
+        <p class="page__lead">{typo(intro.text)}</p>
+        <ul class="missions missions--stack">
+          {intro.missions.map((m) => (
+            <li>
+              <p class="missions__title">{typo(m.title)}</p>
+              <p>{typo(m.text)}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="btn-row"><Button href={`mailto:${settings.email}`} arrow>Écrire à Transversale</Button></div>
+      </div>
+      {intro.image && (
+        <figure class="span-6 start-7 about__photo">
+          <Image src={intro.image.src} alt={intro.image.alt} widths={[640, 960, 1280]} sizes="(min-width: 1024px) 628px, 100vw" loading="lazy" />
+        </figure>
+      )}
+    </div>
+    <div class="about__partners stack-4">
+      <p class="t-small">Avec le soutien de</p>
+      <PartnerStrip label="Partenaires" />
+    </div>
   </Page>
 </Base>

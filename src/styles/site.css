@@ -206,3 +206,11 @@ h4, .t-card { font-weight: var(--font-weight-bold); }
 .project { padding-block: var(--space-8); border-top: 1px solid var(--line); scroll-margin-top: calc(var(--nav) + var(--space-5)); }
 .project__media { display: grid; gap: var(--space-4); }
 .project__links { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+
+/* ---- 14. Agenda, actualités, à propos : le contenu des collections, posé dans la page ---- */
+.page__list { margin-top: var(--space-6); max-width: 60rem; }
+.missions--stack { grid-template-columns: 1fr; }
+.about__photo { margin: 0; overflow: hidden; align-self: start; }
+.about__photo > img { display: block; width: 100%; height: auto; }
+.about__partners { margin-top: var(--space-8); }
+@media (max-width: 1023px) { .about > .span-6 { grid-column: 1 / -1; } }
