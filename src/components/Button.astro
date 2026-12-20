@@ -1,0 +1,22 @@
+---
+// Bouton ou lien-bouton. Le style (plein / texte souligné) vient du kit : `data-buttons` sur <html>.
+interface Props {
+  href: string;
+  variant?: 'primary' | 'secondary';
+  /** Flèche dessinée après le libellé (bouton principal). */
+  arrow?: boolean;
+  xl?: boolean;
+  class?: string;
+}
+const { href, variant = 'primary', arrow = false, xl = false, class: className, ...rest } = Astro.props;
+---
+
+<a class:list={['btn', `btn--${variant}`, { 'btn--xl': xl }, className]} href={href} {...rest}>
+  <slot />
+  {arrow && (
+    <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+      <path class="m-arrow__stem" d="M1 6h8" />
+      <path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
+    </svg>
+  )}
+</a>

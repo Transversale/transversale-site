@@ -1,0 +1,23 @@
+---
+// Emplacement « À la une » : une actualité, un événement ou un texte libre (home.json → hero.source).
+// Reçoit l'entrée déjà normalisée (src/lib/featured.ts). Carte posée sur la photo du héros.
+// Le titre n'est pas un titre de section (le héros n'a que son h1) : un paragraphe en gros.
+import type { Featured } from '../lib/featured.ts';
+import Button from './Button.astro';
+import { typo } from '../lib/typo.ts';
+
+interface Props {
+  featured: Featured;
+  class?: string;
+}
+const { featured, class: className } = Astro.props;
+const { title, when, text, link } = featured;
+---
+
+<aside class:list={['featured', 'ly-float', 'ground-base', className]} aria-labelledby="featured-kicker">
+  <p class="featured__kicker" id="featured-kicker">À la une</p>
+  <p class="featured__title">{title}</p>
+  {when && <p class="featured__when">{when}</p>}
+  {text && <p class="featured__text">{text}</p>}
+  {link && <Button class="featured__link" href={link.url} variant="secondary" {...(/^https?:/.test(link.url) ? { rel: 'noopener' } : {})}>{typo(link.label)}</Button>}
+</aside>

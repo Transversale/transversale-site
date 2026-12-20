@@ -1,0 +1,32 @@
+---
+// Carte de projet : photo, discipline et titre ; le résumé s'affiche si `summary` est vrai.
+// Reçoit une entrée de la collection `projects` ; le lien mène à sa fiche sur la page Projets.
+// `tone` : le fond de la carte (blanc, orange ou prune clair), pour que les neuf cartes ne se répètent pas.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { typo } from '../lib/typo.ts';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  tone?: 'paper' | 'orange' | 'plum';
+  summary?: boolean;
+  /** Attribut `sizes` (selon la place de la carte dans la grille). */
+  sizes?: string;
+  class?: string;
+}
+const { project, tone = 'paper', summary = false, sizes = '(min-width: 1024px) 420px, (min-width: 640px) 360px, 240px', class: className } = Astro.props;
+const { title, discipline, images, summary: text } = project.data;
+const cover = images[0];
+const ground = { paper: 'ground-base', orange: 'ground-surface', plum: 'ground-inverse card--plum' }[tone];
+---
+
+<article class:list={['card', 'card--project', ground, className]}>
+  <div class="frame frame--photo card__media">
+    {cover && <Image class="frame__img" src={cover.src} alt={cover.alt} widths={[240, 420, 640, 860, 1280]} sizes={sizes} loading="lazy" />}
+  </div>
+  <div class="card__body">
+    <p class="card__tag">{typo(discipline)}</p>
+    <h3 class="card__title"><a class="card__link" href={`/projets/#${project.id}`}>{typo(title)}</a></h3>
+    {summary && <p class="card__text">{typo(text)}</p>}
+  </div>
+</article>

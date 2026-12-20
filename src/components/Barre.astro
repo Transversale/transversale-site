@@ -1,0 +1,15 @@
+---
+// La barre transversale au pinceau du logo, posée en biais (kit : −3° à −6°). Décorative.
+import vermillon from '../assets/brand/barre-vermillon.svg';
+import orange from '../assets/brand/barre-orange.svg';
+import blanche from '../assets/brand/barre-blanche.svg';
+
+interface Props {
+  tone?: 'vermillon' | 'orange' | 'blanche';
+  class?: string;
+}
+const { tone = 'vermillon', class: className } = Astro.props;
+const file = { vermillon, orange, blanche }[tone];
+---
+
+<img class:list={['barre', className]} src={file.src} width={file.width} height={file.height} alt="" aria-hidden="true" loading="lazy" />

@@ -1,0 +1,29 @@
+---
+// Titre de section : toujours le premier élément de la section (h2) ; une phrase d'introduction facultative.
+// Le slot `action` place un lien ou un bouton à droite du titre (même ligne que le kit : `section-head--split`).
+interface Props {
+  id: string;
+  title: string;
+  lead?: string;
+  class?: string;
+}
+const { id, title, lead, class: className } = Astro.props;
+const split = Astro.slots.has('action');
+---
+
+<div class:list={[split ? 'section-head section-head--split' : 'section-head', className]}>
+  {split ? (
+    <>
+      <div>
+        <h2 id={id}>{title}</h2>
+        {lead && <p>{lead}</p>}
+      </div>
+      <slot name="action" />
+    </>
+  ) : (
+    <>
+      <h2 id={id}>{title}</h2>
+      {lead && <p>{lead}</p>}
+    </>
+  )}
+</div>

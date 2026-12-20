@@ -1,0 +1,14 @@
+---
+// Page à contenu libre (hors écrans du kit) : le contenu s'écoule, sous l'en-tête fixe.
+interface Props {
+  ground?: 'base' | 'surface' | 'inverse';
+  class?: string;
+}
+const { ground = 'base', class: className } = Astro.props;
+---
+
+<div class:list={['page', `ground-${ground}`, className]}>
+  <div class="wrap">
+    <slot />
+  </div>
+</div>

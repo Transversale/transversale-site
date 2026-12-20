@@ -1,0 +1,31 @@
+---
+// Bande de logos de partenaires, avec le nom en texte quand il n'y a pas de logo.
+// Les données viennent de `settings.partners` (Pages CMS) ; `homeOnly` ne garde que `showOnHome`.
+import { Image } from 'astro:assets';
+import { getSettings } from '../lib/content.ts';
+
+interface Props {
+  homeOnly?: boolean;
+  /** Nom accessible de la liste */
+  label?: string;
+  class?: string;
+}
+const { homeOnly = false, label = 'Partenaires', class: className } = Astro.props;
+const settings = await getSettings();
+const partners = settings.partners.filter((p) => (homeOnly ? p.showOnHome : true) && (p.logo || !homeOnly));
+---
+
+<ul class:list={['partners', className]} aria-label={label}>
+  {partners.map((p) => {
+    const inner = p.logo ? (
+      <Image src={p.logo.src} alt={p.logo.alt} height={96} densities={[1, 2]} loading="lazy" class="partners__logo" />
+    ) : (
+      <span class="partners__name">{p.name}</span>
+    );
+    return (
+      <li class="partners__item">
+        {p.url ? <a href={p.url} rel="noopener">{inner}</a> : inner}
+      </li>
+    );
+  })}
+</ul>
