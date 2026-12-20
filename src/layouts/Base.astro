@@ -9,6 +9,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getSettings } from '../lib/content.ts';
 import { palette } from '../lib/palette.ts';
+import trait from '../assets/brand/barre-vermillon.svg';
 
 interface Props {
   title?: string;
@@ -38,8 +39,6 @@ const org = {
   ...(settings.foundedYear ? { foundingDate: String(settings.foundedYear) } : {}),
   address: {
     '@type': 'PostalAddress',
-    streetAddress: settings.address.street,
-    postalCode: settings.address.postalCode,
     addressLocality: settings.address.city,
     addressCountry: 'BE',
   },
@@ -48,7 +47,7 @@ const org = {
 ---
 
 <!doctype html>
-<html lang="fr" data-type="service" data-radius="sharp" data-buttons="block" data-motion>
+<html lang="fr" data-type="service" data-radius="sharp" data-buttons="block" data-motion style={`--trait: url(${trait.src})`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
