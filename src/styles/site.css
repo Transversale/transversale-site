@@ -1,0 +1,208 @@
+/* ==========================================================================
+   Site Transversale — adaptation du kit de mise en page (public/assets) à l'identité « Le Trait ».
+   Chargé APRÈS le kit : il relie les variables du kit (--p-*, --t-*, --r-*) aux jetons du projet
+   (tokens.css). Aucune couleur ni valeur de police n'est écrite ici : tout passe par var(--…).
+   Le kit lui-même n'est jamais modifié.
+   ========================================================================== */
+
+/* ---- 1. Palette : trois fonds du kit, cinq couleurs de marque ----
+   base    = blanc, texte prune          (--bg)
+   surface = orange, texte prune (7:1)   (.ground-surface : héros, bloc programmateurs)
+   inverse = prune, texte blanc (14,8:1) (.ground-inverse : projets, cartes d'événement)
+   Vermillon et sarcelle (4,2:1 et 3,9:1 avec du blanc) ne portent que de grands titres, la barre et des aplats. */
+:root {
+  --p-bg: var(--color-paper);
+  --p-surface: var(--color-accent-2);
+  --p-ink: var(--color-ink);
+  --p-muted: color-mix(in oklab, var(--color-ink) 82%, var(--color-paper));
+  --p-accent: var(--color-accent-1);
+  --p-accent-ink: var(--color-on-accent-1);
+  --p-action: var(--color-ink);
+  --p-action-ink: var(--color-on-ink);
+  --p-inv-bg: var(--color-ink);
+  --p-inv-surface: color-mix(in oklab, var(--color-ink) 88%, var(--color-paper));
+  --p-inv-ink: var(--color-on-ink);
+  --p-inv-muted: color-mix(in oklab, var(--color-on-ink) 84%, var(--color-ink));
+  --p-inv-accent: var(--color-accent-2);
+  --p-inv-accent-ink: var(--color-on-accent-2);
+  --p-inv-action: var(--color-accent-2);
+  --p-inv-action-ink: var(--color-on-accent-2);
+
+  /* ---- 2. Fontes et échelle : Shrikhand pour les titres, Alegreya Sans (petite) un cran plus grande ---- */
+  --font-text: var(--font-body);
+  --display-weight: var(--font-weight-regular);
+  --display-tracking: var(--tracking-tight);
+  --ly-scale: 0.84; /* Shrikhand est large : le titre du héros descend d'un cran (kit : --ly-scale) */
+  --t-label: var(--text-xs);
+  --t-small: var(--text-sm);
+  --t-body: var(--text-base);
+  --t-lead: var(--text-lg);
+  --t-card: var(--text-lg);
+  --t-h3: var(--text-xl);
+  --t-h2: clamp(1.75rem, 1.4rem + 1.6vw, 3rem); /* plus petit que le h1 du héros à toutes les largeurs */
+
+  /* ---- 3. Grille : marges et écarts de colonnes sont ceux du kit (--gut, --gutter) ---- */
+  --container: 77.5rem;
+}
+
+/* ---- 4. Angles droits (kit « sharp » du brand kit), boutons à peine adoucis ---- */
+html[data-radius] {
+  --r-sm: var(--radius-sm);
+  --r-md: var(--radius-none);
+  --r-lg: var(--radius-none);
+  --r-btn: var(--radius-sm);
+}
+
+/* ---- 5. Détails de fond ---- */
+.ground-surface .section-head > p, .ground-surface .section-head--split p { font-size: var(--text-xl); line-height: var(--leading-snug); } /* texte courant sur l'orange : en grand (le prune y fait 6,97:1) */
+.ground-surface { --muted: var(--ink); }          /* sur l'orange, le gris ne passe pas : le texte reste prune */
+.ground-surface .btn--primary { --action: var(--color-ink); --action-ink: var(--color-on-ink); }
+.ground-inverse { --line-strong: color-mix(in oklab, var(--color-on-ink) 32%, transparent); }
+.btn, .nav__link { font-weight: var(--font-weight-heavy); }   /* boutons, navigation : Alegreya Sans 800 (kit) */
+h4, .t-card { font-weight: var(--font-weight-bold); }
+
+/* ---- 6. En-tête ---- */
+.nav__logo { padding-block: var(--space-2); }
+.logo { display: block; width: auto; }
+.nav .logo { height: 40px; }
+.footer__logo { height: 44px; }
+@media (max-width: 639px) { .nav .logo { height: 30px; } }
+/* petit téléphone : le bouton de contact passe dans le menu (le libellé est trop long pour la barre à 320 px) */
+@media (max-width: 479px) {
+  .nav:not(.is-open) .nav__actions { display: none; }
+  .nav:not(.is-open) .nav__actions + .nav__toggle { margin-left: auto; }
+}
+
+/* ---- 7. Titres de section ---- */
+.section-head > h2 { text-wrap: balance; }
+.section-head--split > div > h2 { text-wrap: balance; }
+
+/* ---- 8. Héros : fond prune, titre orange, la photo à droite, la carte « à la une » posée dessus ---- */
+.hero__text > h1 { text-wrap: balance; }
+.hero.ground-inverse h1 { color: var(--color-accent-2); }
+.hero--split .hero__media { background: var(--color-ink); }
+.featured { gap: var(--space-2); padding: var(--space-5); width: min(22rem, calc(100% - 2 * var(--space-5))); border: 0; }
+.featured__kicker { font-size: var(--t-small); font-weight: var(--font-weight-heavy); letter-spacing: var(--tracking-wide); text-transform: none; color: var(--color-ink); margin: 0; }
+.featured__kicker::before { content: ""; display: inline-block; width: 1.6em; height: 0.28em; margin-right: var(--space-2); vertical-align: 0.2em; background: var(--color-accent-1); }
+.featured__title { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); line-height: var(--leading-snug); color: var(--color-ink); }
+.featured__when { margin: 0; font-weight: var(--font-weight-heavy); color: var(--color-ink); }
+.featured__text { margin: 0; font-size: var(--t-body); color: var(--color-ink); }
+.featured__link { margin-top: var(--space-2); align-self: flex-start; }
+@media (max-width: 1023px) {
+  .hero--split .hero__media .featured { position: absolute; }
+}
+
+/* ---- 9. Cartes : une seule recette, deux usages (événement, projet). Un seul visage pour tous les titres ---- */
+.card { --card-pad: var(--space-5); border: 0; position: relative; overflow: hidden; background: var(--bg); color: var(--ink); }
+.card .card__title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: var(--text-lg); line-height: var(--leading-snug); color: var(--ink); text-wrap: balance; }
+.card__title .card__link { display: inline-flex; align-items: center; min-height: 44px; width: auto; margin: 0; font: inherit; color: inherit; }
+.card__title .card__link:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.card__link::after { content: ""; position: absolute; inset: 0; }
+.card__link:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+.card:has(.card__link:focus-visible) { outline: 2px solid var(--action); outline-offset: 2px; }
+
+/* événement : la date en tuile orange, à gauche */
+.events { display: grid; gap: var(--space-4); }
+.card--event { flex-direction: row; gap: 0; padding: 0; min-height: 0; }
+.card .card__date { display: grid; align-content: center; gap: var(--space-1); flex: 0 0 clamp(9rem, 16vw, 11.5rem); margin: 0; padding: var(--space-5); background: var(--color-accent-2); color: var(--color-on-accent-2); }
+.card__day { display: block; font-family: var(--font-display); font-size: var(--t-stat); line-height: var(--leading-tight); letter-spacing: var(--tracking-tight); }
+.card__month { display: block; text-wrap: balance; font-weight: var(--font-weight-heavy); font-size: var(--text-lg); }
+.card--event .card__body { display: grid; align-content: center; gap: var(--space-2); padding: var(--space-5) var(--space-6); }
+.card__meta { margin: 0; font-weight: var(--font-weight-heavy); }
+.card__text { max-width: var(--measure); }
+.card--event .card__link { justify-self: start; }
+@media (max-width: 639px) {
+  .card--event { flex-direction: column; }
+  .card .card__date { flex: none; grid-auto-flow: column; justify-content: start; align-items: baseline; gap: var(--space-3); padding: var(--space-3) var(--space-5); }
+  .card--event .card__body { padding: var(--space-4) var(--space-5) var(--space-5); }
+}
+
+/* projet : la photo, la discipline, le nom ; trois fonds en rotation (blanc, orange, prune clair), trois cartes par rangée */
+.rows { display: grid; gap: var(--card-gap); min-height: 0; }
+@media (min-width: 1024px) {
+  main > .g2 > .wrap > .rows { align-self: stretch; flex: 1 1 auto; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .rows > .cards-row { min-height: 0; align-items: stretch; }
+}
+.card--project { padding: 0; gap: 0; }
+.card--plum { background: var(--p-inv-surface); }
+.card--project .card__media { --ratio: 52%; width: 100%; flex: 1 1 auto; max-height: 24rem; }
+.card__body { display: grid; gap: var(--space-1); padding: var(--space-4) var(--space-5) var(--space-5); }
+.card__tag { margin: 0; font-size: var(--t-small); font-weight: var(--font-weight-heavy); color: var(--ink); }
+.card--plum .card__tag { color: var(--color-accent-2); }
+.card--project .card__text { color: var(--ink); }
+
+
+/* sous 1024 px, les projets passent en rangées : la photo à gauche, le texte à droite */
+@media (max-width: 1023px) {
+  .card--project { flex-direction: row; align-items: stretch; }
+  .card--project .card__media { flex: 0 0 clamp(7.5rem, 34%, 15rem); width: auto; min-height: 7.5rem; --ratio: 0px; }
+  .card--project .card__body { align-content: start; flex: 1; min-width: 0; padding: var(--space-1) var(--space-4) var(--space-3); }
+}
+
+/* tablette et téléphone : les rangées de projets remplissent l'écran de leur groupe */
+@media (max-width: 1023px) {
+  .group > .cards-row, .rows > .cards-row { flex: 1 1 auto; grid-auto-rows: 1fr; align-items: stretch; }
+  main > .g2 > .wrap > .rows { align-self: stretch; flex: 1 1 auto; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 640px) and (max-width: 1023px) { .card--project .card__media { flex-basis: 38%; } }
+/* téléphone : titres de section plus courts, cartes de projet plus serrées, pied de page sans doublon du menu */
+@media (max-width: 639px) {
+  #projets .section-head > div > p { display: none; }
+  .card--project .card__body { padding: var(--space-1) var(--space-3) var(--space-2); }
+  .card--project .card__media { min-height: 6rem; }
+  .footer__logo { display: none; }
+  .footer .partners { gap: var(--space-3) var(--space-5); }
+  .partners__logo { height: 2.5rem; }
+}
+@media (max-width: 1023px) { #agenda .frame--fill { aspect-ratio: 5 / 2; } }
+
+/* ---- 9 bis. Colonnes à photo (agenda, programmateurs) : la photo prend toute la hauteur, sur téléphone un format 3:2 ---- */
+@media (max-width: 1023px) {
+  .frame--fill, .grid.fill > .frame--fill { aspect-ratio: 2 / 1; min-height: 0; height: auto; flex: 1 0 auto; }
+  .grid.fill:has(> .develop) { display: flex; flex-direction: column; gap: var(--space-6); }
+  .grid.fill > .develop { flex: 1 0 auto; }
+}
+/* téléphone : la présentation tient un peu plus d'un écran, la photo prend le reste des deux ; l'agenda tient sur un écran sans son introduction */
+@media (max-width: 639px) { #association { --hm: 2; } #agenda .section-head > p { display: none; } }
+/* sous 1280 px les sections grandissent avec leur contenu : un bloc .fill ne doit pas descendre sous sa hauteur */
+@media (max-width: 1279px) { main > .section > .wrap > .fill { flex: 1 0 auto; min-height: auto; } }
+/* programmateurs : le texte au-dessus, la photo en large dessous, jusqu'au pied de l'écran */
+.grid--stack { grid-template-rows: auto minmax(0, 1fr); }
+@media (max-width: 1023px) { .grid--stack { grid-template-rows: none; } }
+.programmers__text { display: grid; gap: var(--space-5); align-content: start; }
+
+/* ---- 10. Présentation ---- */
+.missions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+.missions li { display: grid; gap: var(--space-2); align-content: start; }
+.missions__title { margin: 0; font-family: var(--font-display); font-size: var(--text-lg); line-height: var(--leading-snug); color: var(--ink); }
+.missions p { margin: 0; font-size: var(--t-body); }
+@media (max-width: 639px) { .missions { grid-template-columns: 1fr; gap: var(--space-4); } }
+.develop { margin: 0; overflow: hidden; height: 100%; min-height: 0; }
+.develop > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 1023px) { .develop { height: auto; aspect-ratio: 2 / 1; } }
+
+/* ---- 11. Partenaires ---- */
+.footer .partners, .partners { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
+.partners__logo { display: block; width: auto; height: 3rem; max-width: 9rem; object-fit: contain; }
+.partners__name { font-weight: var(--font-weight-heavy); }
+.partners__item a { display: block; }
+
+/* ---- 12. Pied de page ---- */
+.footer--visit .footer__address { font-size: var(--text-xl); line-height: var(--leading-snug); }
+.footer__legal { align-items: center; }
+.footer__fine { font-size: var(--t-small); }
+.link-plain { font-weight: var(--font-weight-heavy); text-decoration: none; }
+.link-plain:hover { text-decoration: underline; text-underline-offset: 4px; }
+.footer .stack-4 > * + * { margin-top: var(--space-4); }
+.footer .footer__legal .footer__nav { margin: 0; padding: 0; border: 0; }
+
+/* ---- 13. Pages à contenu libre (hors écrans du kit) ---- */
+.page { padding: calc(var(--nav) + var(--space-8)) 0 var(--space-9); }
+.page > .wrap > h1 { font-size: var(--ly-h1); line-height: 1.02; margin-bottom: var(--space-5); max-width: 18ch; }
+.page__lead { font-size: var(--t-lead); max-width: var(--measure); }
+.page .btn-row { margin-top: var(--space-6); }
+.prose > * + * { margin-top: var(--space-4); }
+.prose { max-width: var(--measure); }
+.project { padding-block: var(--space-8); border-top: 1px solid var(--line); scroll-margin-top: calc(var(--nav) + var(--space-5)); }
+.project__media { display: grid; gap: var(--space-4); }
+.project__links { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }

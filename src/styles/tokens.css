@@ -63,7 +63,7 @@
   --space-8: 4rem;
   --space-9: 6rem;
   --space-10: 8rem;
-  --gutter: clamp(1rem, 4vw, 6rem); /* marge latérale de page (kit : clamp(16px, 4vw, 100px)) */
+  /* la marge latérale de page est celle du kit (--gut) ; --gutter, l'écart entre colonnes, vient aussi du kit */
   --measure: 65ch; /* largeur de ligne confortable */
   --container: 77.5rem; /* 1240 px, comme le kit */
 

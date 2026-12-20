@@ -114,13 +114,19 @@ export const homeSchema = (image: ImageFn) =>
     intro: z.object({
       text: z.string(),
       missions: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
+      /** Photo de la section « Qui sommes-nous ». */
+      image: picture(image).optional(),
     }),
+    /** Bloc « programmateurs » de l'accueil : la photo (le texte et le bouton sont dans le gabarit). */
+    programmers: z.object({ image: picture(image).optional() }).default({}),
+    /** Photo posée à côté des prochaines dates. */
+    agenda: z.object({ image: picture(image).optional() }).default({}),
     sections: z.object({
       agenda: z.boolean().default(true),
       projects: z.boolean().default(true),
       news: z.boolean().default(true),
       partners: z.boolean().default(true),
     }),
-    agendaCount: z.number().int().min(1).default(4),
+    agendaCount: z.number().int().min(1).max(3).default(3),
     newsCount: z.number().int().min(1).default(3),
   });

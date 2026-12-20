@@ -1,6 +1,7 @@
 // Accès au contenu côté pages (utilise le runtime Astro).
 import { getCollection, getEntry } from 'astro:content';
 import { byDateDesc, upcoming } from './events.ts';
+import { withRealTitle } from './clean.ts';
 
 export async function getSettings() {
   const entry = await getEntry('settings', 'settings');
@@ -22,11 +23,12 @@ export async function getProjects() {
 
 /** Événements à venir uniquement (les passés sont retirés à chaque build). */
 export async function getUpcomingEvents(now = new Date()) {
-  return upcoming(await getCollection('events'), now);
+  return upcoming(withRealTitle(await getCollection('events')), now);
 }
 
+/** Actualités, de la plus récente à la plus ancienne, sans les exemples encore marqués TODO. */
 export async function getNews() {
-  return byDateDesc(await getCollection('news'));
+  return byDateDesc(withRealTitle(await getCollection('news')));
 }
 
 /**

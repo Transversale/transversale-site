@@ -58,3 +58,30 @@ export function formatEventDates(e: { date: Date; endDate?: Date; dateNote?: str
   if (!e.endDate || dayString(e.endDate) === dayString(e.date)) return formatDate(e.date);
   return `du ${formatDate(e.date)} au ${formatDate(e.endDate)}`;
 }
+
+const MONTHS_SHORT = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const MONTHS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+/**
+ * Date en deux niveaux pour une carte : `big` (grand, ex. « 21–23 ») et `small` (ex. « décembre 2026 »).
+ * dateNote (texte libre, ex. « mai 2027 ») prime ; « mois année » se découpe en deux niveaux.
+ */
+export function eventDateBlock(e: { date: Date; endDate?: Date; dateNote?: string }): { big: string; small: string } {
+  if (e.dateNote) {
+    const m = e.dateNote.trim().match(/^(\p{L}+)\s+(\d{4})$/u);
+    return m ? { big: m[1], small: m[2] } : { big: e.dateNote.trim(), small: '' };
+  }
+  const d1 = e.date;
+  const d2 = e.endDate && dayString(e.endDate) !== dayString(d1) ? e.endDate : undefined;
+  const day = (d: Date) => String(d.getUTCDate());
+  const month = (d: Date) => d.getUTCMonth();
+  const year = (d: Date) => d.getUTCFullYear();
+  if (!d2) return { big: day(d1), small: `${MONTHS_LONG[month(d1)]} ${year(d1)}` };
+  if (month(d1) === month(d2) && year(d1) === year(d2)) {
+    return { big: `${day(d1)}\u2013${day(d2)}`, small: `${MONTHS_LONG[month(d1)]} ${year(d1)}` };
+  }
+  return {
+    big: `${day(d1)} ${MONTHS_SHORT[month(d1)]}\u2013${day(d2)} ${MONTHS_SHORT[month(d2)]}`,
+    small: year(d1) === year(d2) ? String(year(d1)) : `${year(d1)}\u2013${year(d2)}`,
+  };
+}
