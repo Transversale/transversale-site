@@ -5,7 +5,7 @@ summary: Transversale organise un mini-festival en mai 2027.
 template: annonce
 featured: true
 cta:
-  label: Nous contacter
+  label: Poser une question sur le festival
   url: mailto:info@transversale.be
 ---
 

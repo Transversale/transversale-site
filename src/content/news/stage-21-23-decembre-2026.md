@@ -5,7 +5,7 @@ summary: Transversale organise un stage du 21 au 23 décembre 2026.
 template: annonce
 featured: false
 cta:
-  label: Nous contacter
+  label: Poser une question sur le stage
   url: mailto:info@transversale.be
 ---
 

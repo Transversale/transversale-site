@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import Page from '../../components/Page.astro';
+import Button from '../../components/Button.astro';
+import { getSettings } from '../../lib/content.ts';
+
+const settings = await getSettings();
+---
+
+<Base title="Actualités" description="Les actualités de Transversale asbl.">
+  <Page ground="surface">
+    <h1>Actualités</h1>
+    <p class="page__lead">Cette page est en préparation. En attendant, écrivez-nous pour connaître les dernières nouvelles.</p>
+    <div class="btn-row"><Button href={`mailto:${settings.email}`} arrow>Écrire à Transversale</Button></div>
+  </Page>
+</Base>

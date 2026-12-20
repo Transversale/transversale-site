@@ -98,7 +98,8 @@ content:
                 label: Texte (si « Un texte libre »)
                 type: text
               - name: image
-                label: Photo (si « Un texte libre »)
+                label: Grande photo de l'accueil (à droite du titre)
+                description: Affichée quel que soit le choix ci-dessus.
                 component: picture
               - name: link
                 label: Lien (si « Un texte libre »)
@@ -119,6 +120,23 @@ content:
                 fields:
                   - { name: title, label: Titre, type: string, required: true }
                   - { name: text, label: Texte, type: text, required: true }
+              - name: image
+                label: Photo de la présentation
+                component: picture
+          - name: agenda
+            label: Bloc « prochaines dates »
+            type: object
+            fields:
+              - name: image
+                label: Photo à côté des dates
+                component: picture
+          - name: programmers
+            label: Bloc « programmateurs »
+            type: object
+            fields:
+              - name: image
+                label: Photo du bloc
+                component: picture
           - name: sections
             label: Sections affichées sur l'accueil
             type: object
@@ -127,7 +145,7 @@ content:
               - { name: projects, label: Aperçu des projets, type: boolean, default: true }
               - { name: news, label: Actualités, type: boolean, default: true }
               - { name: partners, label: Logos des partenaires, type: boolean, default: true }
-          - { name: agendaCount, label: Nombre de dates affichées, type: number, default: 4, options: { min: 1, max: 12 } }
+          - { name: agendaCount, label: Nombre de dates affichées (3 au plus), type: number, default: 3, options: { min: 1, max: 3 } }
           - { name: newsCount, label: Nombre d'actualités affichées, type: number, default: 3, options: { min: 1, max: 12 } }
 
       - name: events
