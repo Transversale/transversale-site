@@ -1,0 +1,308 @@
+# Pages CMS (https://pagescms.org) — interface d'édition de Transversale.
+# Les noms de champs correspondent aux schémas de src/lib/schemas.ts : si l'un change, changer l'autre.
+
+media:
+  - name: photos
+    label: Photos
+    input: src/assets/photos
+    output: ../../assets/photos # chemin relatif aux fichiers de src/content/<dossier>/, requis par astro:assets
+    categories: [image]
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+    maxsize: 10MB
+  - name: partners
+    label: Logos des partenaires
+    input: src/assets/partners
+    output: ../../assets/partners
+    categories: [image]
+    rename: safe
+    maxsize: 5MB
+
+settings:
+  content:
+    merge: true
+  commit:
+    templates:
+      create: "Contenu : ajout de {path}"
+      update: "Contenu : modification de {path}"
+      delete: "Contenu : suppression de {path}"
+      rename: "Contenu : renommage de {oldPath} en {newPath}"
+
+components:
+  # Photo + texte alternatif (obligatoire : accessibilité)
+  picture:
+    type: object
+    fields:
+      - name: src
+        label: Photo
+        type: image
+        required: true
+      - name: alt
+        label: Description de la photo (pour les personnes qui ne la voient pas)
+        description: "Décrire ce qu'on voit, en une phrase. Ex. : « Six musiciens posent devant une porte bleue. »"
+        type: string
+        required: true
+      - name: caption
+        label: Légende ou crédit (facultatif)
+        type: string
+  link:
+    type: object
+    fields:
+      - { name: label, label: Texte du lien, type: string, required: true }
+      - { name: url, label: Adresse (https://… ou mailto:…), type: string, required: true }
+
+content:
+  - name: contenu
+    label: Contenu du site
+    type: group
+    items:
+      - name: home
+        label: Page d'accueil
+        type: file
+        path: src/content/home/home.json
+        fields:
+          - name: hero
+            label: Emplacement « À la une »
+            type: object
+            fields:
+              - name: source
+                label: Que mettre à la une ?
+                type: select
+                default: auto
+                options:
+                  values:
+                    - { value: auto, label: "Automatique (la dernière actualité « à la une », sinon le prochain événement)" }
+                    - { value: news, label: Une actualité précise }
+                    - { value: event, label: Un événement précis }
+                    - { value: text, label: Un texte libre }
+              - name: news
+                label: Actualité (si « Une actualité précise »)
+                type: reference
+                options:
+                  collection: news
+                  value: "{path}"
+                  label: "{title}"
+                  search: title
+              - name: event
+                label: Événement (si « Un événement précis »)
+                type: reference
+                options:
+                  collection: events
+                  value: "{path}"
+                  label: "{title}"
+                  search: title
+              - name: title
+                label: Titre (si « Un texte libre »)
+                type: string
+              - name: text
+                label: Texte (si « Un texte libre »)
+                type: text
+              - name: image
+                label: Photo (si « Un texte libre »)
+                component: picture
+              - name: link
+                label: Lien (si « Un texte libre »)
+                component: link
+          - name: intro
+            label: Présentation
+            type: object
+            fields:
+              - name: text
+                label: Texte d'introduction
+                type: text
+                required: true
+              - name: missions
+                label: Nos missions
+                type: object
+                list:
+                  collapsible: { collapsed: true, summary: "{title}" }
+                fields:
+                  - { name: title, label: Titre, type: string, required: true }
+                  - { name: text, label: Texte, type: text, required: true }
+          - name: sections
+            label: Sections affichées sur l'accueil
+            type: object
+            fields:
+              - { name: agenda, label: Prochaines dates, type: boolean, default: true }
+              - { name: projects, label: Aperçu des projets, type: boolean, default: true }
+              - { name: news, label: Actualités, type: boolean, default: true }
+              - { name: partners, label: Logos des partenaires, type: boolean, default: true }
+          - { name: agendaCount, label: Nombre de dates affichées, type: number, default: 4, options: { min: 1, max: 12 } }
+          - { name: newsCount, label: Nombre d'actualités affichées, type: number, default: 3, options: { min: 1, max: 12 } }
+
+      - name: events
+        label: Agenda
+        type: collection
+        path: src/content/events
+        format: yaml-frontmatter
+        filename: "{primary}.md"
+        create:
+          label: Ajouter une date
+        view:
+          primary: title
+          fields: [title, date, place, featured]
+          sort: [date]
+          default:
+            sort: date
+            order: asc
+        fields:
+          - { name: title, label: Titre, type: string, required: true }
+          - name: date
+            label: Premier jour
+            description: Les dates passées disparaissent du site à la prochaine mise en ligne (chaque nuit).
+            type: date
+            required: true
+            options: { format: yyyy-MM-dd }
+          - name: endDate
+            label: Dernier jour (si l'événement dure plusieurs jours)
+            type: date
+            options: { format: yyyy-MM-dd }
+          - name: dateNote
+            label: Date à afficher à la place (facultatif)
+            description: "Seulement si la date n'est pas fixée. Ex. : « mai 2027 ». Laisser vide sinon."
+            type: string
+          - { name: time, label: Heure (ex. 20h00), type: string }
+          - { name: place, label: Lieu, type: string, required: true }
+          - { name: summary, label: Texte court, type: text }
+          - name: image
+            label: Photo
+            component: picture
+          - name: link
+            label: Lien (billetterie, infos…)
+            component: link
+          - name: project
+            label: Projet concerné
+            type: reference
+            options:
+              collection: projects
+              value: "{path}"
+              label: "{title}"
+              search: title
+          - name: featured
+            label: Mettre à la une
+            type: boolean
+            default: false
+
+      - name: news
+        label: Actualités
+        type: collection
+        path: src/content/news
+        format: yaml-frontmatter
+        filename: "{primary}.md"
+        create:
+          label: Ajouter une actualité
+        view:
+          primary: title
+          fields: [title, date, template, featured]
+          sort: [date]
+          default:
+            sort: date
+            order: desc
+        fields:
+          - { name: title, label: Titre, type: string, required: true }
+          - { name: date, label: Date de publication, type: date, required: true, options: { format: yyyy-MM-dd } }
+          - name: template
+            label: Mise en page
+            type: select
+            required: true
+            default: annonce
+            options:
+              values:
+                - { value: annonce, label: "Annonce — appel, billetterie, inscription (avec un bouton)" }
+                - { value: recit, label: "Récit — article de fond, bilan, rétrospective" }
+                - { value: galerie, label: "Galerie — retour en images" }
+                - { value: bref, label: "Brève — une ou deux phrases" }
+          - { name: summary, label: Chapeau (introduction courte), type: text }
+          - name: featured
+            label: Mettre à la une sur l'accueil
+            type: boolean
+            default: false
+          - name: image
+            label: Photo principale
+            component: picture
+          - name: gallery
+            label: Galerie de photos (mise en page « Galerie »)
+            component: picture
+            list: true
+          - name: cta
+            label: Bouton (mise en page « Annonce »)
+            component: link
+          - { name: body, label: Texte, type: rich-text }
+
+      - name: projects
+        label: Projets
+        type: collection
+        path: src/content/projects
+        format: yaml-frontmatter
+        filename: "{primary}.md"
+        create:
+          label: Ajouter un projet
+        view:
+          primary: title
+          fields: [title, discipline, order, active]
+          sort: [order]
+          default:
+            sort: order
+            order: asc
+        fields:
+          - { name: title, label: Nom du projet, type: string, required: true }
+          - { name: discipline, label: Type de projet (ex. Fanfare de rue), type: string, required: true }
+          - { name: summary, label: Résumé court (visible sur la carte), type: text, required: true }
+          - { name: order, label: Ordre d'affichage (1 = en premier), type: number, default: 100 }
+          - name: active
+            label: Afficher sur le site
+            description: Décocher pour masquer un projet terminé sans le supprimer.
+            type: boolean
+            default: true
+          - name: images
+            label: Photos
+            component: picture
+            list: true
+          - name: links
+            label: Liens (Facebook, vidéo, contact…)
+            component: link
+            list: true
+          - { name: body, label: Texte détaillé, type: rich-text }
+
+  - name: settings
+    label: Réglages du site
+    type: file
+    path: src/content/settings/settings.json
+    fields:
+      - { name: siteName, label: Nom du site, type: string, required: true }
+      - { name: legalName, label: Dénomination légale, type: string, required: true }
+      - { name: tagline, label: Phrase d'accroche (facultatif), type: string }
+      - { name: email, label: E-mail de contact, type: string, required: true }
+      - name: address
+        label: Adresse
+        type: object
+        fields:
+          - { name: street, label: Rue et numéro, type: string, required: true }
+          - { name: postalCode, label: Code postal, type: string, required: true }
+          - { name: city, label: Commune, type: string, required: true }
+          - { name: country, label: Pays, type: string, default: Belgique }
+      - { name: companyNumber, label: Numéro BCE, type: string }
+      - { name: foundedYear, label: Année de création, type: number }
+      - name: social
+        label: Réseaux sociaux
+        component: link
+        list: true
+      - name: partners
+        label: Partenaires
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: "{name}" }
+        fields:
+          - { name: name, label: Nom, type: string, required: true }
+          - { name: url, label: Site web, type: string }
+          - name: logo
+            label: Logo
+            type: object
+            fields:
+              - { name: src, label: Fichier du logo, type: image, options: { media: partners } }
+              - { name: alt, label: Description du logo, type: string }
+          - name: showOnHome
+            label: Afficher le logo sur l'accueil
+            description: La Ville de Bruxelles doit toujours être affichée.
+            type: boolean
+            default: false
