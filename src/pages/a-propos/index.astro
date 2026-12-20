@@ -3,7 +3,6 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Page from '../../components/Page.astro';
 import Button from '../../components/Button.astro';
-import PartnerStrip from '../../components/PartnerStrip.astro';
 import { getHome, getSettings } from '../../lib/content.ts';
 import { typo } from '../../lib/typo.ts';
 
@@ -33,10 +32,6 @@ const { intro } = home;
           <Image src={intro.image.src} alt={intro.image.alt} widths={[640, 960, 1280]} sizes="(min-width: 1024px) 628px, 100vw" loading="lazy" />
         </figure>
       )}
-    </div>
-    <div class="about__partners stack-4">
-      <p class="t-small">Avec le soutien de</p>
-      <PartnerStrip label="Partenaires" />
     </div>
   </Page>
 </Base>

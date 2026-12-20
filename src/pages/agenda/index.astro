@@ -10,7 +10,7 @@ const events = await getUpcomingEvents();
 ---
 
 <Base title="Agenda" description="L’agenda de Transversale : concerts, ateliers, stages et mini-festival.">
-  <Page ground="surface">
+  <Page>
     <h1>Agenda</h1>
     {events.length === 0 ? (
       <>
@@ -21,7 +21,7 @@ const events = await getUpcomingEvents();
       <>
         <p class="page__lead">Les prochains rendez-vous de Transversale, annoncés dès qu’ils sont confirmés.</p>
         <div class="events page__list">
-          {events.map((event) => <EventCard event={event} />)}
+          {events.map((event) => <EventCard event={event} as="h2" />)}
         </div>
       </>
     )}

@@ -8,8 +8,10 @@ import { shown } from '../lib/clean.ts';
 interface Props {
   event: CollectionEntry<'events'>;
   class?: string;
+  /** Niveau du titre : h3 sous une section (accueil), h2 sur la page Agenda. */
+  as?: 'h2' | 'h3';
 }
-const { event, class: className } = Astro.props;
+const { event, class: className, as: Heading = 'h3' } = Astro.props;
 const d = event.data;
 const date = eventDateBlock({ ...d, dateNote: shown(d.dateNote) });
 const title = shown(d.title);
@@ -27,7 +29,7 @@ const external = link && /^https?:/.test(link.url);
     </time>
   </p>
   <div class="card__body">
-    <h3 class="card__title">{title}</h3>
+    <Heading class="card__title">{title}</Heading>
     {meta && <p class="card__meta">{meta}</p>}
     {summary && <p class="card__text">{summary}</p>}
     {link && (
