@@ -1,0 +1,57 @@
+---
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import { getSettings } from '../lib/content.ts';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const settings = await getSettings();
+const { title, description = settings.tagline ?? 'Projets musicaux et artistiques à Neder-over-Heembeek (Bruxelles).' } = Astro.props;
+const fullTitle = title ? `${title} · ${settings.siteName}` : settings.siteName;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#4a1230" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/alegreya-sans-400-3a70.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/shrikhand-400-6252.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:site_name" content={settings.siteName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a href="#contenu">Aller au contenu</a>
+    <header>
+      <a href="/">{settings.siteName}</a>
+      <nav aria-label="Navigation principale">
+        <a href="/projets/">Projets</a>
+      </nav>
+    </header>
+    <main id="contenu">
+      <slot />
+    </main>
+    <footer>
+      <p>{settings.legalName}</p>
+      <address>
+        {settings.address.street}, {settings.address.postalCode} {settings.address.city}<br />
+        <a href={`mailto:${settings.email}`}>{settings.email}</a>
+      </address>
+      {settings.companyNumber && <p>N° BCE : {settings.companyNumber}</p>}
+    </footer>
+  </body>
+</html>

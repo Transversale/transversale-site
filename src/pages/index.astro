@@ -1,0 +1,112 @@
+---
+// Page d'accueil : HTML sémantique, volontairement sans mise en forme (preuve que les données circulent).
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { getHero, getHome, getNews, getProjects, getSettings, getUpcomingEvents } from '../lib/content.ts';
+import { formatDate, formatEventDates } from '../lib/events.ts';
+
+const home = await getHome();
+const settings = await getSettings();
+const hero = await getHero();
+const events = (await getUpcomingEvents()).slice(0, home.agendaCount);
+const news = (await getNews()).slice(0, home.newsCount);
+const projects = await getProjects();
+const homePartners = settings.partners.filter((p) => p.showOnHome && p.logo);
+---
+
+<Base>
+  {hero && (
+    <section aria-labelledby="a-la-une">
+      <h2 id="a-la-une">À la une</h2>
+      {hero.kind === 'text' ? (
+        <>
+          <h3>{hero.title}</h3>
+          {hero.text && <p>{hero.text}</p>}
+          {hero.link && <a href={hero.link.url}>{hero.link.label}</a>}
+        </>
+      ) : hero.kind === 'news' ? (
+        <article>
+          <h3>{hero.entry.data.title}</h3>
+          {hero.entry.data.summary && <p>{hero.entry.data.summary}</p>}
+          {hero.entry.data.image && <Image src={hero.entry.data.image.src} alt={hero.entry.data.image.alt} width={800} />}
+        </article>
+      ) : (
+        <article>
+          <h3>{hero.entry.data.title}</h3>
+          <p><time datetime={hero.entry.data.date.toISOString().slice(0, 10)}>{formatEventDates(hero.entry.data)}</time> · {hero.entry.data.place}</p>
+          {hero.entry.data.summary && <p>{hero.entry.data.summary}</p>}
+        </article>
+      )}
+    </section>
+  )}
+
+  <section aria-labelledby="intro">
+    <h2 id="intro">Qui sommes-nous</h2>
+    <p>{home.intro.text}</p>
+    <ul>
+      {home.intro.missions.map((m) => (
+        <li><strong>{m.title}</strong> — {m.text}</li>
+      ))}
+    </ul>
+  </section>
+
+  {home.sections.agenda && (
+    <section aria-labelledby="agenda">
+      <h2 id="agenda">Prochaines dates</h2>
+      {events.length === 0 ? (
+        <p>Aucune date annoncée pour le moment.</p>
+      ) : (
+        <ul>
+          {events.map((e) => (
+            <li>
+              <h3>{e.data.title}</h3>
+              <p>
+                <time datetime={e.data.date.toISOString().slice(0, 10)}>{formatEventDates(e.data)}</time>
+                {e.data.time && <> · {e.data.time}</>} · {e.data.place}
+              </p>
+              {e.data.summary && <p>{e.data.summary}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )}
+
+  {home.sections.projects && (
+    <section aria-labelledby="projets">
+      <h2 id="projets">Nos projets</h2>
+      <ul>
+        {projects.map((p) => (
+          <li><a href={`/projets/#${p.id}`}>{p.data.title}</a> — {p.data.discipline}</li>
+        ))}
+      </ul>
+      <p><a href="/projets/">Voir tous les projets</a></p>
+    </section>
+  )}
+
+  {home.sections.news && (
+    <section aria-labelledby="actus">
+      <h2 id="actus">Actualités</h2>
+      <ul>
+        {news.map((n) => (
+          <li>
+            <h3>{n.data.title}</h3>
+            <p><time datetime={n.data.date.toISOString().slice(0, 10)}>{formatDate(n.data.date)}</time> · gabarit « {n.data.template} »</p>
+            {n.data.summary && <p>{n.data.summary}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {home.sections.partners && (
+    <section aria-labelledby="partenaires">
+      <h2 id="partenaires">Avec le soutien de</h2>
+      <ul>
+        {homePartners.map((p) => (
+          <li><Image src={p.logo!.src} alt={p.logo!.alt} width={240} /></li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>
