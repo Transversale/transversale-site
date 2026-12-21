@@ -1,10 +1,11 @@
 /* Fontes du kit Le Trait, auto-hébergées (licence OFL). Latin uniquement. */
 @font-face {
-  font-family: 'Shrikhand';
+  font-family: 'Bricolage Grotesque';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 700 800;
+  font-stretch: 100%;
   font-display: swap;
-  src: url('/fonts/shrikhand-400-6252.woff2') format('woff2');
+  src: url('/fonts/bricolage-grotesque-ed5a.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Alegreya Sans';

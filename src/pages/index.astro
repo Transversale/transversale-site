@@ -10,6 +10,7 @@ import ProjectCard from '../components/ProjectCard.astro';
 import FeaturedBlock from '../components/FeaturedBlock.astro';
 import PartnerStrip from '../components/PartnerStrip.astro';
 import FillPhoto from '../components/FillPhoto.astro';
+import Barre from '../components/Barre.astro';
 import { getHero, getHome, getProjects, getSettings, getUpcomingEvents } from '../lib/content.ts';
 import { toFeatured } from '../lib/featured.ts';
 import { typo } from '../lib/typo.ts';
@@ -47,11 +48,11 @@ const heroTitle = `${projects.length} projets musicaux et artistiques à Bruxell
             <Button href="#agenda" arrow>Voir les prochaines dates</Button>
             <Button href="#projets" variant="secondary">Voir les projets</Button>
           </div>
-          <span class="hero__trait" aria-hidden="true"></span>
+          <Barre tone="orange" eager class="hero__trait" />
         </div>
         <div class="hero__media span-6 start-7">
           {heroImage && (
-            <Image src={heroImage.src} alt={heroImage.alt} widths={[640, 960, 1280, 1600]} sizes="(min-width: 1024px) 1000px, 100vw" loading="eager" fetchpriority="high" style="--ly-pos: 50% 40%" />
+            <Image class="photo-duo" src={heroImage.src} alt={heroImage.alt} widths={[640, 960, 1280, 1600]} sizes="(min-width: 1024px) 1000px, 100vw" loading="eager" fetchpriority="high" style="--ly-pos: 50% 40%" />
           )}
           {featured && <FeaturedBlock featured={featured} />}
         </div>
@@ -75,13 +76,14 @@ const heroTitle = `${projects.length} projets musicaux et artistiques à Bruxell
             <Button href="/agenda/">Voir tout l’agenda</Button>
           </div>
         </div>
-        {home.agenda.image && <FillPhoto class="span-6 start-7" image={home.agenda.image} position="50% 40%" />}
+        {home.agenda.image && <FillPhoto class="span-6 start-7" treatment="duo" image={home.agenda.image} position="50% 40%" />}
       </div>
     </Section>
   )}
 
   {home.sections.projects && (
     <Section id="projets" labelledby="projets-h" ground="inverse" g2>
+      <Barre slot="separator" tone="vermillon" class="zone-barre" />
       <div class="group">
         <SectionHead
           id="projets-h"
@@ -124,8 +126,11 @@ const heroTitle = `${projects.length} projets musicaux et artistiques à Bruxell
         )}
       </div>
       {home.intro.image && (
-        <figure class="develop span-6 start-7" data-moment="picture-develops">
+        <figure class="develop photo-barre span-6 start-7" data-moment="picture-develops">
           <Image src={home.intro.image.src} alt={home.intro.image.alt} widths={[640, 960, 1280, 1600]} sizes="(min-width: 1024px) 1000px, 1100px" loading="lazy" />
+          <span class="photo-barre__overlay" aria-hidden="true">
+            <Barre tone="vermillon" class="photo-barre__trait" />
+          </span>
         </figure>
       )}
     </div>
@@ -143,7 +148,7 @@ const heroTitle = `${projects.length} projets musicaux et artistiques à Bruxell
           <Button href={`mailto:${settings.email}`} arrow>Écrire à Transversale</Button>
         </div>
       </div>
-      {home.programmers.image && <FillPhoto class="span-12" image={home.programmers.image} sizes="(min-width: 640px) 1600px, 700px" position="50% 35%" />}
+      {home.programmers.image && <FillPhoto class="span-12 photo-barre--wide" treatment="barre" image={home.programmers.image} sizes="(min-width: 640px) 1600px, 700px" position="50% 35%" />}
     </div>
   </Section>
 </Base>

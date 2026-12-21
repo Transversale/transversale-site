@@ -1,6 +1,6 @@
 /* ==========================================================================
    Design tokens — identité « Le Trait » (Transversale asbl)
-   Source : brand kit /transversale-brandkits (palette, fontes). Aucune valeur
+   Source : brand kit /transversale-brandkits (palette, fontes, barre, traitement photo). Aucune valeur
    inventée : la palette de marque compte cinq couleurs, rien de plus.
    Les noms « rôle » (--color-ink…) pointent vers la palette brute (--palette-*).
    Utiliser les rôles dans les composants, jamais la palette brute directement.
@@ -30,7 +30,7 @@
      blanc/sarcelle 3,9:1 et blanc/vermillon 4,2:1 : AA grand texte (≥ 18 pt) uniquement. */
 
   /* ---- Familles de fontes (auto-hébergées, voir fonts.css) ---- */
-  --font-display: 'Shrikhand', 'Georgia', serif; /* titres, affiches, accroches (400) */
+  --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; /* titres, affiches, accroches (Bold 700 / ExtraBold 800 : alternative « éditoriale » du kit) */
   --font-body: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif; /* texte (400), intertitres (700), boutons/nav/dates (800) */
   --font-weight-regular: 400;
   --font-weight-bold: 700;
@@ -50,6 +50,7 @@
   --leading-snug: 1.15;
   --leading-normal: 1.5;
   --tracking-tight: -0.015em;
+  --tracking-display: -0.02em; /* titres en Bricolage Grotesque (kit : -0,02 em) */
   --tracking-wide: 0.08em;
 
   /* ---- Espacement (base 4 px) ---- */
@@ -81,6 +82,10 @@
 
   /* ---- Biais de la barre transversale (kit : −3° à −6°) ---- */
   --bar-tilt: -4deg;
+  --bar-ratio: 1600 / 110; /* proportions des fichiers barre-*.svg */
+
+  /* ---- Traitement photo : duotone Prune/Vermillon (filtre SVG #duo-transversale injecté par Base.astro) ---- */
+  --photo-duo: url('#duo-transversale');
 
   /* ---- Points de rupture (les media queries ne lisent pas les variables :
          recopier les valeurs) ----

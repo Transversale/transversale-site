@@ -1,6 +1,10 @@
 ---
 // Photo qui remplit la hauteur de sa colonne (cadre du kit : `.frame--fill`). L'alt vient du CMS.
+// `treatment` : les deux traitements du kit (« Traitement photographique »), jamais un troisième :
+//   - `duo`   : duotone Prune/Vermillon + barre orange, pour les visuels promotionnels (agenda, affiches) ;
+//   - `barre` : photo en couleurs naturelles signée par la barre vermillon, pour les reportages et dossiers.
 import { Image } from 'astro:assets';
+import Barre from './Barre.astro';
 
 interface Props {
   image: { src: ImageMetadata; alt: string };
@@ -8,10 +12,13 @@ interface Props {
   widths?: number[];
   class?: string;
   position?: string;
+  treatment?: 'duo' | 'barre';
 }
-const { image, sizes = '(min-width: 1024px) 1000px, 700px', widths = [640, 960, 1280, 1600], class: className, position } = Astro.props;
+const { image, sizes = '(min-width: 1024px) 1000px, 700px', widths = [640, 960, 1280, 1600], class: className, position, treatment } = Astro.props;
+const barTone = treatment === 'duo' ? 'orange' : treatment === 'barre' ? 'vermillon' : undefined;
 ---
 
-<div class:list={['frame frame--photo frame--fill', className]} style={position ? `--ly-pos: ${position}` : undefined}>
+<div class:list={['frame frame--photo frame--fill', { 'photo-duo': treatment === 'duo', 'photo-barre': !!treatment }, className]} style={position ? `--ly-pos: ${position}` : undefined}>
   <Image class="frame__img" src={image.src} alt={image.alt} widths={widths} sizes={sizes} loading="lazy" />
+  {barTone && <Barre tone={barTone} class="photo-barre__trait" />}
 </div>

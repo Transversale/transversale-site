@@ -7,9 +7,10 @@ import blanche from '../assets/brand/barre-blanche.svg';
 interface Props {
   tone?: 'vermillon' | 'orange' | 'blanche';
   class?: string;
+  eager?: boolean;
 }
-const { tone = 'vermillon', class: className } = Astro.props;
+const { tone = 'vermillon', class: className, eager = false } = Astro.props;
 const file = { vermillon, orange, blanche }[tone];
 ---
 
-<img class:list={['barre', className]} src={file.src} width={file.width} height={file.height} alt="" aria-hidden="true" loading="lazy" />
+<img class:list={['barre', className]} src={file.src} width={file.width} height={file.height} alt="" aria-hidden="true" loading={eager ? 'eager' : 'lazy'} decoding="async" />

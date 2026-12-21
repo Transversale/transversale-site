@@ -44,7 +44,10 @@ const year = new Date().getFullYear();
         </div>
       </div>
       <div class="footer__legal">
-        <a class="nav__logo" href="/" aria-label={`${settings.siteName}, accueil`}><Logo alt="" class="footer__logo" /></a>
+        <a class="footer__brand" href="/" aria-label={`${settings.siteName}, accueil`}>
+          <Logo shape="lockup" tone="color" alt="" class="footer__logo footer__logo--lockup" />
+          <Logo shape="mark" tone="color" alt="" class="footer__logo footer__logo--mark" />
+        </a>
         <nav class="footer__nav" aria-label="Plan du site">
           {NAV.map((item) => <a class="link-plain" href={item.href}>{item.label}</a>)}
         </nav>
