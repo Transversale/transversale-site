@@ -85,7 +85,7 @@ Quand on ajoute ou renomme un champ : modifier **les deux** — `src/lib/schemas
 
 - **Palette brute** `--palette-*` : prune `#4a1230`, vermillon `#e8361f`, orange `#ff9a1f`, sarcelle `#0b8f96`, blanc `#ffffff` (les 5 couleurs du kit, rien d'autre).
 - **Rôles** `--color-ink`, `--color-paper`, `--color-accent-1/2/3`, `--color-on-*` : à utiliser dans les composants.
-- **Fontes** : `--font-display` (Bricolage Grotesque 700/800, titres) et `--font-body` (Alegreya Sans 400/700/800), auto-hébergées dans `public/fonts/` avec `font-display: swap`.
+- **Fontes** : `--font-display` (Shrikhand 400, titres ; une seule graisse) et `--font-body` (Alegreya Sans 400/700/800), auto-hébergées dans `public/fonts/` avec `font-display: swap`.
 - Échelle typographique `--text-xs … --text-4xl` (fluide), espacements `--space-1 … --space-10`, rayons (kit « sharp » : `--radius-default: 0`), mouvement, biais de la barre (`--bar-tilt`). Points de rupture en commentaire dans le fichier.
 - Contrastes WCAG du kit notés dans le fichier : blanc et vermillon/sarcelle seulement pour grands textes.
 
