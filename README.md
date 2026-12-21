@@ -1,33 +1,44 @@
-# Transversale asbl — site (refonte v2)
+# Transversale asbl — site
 
-Site statique **Astro** édité avec **Pages CMS**, servi par **Cloudflare Workers (static assets)**.
-Français uniquement pour l'instant. Cette base contient les fondations (jetons de design, contenus, CMS,
-deux pages de preuve) : la mise en page et le design viennent à l'étape suivante.
+Site statique Astro de Transversale asbl, édité par l'équipe via Pages CMS et servi par Cloudflare Workers (static assets). Ce README s'adresse à la personne qui reprend le dépôt. Le site est en français uniquement.
 
-## Lancer le projet
+Démo en ligne : https://transversale.aubuscule.com. Dépôt : `github.com/Transversale/transversale-site`.
 
-Node ≥ 22.
+## Avant de commencer
+
+Node ≥ 22.12 (`engines` dans `package.json` ; `.nvmrc` indique 22).
 
 ```sh
 npm install
-npm run dev      # http://localhost:4321
-npm test         # schémas de contenu + filtrage des événements passés
+```
+
+## Commandes
+
+```sh
+npm run dev      # serveur de développement, http://localhost:4321
+npm test         # node --test test/ : schémas de contenu, filtrage des événements passés
 npm run build    # génère dist/
 npm run preview  # sert dist/
 ```
 
-Déploiement (pas encore fait, aucune route ni domaine configuré) : `npm run build && npx wrangler deploy`
-publiera `dist/` d'après `wrangler.jsonc` (`assets.directory = ./dist`). L'ancien workflow GitHub Actions
-a été supprimé : à recréer au moment de la mise en ligne.
+### Déploiement
 
-> **Dates passées** : le site est statique, un événement disparaît donc au **prochain build** après sa date.
-> Prévoir un déclencheur de build quotidien (cron GitHub Actions ou déploiement planifié) au moment de la mise en ligne.
+```sh
+npm run build && npx wrangler deploy
+```
+
+`wrangler.jsonc` publie `dist/` (`assets.directory`) sous le nom `transversale-site` et rattache le Worker au domaine personnalisé `transversale.aubuscule.com` (`routes`, `custom_domain: true`). `wrangler` n'est pas une dépendance du projet : `npx` le télécharge.
+
+- Il n'y a pas de workflow GitHub Actions dans le dépôt : le déploiement se lance à la main.
+- `astro.config.mjs` fixe `site: 'https://transversale.be'` (utilisé par `sitemap.xml`), pas le domaine de la démo. TODO(verify): le domaine de production définitif et la valeur de `site` à ce moment-là.
+
+> **Dates passées** : le site est statique, un événement disparaît donc au **prochain build** après sa date. Il faut un build quotidien (cron GitHub Actions ou déploiement planifié) pour que l'agenda reste à jour ; aucun n'est configuré. TODO(verify): où ce déclencheur sera hébergé.
 
 ## Où vit le contenu
 
 | Quoi | Où | Collection Astro |
 |---|---|---|
-| Projets (9) | `src/content/projects/*.md` | `projects` |
+| Projets (9, une page de détail chacun) | `src/content/projects/*.md` | `projects` |
 | Agenda | `src/content/events/*.md` | `events` |
 | Actualités | `src/content/news/*.md` | `news` |
 | Accueil (à la une, intro, sections) | `src/content/home/home.json` | `home` |
@@ -97,35 +108,41 @@ Le kit de mise en page (grille, sections d'un écran, en-tête, pied de page, mo
 ```
 src/
   assets/{brand,photos,partners}/
-  components/               # Header, Footer, Logo, Button, Section, SectionHead, EventCard, ProjectCard,
+  components/               # Header, Footer, Logo, Button, Section, SectionHead, EventCard, NewsCard, ProjectCard,
                             # FeaturedBlock, FillPhoto, PartnerStrip, Barre, Page
   content/{projects,events,news,home,settings}/
   layouts/Base.astro        # <head>, fontes, jetons, kit, en-tête, pied de page
   lib/{schemas,events,content,clean,featured,markdown,nav,palette,typo}.ts
-  pages/{index.astro,projets,agenda,actualites,a-propos}/
+  pages/
+    index.astro             # accueil
+    projets/index.astro     # liste des projets
+    projets/[slug].astro    # une page de détail par projet actif (slug = nom du fichier)
+    agenda/  actualites/  a-propos/  404.astro
+    robots.txt.ts  sitemap.xml.ts   # sitemap : les pages de la navigation (`nav.ts`), pas les fiches projet
   styles/{tokens,fonts,site}.css
-public/assets/              # kit de mise en page (copie non modifiée)
+public/{assets,fonts,favicon.svg,share.jpg}   # assets/ = kit de mise en page (copie non modifiée)
+docs/screenshots/           # captures de référence (accueil, projets, agenda, à propos…)
 test/{content,helpers}.test.js
-.pages.yml  wrangler.jsonc
+.pages.yml  wrangler.jsonc  astro.config.mjs
 ```
 
 ### Accueil : d'où vient chaque bloc
 
-- **Héros** (un écran entier) : le titre « Créer, transmettre, accompagner » reprend les trois missions ; l'accroche est `home.intro.text` (le texte réel du site actuel, repris tel quel de l'audit) ; la photo en duotone est `home.hero.image`. La carte **À la une** posée dessus vient de `home.hero` (une actualité, un événement ou un texte libre).
+- **Héros** (un écran entier) : le titre « Créer, transmettre, accompagner » reprend les trois missions ; l'accroche est `home.intro.text` ; la photo en duotone est `home.hero.image`. La carte **À la une** posée dessus vient de `home.hero` (une actualité, un événement ou un texte libre).
 - **Prochaines dates** : `events` à venir (les dates passées disparaissent seules), `home.agendaCount` (3 au plus), photo `home.agenda.image`.
-- **Projets** : un aperçu de 3 projets au plus, choisis dans `home.projects.featured` (Pages CMS : « Aperçu des projets ») pour montrer la variété ; le bouton mène à `/projets/` pour les 9 fiches. Titre, discipline et résumé viennent de la fiche (résumés = « Résumés courts » de l'audit).
+- **Projets** : un aperçu de 3 projets au plus, choisis dans `home.projects.featured` (Pages CMS : « Aperçu des projets ») ; le bouton mène à `/projets/`, dont chaque carte renvoie à la page de détail du projet. Titre, discipline et résumé viennent de la fiche.
 - **Notre asbl** : `home.intro.missions` et la photo `home.intro.image`, les partenaires marqués « sur l'accueil », un lien vers `/a-propos/`.
 - **Programmateurs** : appel à l'action de fin de page (pied de page), texte écrit dans `src/pages/index.astro`, contact `settings.email`.
-- Les textes encore marqués `TODO:` ne s'affichent jamais (`src/lib/clean.ts`).
+- Les textes marqués `TODO:` ne s'affichent jamais (`src/lib/clean.ts`, `src/lib/markdown.ts`). Un projet dont tout le corps est un TODO s'affiche donc avec son seul résumé.
 
 ## Contenus à compléter (`TODO:`)
 
-Recherche : `grep -rn "TODO" src/content`.
+Recherche : `grep -rn "TODO" src/content`. État vérifié :
 
-- **Mini-festival de mai 2027** (agenda et actualité) : date, lieu, programme, entrée libre/payante, photo. La date est un repère (1–31 mai) affiché « mai 2027 (TODO: date à confirmer) ».
-- **Stage du 21 au 23 décembre 2026** : lieu, public, contenu, inscription.
+- **Mini-festival de mai 2027** (agenda et actualité) : date, lieu, programme, entrée libre ou payante. La date est un repère (1–31 mai) affiché « mai 2027 » (la mention TODO est retirée à l'affichage).
+- **Stage du 21 au 23 décembre 2026** : lieu, public, contenu, inscription. Il disparaît de l'agenda au premier build après le 23 décembre.
 - **Textes détaillés** de 5 projets (seul le résumé existe) : Un Dimanche au Soleil, Ateliers Voix et Rythmes, Lutherie Récup', Balade Contes et Musique, IMANA.
-- **Photos** manquantes : aucune pour l'agenda ; les actualités « à la une » n'ont pas de photo.
-- **Réseaux sociaux** de Transversale (Facebook, Instagram…) : aucune adresse trouvée (celles de Potlatch Orchestra sont sur sa fiche).
-- **Sites web des partenaires** et logos de Maison de la Création et ITECO.
-- **Trois actualités d'exemple** (`exemple-recit`, `exemple-galerie`, `exemple-bref`) : à remplacer ou supprimer ; elles servent à concevoir les gabarits.
+- **Trois actualités d'exemple** (`exemple-recit`, `exemple-galerie`, `exemple-bref`) : titre en `TODO:`, donc masquées du site ; à remplacer ou supprimer, elles servent de modèles de gabarit.
+- **Photos** : aucun événement ni aucune actualité « à la une » n'a de photo (aucun champ `image` dans ces fichiers).
+- **Réseaux sociaux** de Transversale : `settings.social` est vide (ceux de Potlatch Orchestra sont sur sa fiche).
+- **Partenaires** : pas de logo pour Maison de la Création et ITECO ; aucun partenaire n'a de `url` (champ optionnel du schéma) dans `settings.json`.
