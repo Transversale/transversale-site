@@ -1,38 +1,38 @@
 ---
-// Accueil. Tout le contenu vient des collections (Pages CMS) ; seuls les titres, introductions et boutons sont écrits ici.
+// Accueil, exploration « parallaxe » : une suite de tableaux plein cadre (photos en duotone du kit) que la barre
+// transversale traverse. Tout le contenu vient des collections (Pages CMS) ; seuls les titres et boutons sont écrits ici.
+// Mouvement : CSS seul (src/styles/accueil.css), parallaxe par animations liées au défilement, rien si
+// prefers-reduced-motion.
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Section from '../components/Section.astro';
-import SectionHead from '../components/SectionHead.astro';
 import Button from '../components/Button.astro';
-import EventCard from '../components/EventCard.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import FeaturedBlock from '../components/FeaturedBlock.astro';
-import PartnerStrip from '../components/PartnerStrip.astro';
-import FillPhoto from '../components/FillPhoto.astro';
 import { getHero, getHome, getProjects, getSettings, getUpcomingEvents } from '../lib/content.ts';
 import { toFeatured } from '../lib/featured.ts';
+import { dayString, eventDateBlock } from '../lib/events.ts';
+import { shown } from '../lib/clean.ts';
 import { typo } from '../lib/typo.ts';
+import '../styles/accueil.css';
 
 const home = await getHome();
 const settings = await getSettings();
 const featured = toFeatured(await getHero());
 const events = (await getUpcomingEvents()).slice(0, home.agendaCount);
 const projects = await getProjects();
-// Aperçu : les projets choisis dans home.json, pas les premiers de la liste (voir « projects.featured »).
+// Aperçu : les projets choisis dans home.json (« projects.featured »), pas les premiers de la liste.
 const teaser = home.projects.featured
   .map((r) => projects.find((p) => p.id === r.id))
   .filter((p): p is (typeof projects)[number] => Boolean(p));
 const heroImage = home.hero.image;
-const tones = ['paper', 'orange', 'plum'] as const;
+const agendaImage = home.agenda.image;
+const asblImage = home.intro.image;
 const accroche = typo(home.intro.text);
+const external = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener' } : {});
 ---
 
 <Base
   home
   title={`${settings.siteName} asbl · Créer, transmettre, accompagner à Neder-over-Heembeek (Bruxelles)`}
   description={home.intro.text}
-  moments={['picture-develops']}
   close={{
     title: 'Programmer nos projets',
     lead: 'Fanfare de rue, création jeune public, film, ateliers : parlez-nous de votre lieu, de votre date et de votre public, nous vous répondons par e-mail.',
@@ -40,90 +40,148 @@ const accroche = typo(home.intro.text);
     href: `mailto:${settings.email}`,
   }}
 >
-  <!-- Hero : la première page à lui seul. Texte sur prune à gauche, photo en duotone à droite jusqu'au bord de l'écran,
-       la barre à cheval sur la jonction avec la section suivante. -->
-  <section class="hero hero--home ground-inverse" data-enter aria-labelledby="hero-h">
-    <div class="hero__copy">
-      <p class="hero__eyebrow">{settings.siteName} asbl · {settings.address.city}</p>
-      <h1 id="hero-h"><span>Créer,</span> <span>transmettre,</span> <span>accompagner</span></h1>
-      <p class="hero__lead">{accroche}</p>
-      <div class="btn-row">
-        <Button href="#agenda" arrow>Voir les prochaines dates</Button>
-        <Button href="#projets" variant="secondary">Voir les projets</Button>
-      </div>
-    </div>
-    <span class="hero__trait" aria-hidden="true"></span>
-    <div class="hero__media">
+  <div class="acc">
+    <!-- Tableau 1 : le héros. La photo en duotone remplit l'écran sur un plan lent ; les trois verbes, en escalier,
+         sortent de la bouche du chanteur ; la barre se trace sous le dernier. -->
+    <section class="acc-hero ground-inverse" aria-labelledby="hero-h">
       {heroImage && (
-        <Image class="photo-duo" src={heroImage.src} alt={heroImage.alt} widths={[640, 960, 1280, 1600]} sizes="(min-width: 1024px) 52vw, 100vw" loading="eager" fetchpriority="high" style="--ly-pos: 50% 40%" />
+        <div class="acc-plate acc-hero__plate">
+          <Image class="acc-plate__img acc-hero__img" src={heroImage.src} alt={heroImage.alt} widths={[640, 960, 1280, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
+        </div>
       )}
-      {featured && <FeaturedBlock featured={featured} />}
-    </div>
-  </section>
-
-  {home.sections.agenda && (
-    <Section id="agenda" labelledby="agenda-h" class="section--compact">
-      <div class="grid grid--top fill">
-        <div class={`${home.agenda.image ? 'span-6' : 'span-12'} split-col`}>
-          <SectionHead id="agenda-h" title="Agenda des prochains rendez-vous" lead="Un événement par mois environ : annoncé dès qu’il est confirmé." />
-          {events.length === 0 ? (
-            <p class="t-lead">Aucune date n’est annoncée pour le moment. Écrivez-nous pour être prévenu·e des prochaines.</p>
-          ) : (
-            <div class="events">
-              {events.map((event) => <EventCard event={event} />)}
-            </div>
-          )}
-          <div class="btn-row split-col__end">
-            <Button href="/agenda/">Voir tout l’agenda</Button>
+      <div class="acc-hero__copy wrap">
+        <h1 id="hero-h" class="acc-hero__title">
+          <span class="acc-line" style="--i: 0"><span>Créer,</span></span>
+          <span class="acc-line" style="--i: 1"><span>transmettre,</span></span>
+          <span class="acc-line" style="--i: 2"><span>accompagner</span></span>
+          <span class="acc-trait acc-hero__trait" aria-hidden="true"></span>
+        </h1>
+        <div class="acc-hero__foot">
+          <p class="acc-hero__lead">{accroche}</p>
+          <div class="btn-row">
+            <Button href="#agenda" arrow>Voir les prochaines dates</Button>
+            <Button href="#projets" variant="secondary">Voir les projets</Button>
           </div>
         </div>
-        {home.agenda.image && <FillPhoto class="span-6 start-7" treatment="duo" image={home.agenda.image} position="50% 40%" />}
       </div>
-    </Section>
-  )}
+      {featured && (
+        <aside class="acc-une ground-base" aria-labelledby="une-label">
+          <div class="wrap acc-une__row">
+            <p class="acc-une__label" id="une-label">À la une</p>
+            <p class="acc-une__title">{typo(featured.title)}</p>
+            {(featured.when || featured.text) && <p class="acc-une__text">{[featured.when, featured.text].filter(Boolean).map((t) => typo(t!)).join(' · ')}</p>}
+            {featured.link && <a class="acc-une__link" href={featured.link.url} {...external(featured.link.url)}>{typo(featured.link.label)}</a>}
+          </div>
+        </aside>
+      )}
+    </section>
 
-  {home.sections.projects && (
-    <Section id="projets" labelledby="projets-h" ground="inverse" class="section--sep section--compact">
-      <SectionHead
-        id="projets-h"
-        title="Nos projets"
-        lead={`${projects.length} projets, de la fanfare de rue au court-métrage documentaire.`}
-      >
-        <Button slot="action" href="/projets/">Voir tous les projets</Button>
-      </SectionHead>
-      <div class="grid grid--top cards-row">
-        {teaser.map((p, i) => <ProjectCard class="span-4" project={p} tone={tones[i]} summary sizes="(min-width: 1024px) 860px, (min-width: 640px) 360px, 240px" />)}
-      </div>
-    </Section>
-  )}
+    <!-- Tableau 2 : l'agenda, trois dates au plus, sur blanc ; la photo de l'agenda en duotone glisse dans son cadre. -->
+    {home.sections.agenda && (
+      <section class="acc-agenda ground-base" id="agenda" aria-labelledby="agenda-h">
+        <div class="wrap acc-agenda__grid">
+          <div class="acc-agenda__head">
+            <h2 id="agenda-h" class="acc-h2 acc-underlined">Agenda des prochains rendez-vous</h2>
+            <p class="acc-lead">Un événement par mois environ : annoncé dès qu’il est confirmé.</p>
+          </div>
+          {events.length === 0 ? (
+            <p class="acc-lead acc-agenda__empty">Aucune date n’est annoncée pour le moment. Écrivez-nous pour être prévenu·e des prochaines.</p>
+          ) : (
+            <ol class="acc-dates" role="list">
+              {events.map((event) => {
+                const d = event.data;
+                const date = eventDateBlock({ ...d, dateNote: shown(d.dateNote) });
+                const meta = [shown(d.time), shown(d.place)].filter(Boolean).join(' · ');
+                const summary = shown(d.summary);
+                return (
+                  <li class="acc-date">
+                    <p class="acc-date__when">
+                      <time datetime={dayString(d.date)}>
+                        <span class="acc-date__big">{date.big}</span>
+                        {date.small && <span class="acc-date__small">{date.small}</span>}
+                      </time>
+                    </p>
+                    <div class="acc-date__body">
+                      <h3 class="acc-date__title">{typo(shown(d.title) ?? '')}</h3>
+                      {meta && <p class="acc-date__meta">{typo(meta)}</p>}
+                      {summary && <p class="acc-date__text">{typo(summary)}</p>}
+                      {d.link && <a class="acc-date__link" href={d.link.url} {...external(d.link.url)}>{typo(shown(d.link.label) ?? 'En savoir plus')}</a>}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+          <div class="acc-agenda__more">
+            <Button href="/agenda/" arrow>Voir tout l’agenda</Button>
+          </div>
+          {agendaImage && (
+            <div class="acc-frame acc-agenda__photo">
+              <Image class="acc-frame__img photo-duo" src={agendaImage.src} alt={agendaImage.alt} widths={[480, 720, 960, 1107]} sizes="(min-width: 1024px) 40vw, 100vw" loading="lazy" />
+            </div>
+          )}
+        </div>
+      </section>
+    )}
 
-  <Section id="association" labelledby="association-h" class="section--compact">
-    <div class="grid grid--top fill">
-      <div class="span-6 split-col">
-        <SectionHead id="association-h" title="Une asbl ouverte à toutes et à tous" />
-        <ul class="missions">
-          {home.intro.missions.map((m) => (
-            <li>
-              <p class="missions__title">{typo(m.title)}</p>
-              <p>{typo(m.text)}</p>
+    <!-- Tableau 3 : trois projets sur l'orange, en colonnes décalées qui défilent à des vitesses différentes.
+         Photos en couleurs naturelles, signées par la barre (traitement « naturel + barre » du kit). -->
+    {home.sections.projects && teaser.length > 0 && (
+      <section class="acc-projets ground-surface" id="projets" aria-labelledby="projets-h">
+        <div class="wrap">
+          <div class="acc-projets__head">
+            <h2 id="projets-h" class="acc-h2 acc-h2--xl acc-underlined">Nos projets</h2>
+            <p class="acc-lead">{projects.length} projets, de la fanfare de rue au court-métrage documentaire.</p>
+          </div>
+          <ul class="acc-works" role="list">
+            {teaser.map((p, i) => {
+              const cover = p.data.images[0];
+              return (
+                <li class="acc-work" style={`--i: ${i}`}>
+                  <a class="acc-work__link" href={`/projets/${p.id}/`}>
+                    {cover && (
+                      <div class="acc-frame acc-work__photo photo-barre">
+                        <Image class="acc-frame__img" src={cover.src} alt={cover.alt} widths={[420, 640, 860, 1280]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" loading="lazy" />
+                      </div>
+                    )}
+                    <span class="acc-work__tag">{typo(p.data.discipline)}</span>
+                    <span class="acc-work__title">{typo(p.data.title)}</span>
+                    <span class="acc-work__text">{typo(p.data.summary)}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          <div class="acc-projets__more">
+            <Button href="/projets/" arrow>Voir tous les projets</Button>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Tableau 4 : l'association. La conteuse en duotone, plein cadre, sur un plan lent ; les trois missions
+         posées dessus ; une grande barre traverse la scène au fil du défilement. -->
+    <section class="acc-asbl ground-inverse" id="association" aria-labelledby="association-h">
+      {asblImage && (
+        <div class="acc-plate acc-asbl__plate">
+          <Image class="acc-plate__img" src={asblImage.src} alt={asblImage.alt} widths={[640, 960, 1280, 1600]} sizes="100vw" loading="lazy" />
+        </div>
+      )}
+      <div class="wrap acc-asbl__copy">
+        <h2 id="association-h" class="acc-h2">Une asbl ouverte à toutes et à tous</h2>
+        <span class="acc-trait acc-asbl__trait" aria-hidden="true"></span>
+        <ul class="acc-missions" role="list">
+          {home.intro.missions.map((m, i) => (
+            <li class="acc-mission" style={`--i: ${i}`}>
+              <p class="acc-mission__title">{typo(m.title)}</p>
+              <p class="acc-mission__text">{typo(m.text)}</p>
             </li>
           ))}
         </ul>
         <div class="btn-row">
-          <Button href="/a-propos/">Découvrir l’association</Button>
+          <Button href="/a-propos/" arrow>Découvrir l’association</Button>
         </div>
-        {home.sections.partners && (
-          <div class="split-col__end stack-4">
-            <p class="t-small">Avec le soutien de</p>
-            <PartnerStrip homeOnly label="Partenaires de l’accueil" />
-          </div>
-        )}
       </div>
-      {home.intro.image && (
-        <figure class="develop photo-barre span-6 start-7" data-moment="picture-develops">
-          <Image src={home.intro.image.src} alt={home.intro.image.alt} widths={[640, 960, 1280, 1600]} sizes="(min-width: 1024px) 1000px, 1100px" loading="lazy" />
-        </figure>
-      )}
-    </div>
-  </Section>
+    </section>
+  </div>
 </Base>

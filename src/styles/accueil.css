@@ -1,0 +1,248 @@
+/* ==========================================================================
+   Accueil, exploration « parallaxe » : des tableaux plein cadre que la barre transversale traverse.
+   Chargé par src/pages/index.astro seulement, après site.css. Couleurs et fontes : uniquement var(--…) de tokens.css.
+   Les sections sont dans .acc (pas enfants directs de <main>) : la règle « une section = un écran » du kit ne s'y
+   applique pas, chaque tableau a sa propre hauteur.
+   Mouvement (bloc 9) : entrée du héros au chargement, parallaxe et tracé des barres liés au défilement
+   (animation-timeline, sans JS). Navigateur sans animation-timeline : tout est posé. Mouvement réduit : rien ne bouge.
+   ========================================================================== */
+
+/* ---- 0. Surfaces du navigateur, aux couleurs du kit ---- */
+::selection { background: var(--color-accent-2); color: var(--color-on-accent-2); }
+html { scrollbar-color: var(--color-ink) var(--color-paper); accent-color: var(--color-accent-1); }
+.acc a:not(.btn) { text-underline-offset: 0.22em; text-decoration-thickness: 2px; }
+
+.acc {
+  --acc-pad: clamp(5rem, 3rem + 7vw, 9.5rem);
+  --acc-scrim: var(--color-ink);
+}
+.acc > section { position: relative; isolation: isolate; overflow: clip; }
+
+/* ---- 1. Pièces communes : plan photo, cadre, barre, titres ---- */
+/* plan photo plein cadre : plus haut que sa section pour laisser glisser la parallaxe */
+.acc-plate { position: absolute; inset: 0; z-index: -2; overflow: hidden; background: var(--color-ink); }
+.acc-plate__img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 40%); filter: var(--photo-duo); }
+
+/* cadre photo : l'image est plus grande que le cadre (marge de glissement) */
+.acc-frame { position: relative; overflow: hidden; background: var(--color-ink); }
+.acc-frame__img { position: absolute; inset: -9% 0; width: 100%; height: 118%; max-width: none; object-fit: cover; object-position: var(--pos, 50% 45%); }
+
+/* la barre au pinceau du logo, en masque (--trait posé sur <html> par Base.astro) */
+.acc-trait, .acc-underlined::after {
+  display: block; aspect-ratio: var(--barre-ratio); pointer-events: none;
+  background: var(--barre-teinte, var(--color-accent-1));
+  -webkit-mask: var(--trait) left center / 100% 100% no-repeat; mask: var(--trait) left center / 100% 100% no-repeat;
+  transform: rotate(var(--bar-tilt)); transform-origin: left center;
+}
+.acc-underlined::after { content: ""; width: clamp(6rem, 4rem + 6vw, 11rem); margin-top: 0.28em; }
+.ground-surface .acc-underlined::after { --barre-teinte: var(--palette-blanc); }
+
+.acc-h2 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: 0; font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.75rem); line-height: 1.02; text-wrap: balance; max-width: 16ch; }
+.acc-h2--xl { font-size: clamp(3.25rem, 1.2rem + 8vw, 8.5rem); line-height: 0.92; max-width: none; }
+.acc-lead { font-size: var(--text-lg); line-height: 1.45; max-width: 34ch; }
+
+/* ---- 2. Héros : la photo du chanteur remplit l'écran, les trois verbes sortent de sa bouche ---- */
+.acc-hero {
+  min-height: 100vh; min-height: 100svh; padding-top: var(--nav);
+  display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--color-ink); color: var(--color-on-ink);
+}
+.acc-hero__img { --pos: 32% 30%; }
+/* ordinateur : la photo occupe les deux tiers gauches (le chanteur entier), le titre se pose sur le prune à droite */
+@media (min-width: 1024px) { .acc-hero__plate { right: auto; width: 68%; } }
+/* voile prune côté texte : la photo reste entière à gauche, le texte lit sur le prune à droite */
+.acc-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(270deg, var(--acc-scrim) 0%, var(--acc-scrim) 32%, color-mix(in oklab, var(--acc-scrim) 70%, transparent) 44%, transparent 62%),
+    linear-gradient(0deg, color-mix(in oklab, var(--acc-scrim) 55%, transparent) 0%, transparent 28%);
+}
+.acc-hero__copy {
+  align-self: center; display: grid; justify-items: start; gap: clamp(1.5rem, 3svh, 2.5rem);
+  width: min(100% - 2 * var(--gut), var(--container));
+  padding-block: clamp(2rem, 6svh, 4.5rem) clamp(2.5rem, 7svh, 5rem);
+  padding-left: clamp(0px, 46%, 36rem);
+}
+.acc-hero__title {
+  position: relative; isolation: isolate; display: grid; margin: 0; max-width: none;
+  font-size: clamp(3rem, min(6vw, 11.5svh), 6.25rem); line-height: 0.98; letter-spacing: 0;
+  color: var(--color-on-ink); text-wrap: initial; hyphens: manual;
+}
+.acc-line { display: block; overflow: clip; overflow-clip-margin: 0.08em; padding-bottom: 0.06em; }
+.acc-line > span { display: inline-block; }
+/* escalier : chaque verbe un cran plus loin, comme une affiche de spectacle */
+.acc-line:nth-child(2) { padding-left: 0.9em; }
+.acc-line:nth-child(3) { padding-left: 0.3em; }
+.acc-hero__trait {
+  position: absolute; z-index: -1; left: 0; bottom: 0.02em; width: 104%;
+}
+.acc-hero__foot { display: grid; gap: var(--space-5); justify-items: start; padding-left: 0.3em; }
+.acc-hero__title + .acc-hero__foot { padding-left: calc(0.3 * clamp(3rem, min(6vw, 11.5svh), 6.25rem)); }
+.acc-hero__lead { max-width: 33em; margin: 0; font-size: clamp(1.125rem, 1rem + 0.4vw, 1.4rem); line-height: 1.45; color: var(--color-on-ink); }
+.acc-hero .btn--secondary { color: var(--color-on-ink); }
+.acc .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); }
+
+/* « À la une » : un bandeau blanc posé sur le pied de la photo */
+.acc-une { position: relative; background: var(--color-paper); color: var(--color-ink); }
+.acc-une__row { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-6); row-gap: var(--space-1); padding-block: var(--space-5); }
+.acc-une__label { margin: 0; font-size: var(--text-sm); font-weight: var(--font-weight-heavy); letter-spacing: var(--tracking-wide); text-transform: uppercase; white-space: nowrap; }
+.acc-une__label::before {
+  content: ""; display: inline-block; width: 2.6em; aspect-ratio: var(--barre-ratio); margin-right: var(--space-2); vertical-align: 0.1em;
+  background: var(--color-accent-1); -webkit-mask: var(--trait) center / 100% 100% no-repeat; mask: var(--trait) center / 100% 100% no-repeat;
+}
+.acc-une__title { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.1; }
+.acc-une__text { margin: 0; font-size: var(--text-base); flex: 1 1 18rem; }
+.acc-une__link { font-weight: var(--font-weight-heavy); text-decoration: underline; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
+.acc-une__link:hover { color: var(--color-accent-1); }
+
+/* ---- 3. Agenda : trois dates au plus, la photo en duotone dans son cadre ---- */
+.acc-agenda { padding-block: var(--acc-pad); }
+.acc-agenda__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; }
+.acc-agenda__grid > * { grid-column: 1 / span 7; }
+.acc-agenda__head { display: grid; gap: var(--space-5); margin-bottom: var(--space-7); }
+.acc-agenda__head .acc-lead { color: var(--color-ink); }
+.acc-agenda__photo { grid-column: 9 / -1; grid-row: 1 / span 3; aspect-ratio: 4 / 5; margin-top: var(--space-2); }
+.acc-agenda__photo .acc-frame__img { --pos: 42% 50%; }
+.acc-dates { display: grid; border-top: 2px solid var(--color-ink); }
+.acc-date { display: grid; grid-template-columns: minmax(9rem, 15rem) minmax(0, 1fr); gap: var(--space-5) var(--space-6); padding-block: var(--space-6); border-bottom: 1px solid var(--line-strong); }
+.acc-date__when { margin: 0; }
+.acc-date__when time { display: grid; gap: var(--space-1); }
+.acc-date__big { font-family: var(--font-display); font-size: clamp(2.5rem, 1.9rem + 2vw, 4rem); line-height: 0.95; color: var(--color-accent-1); font-variant-numeric: tabular-nums lining-nums; }
+.acc-date__small { font-weight: var(--font-weight-heavy); font-size: var(--text-lg); }
+.acc-date__body { display: grid; align-content: center; gap: var(--space-2); }
+.acc-date__title { font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem); line-height: 1.1; }
+.acc-date__meta { font-weight: var(--font-weight-heavy); }
+.acc-date__text { max-width: 52ch; }
+.acc-date__link { font-weight: var(--font-weight-heavy); text-decoration: underline; justify-self: start; }
+.acc-agenda__more { margin-top: var(--space-7); }
+
+/* ---- 4. Projets : trois colonnes décalées sur l'orange ---- */
+.acc-projets { padding-block: var(--acc-pad) calc(var(--acc-pad) + var(--space-4)); }
+.acc-projets__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-5) var(--space-8); margin-bottom: clamp(3rem, 2rem + 4vw, 6rem); }
+.acc-projets__head .acc-lead { font-size: var(--text-xl); line-height: var(--leading-snug); max-width: 24ch; padding-bottom: 0.6em; }
+.acc-works { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(1.5rem, 0.5rem + 3vw, 3.5rem); align-items: start; }
+.acc-work:nth-child(2) { margin-top: clamp(4rem, 2rem + 6vw, 9rem); }
+.acc-work:nth-child(3) { margin-top: clamp(1.5rem, 0.5rem + 2vw, 3.5rem); }
+.acc-work__link { display: grid; gap: var(--space-2); color: inherit; text-decoration: none; }
+.acc-work__photo { aspect-ratio: 5 / 4; margin-bottom: var(--space-4); }
+.acc-work__photo .acc-frame__img { transition: scale 600ms var(--ease-out); }
+.acc-work__photo.photo-barre::after { bottom: 6%; z-index: 2; }
+.acc-work__tag { font-size: var(--text-sm); font-weight: var(--font-weight-heavy); }
+.acc-work__title { font-family: var(--font-display); font-size: clamp(1.6rem, 1.3rem + 1vw, 2.25rem); line-height: 1.05; text-wrap: balance; }
+.acc-work__text { font-size: var(--text-base); line-height: 1.45; max-width: 36ch; }
+.acc-work__link:hover .acc-frame__img, .acc-work__link:focus-visible .acc-frame__img { scale: 1.04; }
+.acc-work__link:hover .acc-work__title, .acc-work__link:focus-visible .acc-work__title { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.14em; }
+.acc-work__link:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 6px; }
+.acc-projets__more { margin-top: clamp(3rem, 2rem + 3vw, 5rem); }
+
+/* ---- 5. L'association : la conteuse plein cadre, les trois missions dessus ---- */
+.acc-asbl {
+  min-height: 100vh; min-height: 100svh; display: grid; align-content: end;
+  padding-block: var(--acc-pad) clamp(3.5rem, 2rem + 4vw, 6rem);
+  background: var(--color-ink); color: var(--color-on-ink);
+}
+.acc-asbl__plate { inset: -10% 0; }
+.acc-asbl__plate .acc-plate__img { --pos: 50% 30%; }
+.acc-asbl::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(0deg, color-mix(in oklab, var(--acc-scrim) 94%, transparent) 0%, color-mix(in oklab, var(--acc-scrim) 80%, transparent) 38%, color-mix(in oklab, var(--acc-scrim) 18%, transparent) 72%, transparent 100%);
+}
+/* la grande barre : elle traverse toute la scène, en biais, derrière le texte */
+.acc-asbl__trait { position: relative; z-index: -1; width: 116vw; margin: calc(-1 * clamp(1.5rem, 0.5rem + 2.5vw, 3rem)) 0 calc(-1 * clamp(1rem, 0.5rem + 1.5vw, 2rem)) calc(50% - 58vw); --barre-teinte: var(--color-accent-1); }
+/* ordinateur : la conteuse est à gauche, la barre entre par la droite et ne touche pas son visage */
+@media (min-width: 1024px) { .acc-asbl__trait { width: 66vw; margin-left: calc(50% - 50vw + 38vw); } }
+.acc-asbl__copy { display: grid; gap: clamp(2rem, 1rem + 2.5vw, 3.5rem); }
+.acc-asbl .acc-h2 { color: var(--color-on-ink); max-width: 14ch; }
+.acc-missions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6) clamp(1.5rem, 0.5rem + 3vw, 4rem); border-top: 1px solid color-mix(in oklab, var(--color-on-ink) 35%, transparent); padding-top: var(--space-6); }
+.acc-mission { display: grid; gap: var(--space-3); align-content: start; }
+.acc-mission__title { font-family: var(--font-display); font-size: clamp(2rem, 0.8rem + 2.6vw, 3.4rem); line-height: 1; color: var(--color-accent-2); }
+.acc-mission__text { font-size: var(--text-lg); line-height: 1.4; max-width: 24ch; color: var(--color-on-ink); }
+
+/* ---- 6. Tablette ---- */
+@media (max-width: 1023px) {
+  .acc-hero__copy { padding-left: 0; align-self: end; }
+  .acc-hero__img { --pos: 45% 20%; }
+  .acc-hero::before {
+    background: linear-gradient(0deg, color-mix(in oklab, var(--acc-scrim) 94%, transparent) 0%, color-mix(in oklab, var(--acc-scrim) 80%, transparent) 42%, color-mix(in oklab, var(--acc-scrim) 20%, transparent) 66%, transparent 80%);
+  }
+  .acc-hero__title { font-size: clamp(2.6rem, 10.4vw, 6rem); }
+  .acc-hero__title + .acc-hero__foot { padding-left: 0; }
+  .acc-agenda__grid > * { grid-column: 1 / -1; }
+  .acc-agenda__photo { grid-row: auto; grid-column: 1 / -1; aspect-ratio: 16 / 9; margin-top: var(--space-7); }
+  .acc-works { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-8); }
+  .acc-work:nth-child(3) { margin-top: 0; }
+  .acc-missions { grid-template-columns: 1fr; gap: var(--space-5); }
+  .acc-mission { grid-template-columns: minmax(9rem, 16rem) minmax(0, 1fr); align-items: baseline; gap: var(--space-5); }
+}
+
+/* ---- 7. Téléphone ---- */
+@media (max-width: 639px) {
+  .acc-hero__copy { gap: var(--space-5); padding-block: 40svh var(--space-6); }
+  .acc-hero__title { font-size: clamp(2.4rem, 11.2vw, 3.6rem); }
+  .acc-line:nth-child(2) { padding-left: 0.6em; }
+  .acc-line:nth-child(3) { padding-left: 0.15em; }
+  .acc-hero__foot { justify-items: stretch; }
+  .acc .btn-row { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; width: 100%; }
+  .acc .btn-row > .btn { max-width: 100%; }
+  .acc .btn-row > .btn--primary { align-self: stretch; justify-content: center; }
+  .acc-une__row { display: grid; gap: var(--space-2); padding-block: var(--space-5) var(--space-4); }
+  .acc-date { grid-template-columns: 1fr; gap: var(--space-2); padding-block: var(--space-5); }
+  .acc-date__when time { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: var(--space-3); }
+  .acc-works { grid-template-columns: 1fr; row-gap: var(--space-8); }
+  .acc-work:nth-child(n) { margin-top: 0; }
+  .acc-work__text { display: none; }
+  .acc-mission { grid-template-columns: 1fr; gap: var(--space-1); }
+}
+
+/* ---- 8. Duotone : le filtre du kit (#duo-transversale) sur les plans plein cadre ---- */
+/* (déjà posé par .acc-plate__img ; le cadre de l'agenda utilise .photo-duo de site.css) */
+
+/* ---- 9. Mouvement ---- */
+@media (prefers-reduced-motion: no-preference) {
+  /* 9.1 Entrée du héros : la photo se pose, les verbes montent de leur masque, la barre se trace à travers */
+  .acc-hero__img { animation: acc-settle 1600ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .acc-line > span { animation: acc-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(140ms + var(--i, 0) * 110ms); }
+  .acc-hero__trait { animation: acc-draw 850ms cubic-bezier(0.65, 0, 0.35, 1) 560ms both; }
+  .acc-hero__foot, .acc-une__row { animation: acc-arrive 700ms cubic-bezier(0.16, 1, 0.3, 1) 720ms both; }
+
+  /* 9.2 Liens et cadres : la photo s'approche au survol (transition déjà posée), la barre du bandeau glisse */
+  .acc-une__label::before { transition: width var(--duration-base) var(--ease-out); }
+  .acc-une:hover .acc-une__label::before { width: 3.4em; }
+
+  /* 9.3 Parallaxe et tracés liés au défilement */
+  @supports (animation-timeline: view()) {
+    /* héros : la photo glisse plus lentement que la page, le texte part un peu plus vite */
+    .acc-hero__plate { animation: acc-sink linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+    .acc-hero__copy { animation: acc-lift linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+
+    /* barres de titre : elles se tracent quand le titre arrive */
+    .acc-underlined::after { animation: acc-draw linear both; animation-timeline: view(); animation-range: entry 40% cover 35%; }
+
+    /* agenda : la photo glisse dans son cadre */
+    .acc-frame__img { animation: acc-drift linear both; animation-timeline: view(); animation-range: cover; }
+
+    /* projets : trois vitesses, la colonne du milieu monte plus vite que ses voisines */
+    .acc-projets { view-timeline: --acc-projets block; }
+    .acc-work:nth-child(1) { animation: acc-float-a linear both; animation-timeline: --acc-projets; animation-range: entry 0% exit 100%; }
+    .acc-work:nth-child(2) { animation: acc-float-b linear both; animation-timeline: --acc-projets; animation-range: entry 0% exit 100%; }
+    .acc-work:nth-child(3) { animation: acc-float-c linear both; animation-timeline: --acc-projets; animation-range: entry 0% exit 100%; }
+    .acc-work__photo.photo-barre::after { animation: acc-draw linear both; animation-timeline: view(); animation-range: entry 60% cover 50%; }
+
+    /* association : la conteuse sur un plan lent, la grande barre traverse la scène au fil du défilement */
+    .acc-asbl { view-timeline: --acc-asbl block; }
+    .acc-asbl__plate { animation: acc-drift-plate linear both; animation-timeline: --acc-asbl; animation-range: cover; }
+    .acc-asbl__trait { animation: acc-draw linear both; animation-timeline: --acc-asbl; animation-range: entry 35% cover 58%; }
+  }
+}
+
+@keyframes acc-settle { from { scale: 1.07; } to { scale: 1; } }
+@keyframes acc-rise { from { translate: 0 105%; } to { translate: 0 0; } }
+@keyframes acc-draw { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
+@keyframes acc-arrive { from { opacity: 0; translate: 0 1rem; } to { opacity: 1; translate: 0 0; } }
+@keyframes acc-sink { from { translate: 0 0; } to { translate: 0 32%; } }
+@keyframes acc-lift { from { translate: 0 0; opacity: 1; } to { translate: 0 -14%; opacity: 0.25; } }
+@keyframes acc-drift { from { translate: 0 -7%; } to { translate: 0 7%; } }
+@keyframes acc-drift-plate { from { translate: 0 -8%; } to { translate: 0 8%; } }
+@keyframes acc-float-a { from { translate: 0 2.5rem; } to { translate: 0 -2.5rem; } }
+@keyframes acc-float-b { from { translate: 0 7rem; } to { translate: 0 -7rem; } }
+@keyframes acc-float-c { from { translate: 0 4rem; } to { translate: 0 -4rem; } }
