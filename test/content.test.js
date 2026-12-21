@@ -63,9 +63,16 @@ test('chaque image existe et a un texte alternatif', () => {
   }
 });
 
+test("l'accueil montre trois projets au plus, tous différents", () => {
+  const ids = home.projects.featured.map((r) => r.id);
+  assert.ok(ids.length >= 1 && ids.length <= 3);
+  assert.equal(new Set(ids).size, ids.length);
+});
+
 test('les références (projet, hero) pointent vers des entrées existantes', () => {
   const projectIds = new Set(projects.map((p) => p.id));
   for (const e of events) if (e.data.project) assert.ok(projectIds.has(e.data.project.id));
+  for (const r of home.projects.featured) assert.ok(projectIds.has(r.id), `projet à la une introuvable : ${r.id}`);
   if (home.hero.news) assert.ok(news.some((n) => n.id === home.hero.news.id));
   if (home.hero.event) assert.ok(events.some((e) => e.id === home.hero.event.id));
 });

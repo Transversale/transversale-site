@@ -7,8 +7,8 @@
 
 /* ---- 1. Palette : trois fonds du kit, cinq couleurs de marque ----
    base    = blanc, texte prune          (--bg)
-   surface = orange, texte prune (7:1)   (.ground-surface : héros, bloc programmateurs)
-   inverse = prune, texte blanc (14,8:1) (.ground-inverse : projets, cartes d'événement)
+   surface = orange, texte prune (7:1)   (.ground-surface : cartes de projet, page 404)
+   inverse = prune, texte blanc (14,8:1) (.ground-inverse : héros, projets, cartes d'événement)
    Vermillon et sarcelle (4,2:1 et 3,9:1 avec du blanc) ne portent que de grands titres, la barre et des aplats. */
 :root {
   --p-bg: var(--color-paper);
@@ -108,10 +108,25 @@ h4, .t-card { font-weight: var(--font-weight-bold); }
 .section-head > h2 { text-wrap: balance; }
 .section-head--split > div > h2 { text-wrap: balance; }
 
-/* ---- 8. Héros : fond prune, titre orange, la photo à droite, la carte « à la une » posée dessus ---- */
-.hero__text > h1 { text-wrap: balance; }
-.hero.ground-inverse h1 { color: var(--color-accent-2); }
-.hero--split .hero__media { background: var(--color-ink); }
+/* ---- 8. Héros : un écran entier. Texte sur prune à gauche, photo en duotone à droite jusqu'au bord de l'écran,
+   la carte « à la une » posée sur la photo, la barre à cheval sur la jonction avec la section suivante ---- */
+main > .hero--home {
+  height: 100vh; height: 100svh; min-height: 40rem; padding: var(--nav) 0 0; z-index: 2; /* au-dessus de la section suivante : la barre déborde dessus */
+  display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+}
+.hero__copy {
+  grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--space-5);
+  padding: var(--space-7) var(--space-7) var(--space-8) max(var(--gut), calc((100vw - var(--container)) / 2));
+}
+.hero__eyebrow { margin: 0; font-size: var(--t-small); font-weight: var(--font-weight-heavy); letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--color-on-ink); }
+.hero--home h1 {
+  display: grid; margin: 0; max-width: none; color: var(--color-accent-2); text-wrap: initial; hyphens: manual;
+  font-size: clamp(2.75rem, min(6.2vw, 11.5svh), 6.5rem); line-height: 0.95; letter-spacing: -0.03em;
+}
+.hero--home h1 > span { display: block; }
+.hero--home .hero__lead { max-width: 34em; margin: 0; font-size: clamp(1.125rem, 1rem + 0.45vw, 1.5rem); line-height: 1.45; }
+.hero--home .btn-row { margin-top: var(--space-2); }
+.hero__media { grid-area: 1 / 2; border-radius: 0; background: var(--color-ink); min-height: 0; }
 .featured { gap: var(--space-2); padding: var(--space-5); width: min(22rem, calc(100% - 2 * var(--space-5))); border: 0; }
 .featured__kicker { font-size: var(--t-small); font-weight: var(--font-weight-heavy); letter-spacing: var(--tracking-wide); text-transform: none; color: var(--color-ink); margin: 0; }
 .featured__kicker::before { content: ""; display: inline-block; width: 1.6em; height: 0.28em; margin-right: var(--space-2); vertical-align: 0.2em; background: var(--color-accent-1); }
@@ -119,23 +134,27 @@ h4, .t-card { font-weight: var(--font-weight-bold); }
 .featured__when { margin: 0; font-weight: var(--font-weight-heavy); color: var(--color-ink); }
 .featured__text { margin: 0; font-size: var(--t-body); color: var(--color-ink); }
 .featured__link { margin-top: var(--space-2); align-self: flex-start; }
-@media (max-width: 1023px) {
-  .hero--split .hero__media .featured { position: absolute; }
+/* la barre à cheval sur le pied du héros : elle se trace une fois au chargement, puis reste */
+.hero__trait {
+  grid-area: 1 / 1 / 2 / -1; align-self: end; justify-self: start; z-index: 3; pointer-events: none;
+  width: min(46%, 44rem); margin-left: 2%; aspect-ratio: var(--barre-ratio); background: var(--color-accent-1);
+  -webkit-mask: var(--trait) left center / 100% 100% no-repeat; mask: var(--trait) left center / 100% 100% no-repeat;
+  transform: translateY(8%) rotate(var(--bar-tilt)); transform-origin: left center;
 }
-/* la barre traverse le bas du héros : elle se trace une fois au chargement, puis reste */
-.hero__trait { display: none; }
-@media (min-width: 1024px) {
-  .hero--split .hero__text { position: relative; }
-  .hero__trait {
-    display: block; position: absolute; left: 0; right: 0; top: 100%; margin-top: var(--space-7); height: clamp(3rem, 5vw, 4.5rem);
-    background: var(--color-accent-1); -webkit-mask: var(--trait) left center / 100% 100% no-repeat; mask: var(--trait) left center / 100% 100% no-repeat;
-    pointer-events: none;
-  }
-}
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .hero__trait { animation: trait-draw 900ms var(--ease-out) 350ms both; }
 }
 @keyframes trait-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+/* tablette et téléphone : le texte, puis la photo ; la barre est à cheval sur leur jonction */
+@media (max-width: 1023px) {
+  main > .hero--home { height: auto; min-height: 100vh; min-height: 100svh; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(22rem, 1fr); }
+  .hero__copy { padding: var(--space-6) var(--gut) var(--space-8); }
+  .hero__media { grid-area: 2 / 1; }
+  .hero__trait { grid-area: 1 / 1; width: min(72%, 26rem); margin-left: var(--gut); }
+  .hero--home h1 { font-size: clamp(2.6rem, 12vw, 6rem); }
+  .hero--home .btn-row { width: 100%; }
+}
+@media (max-width: 639px) { .hero__media { min-height: 24rem; } }
 
 /* ---- 9. Cartes : une seule recette, deux usages (événement, projet). Un seul visage pour tous les titres ---- */
 .card { --card-pad: var(--space-5); border: 0; position: relative; overflow: hidden; background: var(--bg); color: var(--ink); }
@@ -162,38 +181,31 @@ h4, .t-card { font-weight: var(--font-weight-bold); }
   .card--event .card__body { padding: var(--space-4) var(--space-5) var(--space-5); }
 }
 
-/* projet : la photo, la discipline, le nom ; trois fonds en rotation (blanc, orange, prune clair), trois cartes par rangée */
-.rows { display: grid; gap: var(--card-gap); min-height: 0; }
-@media (min-width: 1024px) {
-  main > .g2 > .wrap > .rows { align-self: stretch; flex: 1 1 auto; grid-template-rows: repeat(2, minmax(0, 1fr)); }
-  .rows > .cards-row { min-height: 0; align-items: stretch; }
-}
+/* projet : la photo, la discipline, le nom, le résumé ; trois fonds en rotation (blanc, orange, prune clair), trois cartes en une rangée */
 .card--project { padding: 0; gap: 0; }
 .card--plum { background: var(--p-inv-surface); }
 .card--project .card__media { --ratio: 52%; width: 100%; flex: 1 1 auto; max-height: 24rem; }
 .card__body { display: grid; gap: var(--space-1); padding: var(--space-4) var(--space-5) var(--space-5); }
 .card__tag { margin: 0; font-size: var(--t-small); font-weight: var(--font-weight-heavy); color: var(--ink); }
 .card--plum .card__tag { color: var(--color-accent-2); }
-.card--project .card__text { color: var(--ink); }
-
+.card--project .card__text { color: var(--ink); font-size: var(--t-body); }
+.card--project .card__body { gap: var(--space-2); }
+/* agenda, projets et présentation prennent la hauteur de leur contenu, pas celle d'un écran */
+main > .section.section--compact { height: auto; min-height: 0; padding-bottom: var(--space-9); }
+.section--compact .cards-row { align-items: stretch; }
+main > .section--compact > .wrap > .fill { flex: 1 0 auto; min-height: 30rem; }
+@media (min-width: 1024px) { .section--compact .card--project .card__media { flex: none; --ratio: 62%; } } /* trois photos de même hauteur */
 
 /* sous 1024 px, les projets passent en rangées : la photo à gauche, le texte à droite */
 @media (max-width: 1023px) {
   .card--project { flex-direction: row; align-items: stretch; }
   .card--project .card__media { flex: 0 0 clamp(7.5rem, 34%, 15rem); width: auto; min-height: 7.5rem; --ratio: 0px; }
-  .card--project .card__body { align-content: start; flex: 1; min-width: 0; padding: var(--space-1) var(--space-4) var(--space-3); }
-}
-
-/* tablette et téléphone : les rangées de projets remplissent l'écran de leur groupe */
-@media (max-width: 1023px) {
-  .group > .cards-row, .rows > .cards-row { flex: 1 1 auto; grid-auto-rows: 1fr; align-items: stretch; }
-  main > .g2 > .wrap > .rows { align-self: stretch; flex: 1 1 auto; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .card--project .card__body { align-content: center; flex: 1; min-width: 0; padding: var(--space-3) var(--space-4); }
 }
 @media (min-width: 640px) and (max-width: 1023px) { .card--project .card__media { flex-basis: 38%; } }
-@media (max-width: 1023px) { .card--project .card__body { align-content: center; } }
-/* téléphone : titres de section plus courts, cartes de projet plus serrées, pied de page sans doublon du menu */
+/* téléphone : cartes serrées, sans résumé (le titre et la discipline suffisent), pied de page sans doublon du menu */
 @media (max-width: 639px) {
-  #projets .section-head > div > p { display: none; }
+  .card--project .card__text { display: none; }
   .card--project .card__body { padding: var(--space-1) var(--space-3) var(--space-2); }
   .card--project .card__media { min-height: 6rem; }
   .footer__logo { display: none; }
@@ -202,7 +214,7 @@ h4, .t-card { font-weight: var(--font-weight-bold); }
 }
 @media (max-width: 1023px) { #agenda .frame--fill { aspect-ratio: 5 / 2; } }
 
-/* ---- 9 bis. Colonnes à photo (agenda, programmateurs) : la photo prend toute la hauteur, sur téléphone un format 3:2 ---- */
+/* ---- 9 bis. Colonnes à photo (agenda, présentation) : la photo prend toute la hauteur, sur téléphone un format 3:2 ---- */
 @media (max-width: 1023px) {
   .frame--fill, .grid.fill > .frame--fill { aspect-ratio: 2 / 1; min-height: 0; height: auto; flex: 1 0 auto; }
   .grid.fill:has(> .develop) { display: flex; flex-direction: column; gap: var(--space-6); }
@@ -212,10 +224,6 @@ h4, .t-card { font-weight: var(--font-weight-bold); }
 @media (max-width: 639px) { #association { --hm: 1; } #agenda .section-head > p { display: none; } }
 /* sous 1280 px les sections grandissent avec leur contenu : un bloc .fill ne doit pas descendre sous sa hauteur */
 @media (max-width: 1279px) { main > .section > .wrap > .fill { flex: 1 0 auto; min-height: auto; } }
-/* programmateurs : le texte au-dessus, la photo en large dessous, jusqu'au pied de l'écran */
-.grid--stack { grid-template-rows: auto minmax(0, 1fr); }
-@media (max-width: 1023px) { .grid--stack { grid-template-rows: none; } }
-.programmers__text { display: grid; gap: var(--space-5); align-content: start; }
 
 /* ---- 10. Présentation ---- */
 .missions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }

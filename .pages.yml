@@ -130,13 +130,19 @@ content:
               - name: image
                 label: Photo à côté des dates
                 component: picture
-          - name: programmers
-            label: Bloc « programmateurs »
+          - name: projects
+            label: Aperçu des projets
             type: object
             fields:
-              - name: image
-                label: Photo du bloc
-                component: picture
+              - name: featured
+                label: Projets à la une (3 au plus : montrez la variété)
+                type: reference
+                list: { max: 3, min: 1 }
+                options:
+                  collection: projects
+                  value: "{path}"
+                  label: "{title}"
+                  search: title
           - name: sections
             label: Sections affichées sur l'accueil
             type: object

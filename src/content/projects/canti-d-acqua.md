@@ -1,6 +1,6 @@
 ---
 title: Canti d'Acqua
-summary: Mêlant musiques jouées en direct, chant, contes et instruments insolites, Canti d'Acqua propose une expérience sensible, participative et poétique, où l'eau devient un fil conducteur reliant les cultures, les paysages et les imaginaires.
+summary: Mêlant musiques jouées en direct, chant, contes et instruments insolites, Canti d'Acqua propose une expérience sensible, participative et poétique au fil de l'eau.
 discipline: Création jeune public (5-10 ans)
 order: 3
 active: true

@@ -117,8 +117,8 @@ export const homeSchema = (image: ImageFn) =>
       /** Photo de la section « Qui sommes-nous ». */
       image: picture(image).optional(),
     }),
-    /** Bloc « programmateurs » de l'accueil : la photo (le texte et le bouton sont dans le gabarit). */
-    programmers: z.object({ image: picture(image).optional() }).default({}),
+    /** Aperçu des projets sur l'accueil : trois projets choisis pour montrer la variété (le reste est sur /projets/). */
+    projects: z.object({ featured: z.array(ref('projects')).min(1).max(3) }),
     /** Photo posée à côté des prochaines dates. */
     agenda: z.object({ image: picture(image).optional() }).default({}),
     sections: z.object({

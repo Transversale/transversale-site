@@ -111,11 +111,11 @@ test/{content,helpers}.test.js
 
 ### Accueil : d'où vient chaque bloc
 
-- **À la une** (carte posée sur la photo du héros) : `home.hero` (une actualité, un événement ou un texte libre) ; la photo est `home.hero.image`.
+- **Héros** (un écran entier) : le titre « Créer, transmettre, accompagner » reprend les trois missions ; l'accroche est `home.intro.text` (le texte réel du site actuel, repris tel quel de l'audit) ; la photo en duotone est `home.hero.image`. La carte **À la une** posée dessus vient de `home.hero` (une actualité, un événement ou un texte libre).
 - **Prochaines dates** : `events` à venir (les dates passées disparaissent seules), `home.agendaCount` (3 au plus), photo `home.agenda.image`.
-- **Projets** : les 9 fiches de `projects`, première photo de chaque fiche.
-- **Notre asbl** : `home.intro` (texte, missions, photo) et les partenaires marqués « sur l'accueil ».
-- **Programmateurs** : texte écrit dans `src/pages/index.astro`, photo `home.programmers.image`, contact `settings.email`.
+- **Projets** : un aperçu de 3 projets au plus, choisis dans `home.projects.featured` (Pages CMS : « Aperçu des projets ») pour montrer la variété ; le bouton mène à `/projets/` pour les 9 fiches. Titre, discipline et résumé viennent de la fiche (résumés = « Résumés courts » de l'audit).
+- **Notre asbl** : `home.intro.missions` et la photo `home.intro.image`, les partenaires marqués « sur l'accueil », un lien vers `/a-propos/`.
+- **Programmateurs** : appel à l'action de fin de page (pied de page), texte écrit dans `src/pages/index.astro`, contact `settings.email`.
 - Les textes encore marqués `TODO:` ne s'affichent jamais (`src/lib/clean.ts`).
 
 ## Contenus à compléter (`TODO:`)

@@ -19,48 +19,50 @@ const settings = await getSettings();
 const featured = toFeatured(await getHero());
 const events = (await getUpcomingEvents()).slice(0, home.agendaCount);
 const projects = await getProjects();
+// Aperçu : les projets choisis dans home.json, pas les premiers de la liste (voir « projects.featured »).
+const teaser = home.projects.featured
+  .map((r) => projects.find((p) => p.id === r.id))
+  .filter((p): p is (typeof projects)[number] => Boolean(p));
 const heroImage = home.hero.image;
 const tones = ['paper', 'orange', 'plum'] as const;
-// Trois cartes par rangée : un fond blanc, un orange, un prune clair, dans cet ordre.
-const projectRows = Array.from({ length: Math.ceil(projects.length / 3) }, (_, i) => projects.slice(i * 3, i * 3 + 3));
-const heroTitle = `${projects.length} projets musicaux et artistiques à Bruxelles`;
+const accroche = typo(home.intro.text);
 ---
 
 <Base
   home
-  title={`${settings.siteName} : ${heroTitle}`}
-  description="Transversale, asbl de Neder-over-Heembeek : fanfare de rue, contes, ateliers, court-métrage. Les prochaines dates et les projets à programmer."
+  title={`${settings.siteName} asbl · Créer, transmettre, accompagner à Neder-over-Heembeek (Bruxelles)`}
+  description={home.intro.text}
   moments={['picture-develops']}
   close={{
-    title: 'Suivez nos prochaines dates',
-    label: 'Voir les prochaines dates',
-    href: '#agenda',
+    title: 'Programmer nos projets',
+    lead: 'Fanfare de rue, création jeune public, film, ateliers : parlez-nous de votre lieu, de votre date et de votre public, nous vous répondons par e-mail.',
+    label: 'Écrire à Transversale',
+    href: `mailto:${settings.email}`,
   }}
 >
-  <section class="hero hero--split ground-inverse" data-enter aria-labelledby="hero-h">
-    <div class="wrap">
-      <div class="hero-text grid hero__grid">
-        <div class="hero__text span-6">
-          <h1 id="hero-h">{typo(heroTitle)}</h1>
-          <p class="hero__lead">Fanfare de rue, contes, ateliers, court-métrage : nous sommes une asbl de Neder-over-Heembeek et nous imaginons des projets ouverts à toutes et à tous.</p>
-          <div class="btn-row">
-            <Button href="#agenda" arrow>Voir les prochaines dates</Button>
-            <Button href="#projets" variant="secondary">Voir les projets</Button>
-          </div>
-          <span class="hero__trait" aria-hidden="true"></span>
-        </div>
-        <div class="hero__media span-6 start-7">
-          {heroImage && (
-            <Image class="photo-duo" src={heroImage.src} alt={heroImage.alt} widths={[640, 960, 1280, 1600]} sizes="(min-width: 1024px) 1000px, 100vw" loading="eager" fetchpriority="high" style="--ly-pos: 50% 40%" />
-          )}
-          {featured && <FeaturedBlock featured={featured} />}
-        </div>
+  <!-- Hero : la première page à lui seul. Texte sur prune à gauche, photo en duotone à droite jusqu'au bord de l'écran,
+       la barre à cheval sur la jonction avec la section suivante. -->
+  <section class="hero hero--home ground-inverse" data-enter aria-labelledby="hero-h">
+    <div class="hero__copy">
+      <p class="hero__eyebrow">{settings.siteName} asbl · {settings.address.city}</p>
+      <h1 id="hero-h"><span>Créer,</span> <span>transmettre,</span> <span>accompagner</span></h1>
+      <p class="hero__lead">{accroche}</p>
+      <div class="btn-row">
+        <Button href="#agenda" arrow>Voir les prochaines dates</Button>
+        <Button href="#projets" variant="secondary">Voir les projets</Button>
       </div>
+    </div>
+    <span class="hero__trait" aria-hidden="true"></span>
+    <div class="hero__media">
+      {heroImage && (
+        <Image class="photo-duo" src={heroImage.src} alt={heroImage.alt} widths={[640, 960, 1280, 1600]} sizes="(min-width: 1024px) 52vw, 100vw" loading="eager" fetchpriority="high" style="--ly-pos: 50% 40%" />
+      )}
+      {featured && <FeaturedBlock featured={featured} />}
     </div>
   </section>
 
   {home.sections.agenda && (
-    <Section id="agenda" labelledby="agenda-h">
+    <Section id="agenda" labelledby="agenda-h" class="section--compact">
       <div class="grid grid--top fill">
         <div class={`${home.agenda.image ? 'span-6' : 'span-12'} split-col`}>
           <SectionHead id="agenda-h" title="Agenda des prochains rendez-vous" lead="Un événement par mois environ : annoncé dès qu’il est confirmé." />
@@ -81,33 +83,24 @@ const heroTitle = `${projects.length} projets musicaux et artistiques à Bruxell
   )}
 
   {home.sections.projects && (
-    <Section id="projets" labelledby="projets-h" ground="inverse" g2 class="section--sep">
-      <div class="group">
-        <SectionHead
-          id="projets-h"
-          title="Nos projets"
-          lead={`${projects.length} projets, de la fanfare de rue au court-métrage documentaire, pour tous les âges.`}
-        >
-          <Button slot="action" href="/projets/">Voir tous les projets</Button>
-        </SectionHead>
-        <div class="grid grid--top cards-row">
-          {projectRows[0].map((p, i) => <ProjectCard class="span-4" project={p} tone={tones[i]} sizes="(min-width: 1024px) 860px, (min-width: 640px) 360px, 240px" />)}
-        </div>
-      </div>
-      <div class="rows">
-        {projectRows.slice(1).map((row) => (
-          <div class="grid grid--top cards-row">
-            {row.map((p, i) => <ProjectCard class="span-4" project={p} tone={tones[i]} />)}
-          </div>
-        ))}
+    <Section id="projets" labelledby="projets-h" ground="inverse" class="section--sep section--compact">
+      <SectionHead
+        id="projets-h"
+        title="Nos projets"
+        lead={`${projects.length} projets, de la fanfare de rue au court-métrage documentaire.`}
+      >
+        <Button slot="action" href="/projets/">Voir tous les projets</Button>
+      </SectionHead>
+      <div class="grid grid--top cards-row">
+        {teaser.map((p, i) => <ProjectCard class="span-4" project={p} tone={tones[i]} summary sizes="(min-width: 1024px) 860px, (min-width: 640px) 360px, 240px" />)}
       </div>
     </Section>
   )}
 
-  <Section id="association" labelledby="association-h">
+  <Section id="association" labelledby="association-h" class="section--compact">
     <div class="grid grid--top fill">
       <div class="span-6 split-col">
-        <SectionHead id="association-h" title="Une asbl ouverte à toutes et à tous" lead={typo(home.intro.text)} />
+        <SectionHead id="association-h" title="Une asbl ouverte à toutes et à tous" />
         <ul class="missions">
           {home.intro.missions.map((m) => (
             <li>
@@ -116,6 +109,9 @@ const heroTitle = `${projects.length} projets musicaux et artistiques à Bruxell
             </li>
           ))}
         </ul>
+        <div class="btn-row">
+          <Button href="/a-propos/">Découvrir l’association</Button>
+        </div>
         {home.sections.partners && (
           <div class="split-col__end stack-4">
             <p class="t-small">Avec le soutien de</p>
@@ -128,22 +124,6 @@ const heroTitle = `${projects.length} projets musicaux et artistiques à Bruxell
           <Image src={home.intro.image.src} alt={home.intro.image.alt} widths={[640, 960, 1280, 1600]} sizes="(min-width: 1024px) 1000px, 1100px" loading="lazy" />
         </figure>
       )}
-    </div>
-  </Section>
-
-  <Section id="programmateurs" labelledby="programmateurs-h" ground="surface">
-    <div class="grid fill grid--stack">
-      <div class="span-8 programmers__text">
-        <SectionHead
-          id="programmateurs-h"
-          title="Programmer nos projets"
-          lead="Fanfare de rue, création jeune public, film, ateliers : parlez-nous de votre lieu, de votre date et de votre public, nous vous répondons par e-mail."
-        />
-        <div class="btn-row">
-          <Button href={`mailto:${settings.email}`} arrow>Écrire à Transversale</Button>
-        </div>
-      </div>
-      {home.programmers.image && <FillPhoto class="span-12" treatment="barre" image={home.programmers.image} sizes="(min-width: 640px) 1600px, 700px" position="50% 35%" />}
     </div>
   </Section>
 </Base>
