@@ -258,7 +258,16 @@ main > .section--compact > .wrap > .fill { flex: 1 0 auto; min-height: 30rem; }
 .prose > * + * { margin-top: var(--space-4); }
 .prose { max-width: var(--measure); }
 .project { padding-block: var(--space-8); border-top: 1px solid var(--line); scroll-margin-top: calc(var(--nav) + var(--space-5)); }
-.project__media { display: grid; gap: var(--space-4); }
+.project__media { display: grid; gap: var(--space-4); align-content: start; }
+.project__media .frame { aspect-ratio: 3 / 2; }
+.project__title-link { text-decoration: none; color: inherit; }
+.project__title-link:hover { text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.15em; }
+.project-detail > header { padding-bottom: var(--space-7); }
+.project-detail > header h1 { font-size: var(--ly-h1); line-height: 1.02; max-width: 18ch; }
+.project-detail__body { align-items: start; }
+.project__back { margin-bottom: var(--space-6); }
+.project__back a { text-decoration: none; }
+.project__back--end { margin: var(--space-8) 0 0; }
 .project__links { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
 
 /* ---- 14. Agenda, actualités, à propos : le contenu des collections, posé dans la page ---- */

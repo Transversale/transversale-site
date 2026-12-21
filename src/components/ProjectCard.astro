@@ -1,6 +1,6 @@
 ---
 // Carte de projet : photo, discipline et titre ; le résumé s'affiche si `summary` est vrai.
-// Reçoit une entrée de la collection `projects` ; le lien mène à sa fiche sur la page Projets.
+// Reçoit une entrée de la collection `projects` ; le lien mène à sa page de détail.
 // La photo reste en couleurs naturelles, signée par la barre (galerie de projets : traitement « naturel + barre » du kit).
 // `tone` : le fond de la carte (blanc, orange ou prune clair), pour que les neuf cartes ne se répètent pas.
 import { Image } from 'astro:assets';
@@ -27,7 +27,7 @@ const ground = { paper: 'ground-base', orange: 'ground-surface', plum: 'ground-i
   </div>
   <div class="card__body">
     <p class="card__tag">{typo(discipline)}</p>
-    <h3 class="card__title"><a class="card__link" href={`/projets/#${project.id}`}>{typo(title)}</a></h3>
+    <h3 class="card__title"><a class="card__link" href={`/projets/${project.id}/`}>{typo(title)}</a></h3>
     {summary && <p class="card__text">{typo(text)}</p>}
   </div>
 </article>
