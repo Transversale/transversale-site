@@ -1,6 +1,6 @@
 ---
 title: Un Dimanche au Soleil
-summary: Événement culturel inclusif et intergénérationnel organisé à Neder-over-Heembeek. Ateliers de musique, scènes ouvertes et activités familiales favorisent la rencontre entre habitants du quartier et la mixité des publics et des âges.
+summary: "Événement culturel inclusif et intergénérationnel organisé à Neder-over-Heembeek : ateliers de musique, scènes ouvertes et activités familiales favorisant la mixité des publics et des âges."
 discipline: Événement de quartier inclusif
 order: 5
 active: true

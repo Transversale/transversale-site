@@ -1,6 +1,6 @@
 ---
 title: Caliban et la Macrale
-summary: Court-métrage documentaire qui retrace l'histoire oubliée de sept femmes accusées de sorcellerie et exécutées au XVIIᵉ siècle dans le village de Jenneret, avant d'être réhabilitées par les habitants au fil du temps.
+summary: "Court-métrage documentaire retraçant l'histoire de sept femmes accusées de sorcellerie au XVIIᵉ siècle à Jenneret, reliant cette mémoire locale aux luttes universelles de résistance."
 discipline: Court-métrage documentaire
 order: 4
 active: true

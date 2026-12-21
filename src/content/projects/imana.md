@@ -1,6 +1,6 @@
 ---
 title: IMANA
-summary: Independent Musicians & Artists Network in Afro-Belgium. Réseau d'artistes afro-descendants en Belgique, dédié à la co-création, à la collaboration et à la valorisation de leurs projets artistiques.
+summary: "Independent Musicians & Artists Network in Afro-Belgium. Réseau dédié à la co-création, la collaboration et la valorisation des artistes afro-descendants en Belgique."
 discipline: Réseau d'artistes afro-descendants
 order: 9
 active: true

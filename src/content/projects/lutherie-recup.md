@@ -1,6 +1,6 @@
 ---
 title: Lutherie Récup'
-summary: Les ateliers de lutherie récup' invitent petits et grands à fabriquer des instruments de musique à partir de matériaux de récupération.
+summary: "Ateliers invitant petits et grands à fabriquer des instruments de musique à partir de matériaux de récupération."
 discipline: Création participative
 order: 7
 active: true

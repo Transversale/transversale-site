@@ -20,6 +20,4 @@ links:
 
 Périple musical de Zanzibar à la Colombie en passant par Le Caire, New York et Kinshasa.
 
-Melting-pot harmonique ou pot-pourri mélodique ? Potlatch Orchestra embarque son public dans un tourbillon musical où énergie, partage et danse sont au rendez-vous !
-
-Le répertoire est composé de pépites sonores glanées à travers le monde, ponctué de devinettes et calembours sur les pays traversés.
+Melting-pot harmonique ou pot-pourri mélodique ? Potlatch Orchestra embarque son public dans un tourbillon musical où énergie, partage et danse sont au rendez-vous ! Ponctué de devinettes et calembours sur les pays traversés.
