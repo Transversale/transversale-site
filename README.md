@@ -74,9 +74,15 @@ Quand on ajoute ou renomme un champ : modifier **les deux** — `src/lib/schemas
 
 - **Palette brute** `--palette-*` : prune `#4a1230`, vermillon `#e8361f`, orange `#ff9a1f`, sarcelle `#0b8f96`, blanc `#ffffff` (les 5 couleurs du kit, rien d'autre).
 - **Rôles** `--color-ink`, `--color-paper`, `--color-accent-1/2/3`, `--color-on-*` : à utiliser dans les composants.
-- **Fontes** : `--font-display` (Shrikhand, titres) et `--font-body` (Alegreya Sans 400/700/800), auto-hébergées dans `public/fonts/` avec `font-display: swap`.
+- **Fontes** : `--font-display` (Bricolage Grotesque 700/800, titres) et `--font-body` (Alegreya Sans 400/700/800), auto-hébergées dans `public/fonts/` avec `font-display: swap`.
 - Échelle typographique `--text-xs … --text-4xl` (fluide), espacements `--space-1 … --space-10`, rayons (kit « sharp » : `--radius-default: 0`), mouvement, biais de la barre (`--bar-tilt`). Points de rupture en commentaire dans le fichier.
 - Contrastes WCAG du kit notés dans le fichier : blanc et vermillon/sarcelle seulement pour grands textes.
+
+### Barre et traitement photo (kit « Le Trait »)
+
+- **Barre** (masque `--trait`, biais `--bar-tilt`, teinte selon le fond : vermillon sur blanc et sur photo, orange sur prune, blanche sur orange) : elle souligne les titres de section (`.section-head h2::after`), sépare deux zones (`.section--sep`, avant « Nos projets ») et traverse les photos (`.photo-barre`). Le héros garde sa barre tracée sous le texte.
+- **Photos** : deux traitements, pas de troisième. `.photo-duo` = duotone Prune/Vermillon (filtre SVG `#duo-transversale` injecté une fois dans `Base.astro`) pour le héros et l'agenda, qui annoncent ; `.photo-barre` = couleurs naturelles signées par la barre, pour les cartes de projet, la présentation et la photo de groupe. `FillPhoto` prend `treatment="duo" | "barre"`.
+- **Logo** : lockup couleur en en-tête et en pied de page (fond blanc, ≥ 110 px de large) ; le mark seul sert de favicon.
 
 ## Mise en page : kit design-taste-frontend
 

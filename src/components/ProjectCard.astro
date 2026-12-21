@@ -1,6 +1,7 @@
 ---
 // Carte de projet : photo, discipline et titre ; le résumé s'affiche si `summary` est vrai.
 // Reçoit une entrée de la collection `projects` ; le lien mène à sa fiche sur la page Projets.
+// La photo reste en couleurs naturelles, signée par la barre (galerie de projets : traitement « naturel + barre » du kit).
 // `tone` : le fond de la carte (blanc, orange ou prune clair), pour que les neuf cartes ne se répètent pas.
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
@@ -21,7 +22,7 @@ const ground = { paper: 'ground-base', orange: 'ground-surface', plum: 'ground-i
 ---
 
 <article class:list={['card', 'card--project', ground, className]}>
-  <div class="frame frame--photo card__media">
+  <div class="frame frame--photo card__media photo-barre">
     {cover && <Image class="frame__img" src={cover.src} alt={cover.alt} widths={[240, 420, 640, 860, 1280]} sizes={sizes} loading="lazy" />}
   </div>
   <div class="card__body">

@@ -28,11 +28,11 @@
   --p-inv-action: var(--color-accent-2);
   --p-inv-action-ink: var(--color-on-accent-2);
 
-  /* ---- 2. Fontes et échelle : Shrikhand pour les titres, Alegreya Sans (petite) un cran plus grande ---- */
+  /* ---- 2. Fontes et échelle : Bricolage Grotesque 800 pour les titres, Alegreya Sans (petite) un cran plus grande ---- */
   --font-text: var(--font-body);
-  --display-weight: var(--font-weight-regular);
-  --display-tracking: var(--tracking-tight);
-  --ly-scale: 0.84; /* Shrikhand est large : le titre du héros descend d'un cran (kit : --ly-scale) */
+  --display-weight: var(--font-weight-heavy);
+  --display-tracking: var(--tracking-display);
+  --ly-scale: 0.78; /* Bricolage Grotesque 800 est dense : le titre du héros tient sur trois lignes dans six colonnes (kit : --ly-scale) */
   --t-label: var(--text-xs);
   --t-small: var(--text-sm);
   --t-body: var(--text-base);
@@ -115,7 +115,7 @@ h4, .t-card { font-weight: var(--font-weight-bold); }
 .featured { gap: var(--space-2); padding: var(--space-5); width: min(22rem, calc(100% - 2 * var(--space-5))); border: 0; }
 .featured__kicker { font-size: var(--t-small); font-weight: var(--font-weight-heavy); letter-spacing: var(--tracking-wide); text-transform: none; color: var(--color-ink); margin: 0; }
 .featured__kicker::before { content: ""; display: inline-block; width: 1.6em; height: 0.28em; margin-right: var(--space-2); vertical-align: 0.2em; background: var(--color-accent-1); }
-.featured__title { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); line-height: var(--leading-snug); color: var(--color-ink); }
+.featured__title { margin: 0; font-family: var(--font-display); font-weight: var(--font-weight-bold); letter-spacing: var(--display-tracking); font-size: var(--text-xl); line-height: var(--leading-snug); color: var(--color-ink); }
 .featured__when { margin: 0; font-weight: var(--font-weight-heavy); color: var(--color-ink); }
 .featured__text { margin: 0; font-size: var(--t-body); color: var(--color-ink); }
 .featured__link { margin-top: var(--space-2); align-self: flex-start; }
@@ -139,7 +139,7 @@ h4, .t-card { font-weight: var(--font-weight-bold); }
 
 /* ---- 9. Cartes : une seule recette, deux usages (événement, projet). Un seul visage pour tous les titres ---- */
 .card { --card-pad: var(--space-5); border: 0; position: relative; overflow: hidden; background: var(--bg); color: var(--ink); }
-.card .card__title { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: var(--text-lg); line-height: var(--leading-snug); color: var(--ink); text-wrap: balance; }
+.card .card__title { font-family: var(--font-display); font-weight: var(--font-weight-bold); letter-spacing: var(--display-tracking); font-size: var(--text-lg); line-height: var(--leading-snug); color: var(--ink); text-wrap: balance; }
 .card__title .card__link { display: inline-flex; align-items: center; min-height: 44px; width: auto; margin: 0; font: inherit; color: inherit; }
 .card__title .card__link:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .card__link::after { content: ""; position: absolute; inset: 0; }
@@ -150,7 +150,7 @@ h4, .t-card { font-weight: var(--font-weight-bold); }
 .events { display: grid; gap: var(--space-4); }
 .card--event { flex-direction: row; gap: 0; padding: 0; min-height: 0; }
 .card .card__date { display: grid; align-content: center; gap: var(--space-1); flex: 0 0 clamp(9rem, 16vw, 11.5rem); margin: 0; padding: var(--space-5); background: var(--color-accent-2); color: var(--color-on-accent-2); }
-.card__day { display: block; font-family: var(--font-display); font-size: var(--t-stat); line-height: var(--leading-tight); letter-spacing: var(--tracking-tight); }
+.card__day { display: block; font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-stat); line-height: var(--leading-tight); letter-spacing: var(--tracking-tight); }
 .card__month { display: block; text-wrap: balance; font-weight: var(--font-weight-heavy); font-size: var(--text-lg); }
 .card--event .card__body { display: grid; align-content: center; gap: var(--space-2); padding: var(--space-5) var(--space-6); }
 .card__meta { margin: 0; font-weight: var(--font-weight-heavy); }
@@ -220,7 +220,7 @@ h4, .t-card { font-weight: var(--font-weight-bold); }
 /* ---- 10. Présentation ---- */
 .missions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
 .missions li { display: grid; gap: var(--space-2); align-content: start; }
-.missions__title { margin: 0; font-family: var(--font-display); font-size: var(--text-lg); line-height: var(--leading-snug); color: var(--ink); }
+.missions__title { margin: 0; font-family: var(--font-display); font-weight: var(--font-weight-bold); letter-spacing: var(--display-tracking); font-size: var(--text-lg); line-height: var(--leading-snug); color: var(--ink); }
 .missions p { margin: 0; font-size: var(--t-body); }
 @media (max-width: 639px) { .missions { grid-template-columns: 1fr; gap: var(--space-4); } }
 .develop { margin: 0; overflow: hidden; height: 100%; min-height: 0; }
@@ -260,3 +260,45 @@ h4, .t-card { font-weight: var(--font-weight-bold); }
 .about__photo > img { display: block; width: 100%; height: auto; }
 @media (max-width: 1023px) { .about > .span-6 { grid-column: 1 / -1; } }
 .page .card__day { font-size: var(--text-lg); }  /* sans h2 plus grand, la date ne dépasse pas les titres */
+
+/* ---- 15. La barre et la photo (kit : « La barre et la photo », « Traitement photographique ») ----
+   La barre est un masque (--trait, posé sur <html> par Base.astro) : on la colore avec la teinte du kit qui convient au fond
+   (vermillon sur blanc et sur photo naturelle, orange sur prune, blanche sur couleur). Biais : --bar-tilt (−4°).
+   Trois usages : souligner un titre (15.1), séparer deux zones (15.2), traverser une photo (15.3). */
+.section-head > h2::after,
+.section-head--split > div > h2::after,
+.photo-barre::after,
+.section--sep::before {
+  content: ""; display: block; aspect-ratio: var(--barre-ratio); pointer-events: none;
+  background: var(--barre-teinte, var(--color-accent-1));
+  -webkit-mask: var(--trait) center / 100% 100% no-repeat; mask: var(--trait) center / 100% 100% no-repeat;
+}
+.ground-inverse { --barre-teinte: var(--color-accent-2); }   /* orange sur prune */
+.ground-surface { --barre-teinte: var(--palette-blanc); }    /* blanche sur couleur */
+.ground-base { --barre-teinte: var(--color-accent-1); }      /* vermillon, par défaut */
+
+/* 15.1 souligner un titre de section : une barre courte, en biais, sous le h2 */
+.section-head > h2::after, .section-head--split > div > h2::after {
+  width: clamp(5.5rem, 9vw, 8.5rem); margin-top: 0.3em; transform: rotate(var(--bar-tilt)); transform-origin: left center;
+}
+
+/* 15.2 séparer deux zones : la barre chevauche la jonction entre deux fonds */
+.section--sep { position: relative; }
+.section--sep::before {
+  position: absolute; z-index: 2; top: 0; right: var(--gut, 5vw); width: clamp(10rem, 28vw, 26rem);
+  transform: translateY(-50%) rotate(var(--bar-tilt)); --barre-teinte: var(--color-accent-1);
+}
+
+/* 15.3 photo naturelle + barre : elle reste en couleurs, la barre la traverse (reportage, galerie de projets) */
+.photo-barre { position: relative; }
+.photo-barre::after {
+  position: absolute; z-index: 3; left: -6%; width: min(112%, 46rem); bottom: 10%; transform: rotate(var(--bar-tilt));
+  --barre-teinte: var(--color-accent-1);
+}
+/* vignettes : la barre signe le pied de la photo (certaines portent du texte au centre), biais −3° (limite basse du kit) */
+.card--project .card__media::after { bottom: -4%; transform: rotate(-3deg); }
+/* sous 1024 px la vignette est étroite et haute : la barre la traverse plus haut pour rester lisible */
+@media (max-width: 1023px) { .card--project .card__media::after { bottom: 9%; left: -12%; width: 124%; transform: rotate(var(--bar-tilt)); } }
+
+/* duotone Prune/Vermillon : à privilégier pour les visuels de promotion (héros, agenda), il unifie des prises de vue hétérogènes */
+.photo-duo img, img.photo-duo { filter: var(--photo-duo); }
