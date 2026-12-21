@@ -1,16 +1,13 @@
 ---
-title: "IMANA"
-slug: "imana"
-order: 10
-category: "Percussions & Transe douce"
-short_desc: "Duo d'exploration percussive et harmonique unissant kalimbas électrifiées, métaux accordés et nappes vocales chaleureuses."
-cover_image: "/images/projects/imana.svg"
-contact_email: "diffusion@transversale.be"
-tags:
-  - Improvisation
-  - Tout public
+title: IMANA
+summary: "Independent Musicians & Artists Network in Afro-Belgium. Réseau dédié à la co-création, la collaboration et la valorisation des artistes afro-descendants en Belgique."
+discipline: Réseau d'artistes afro-descendants
+order: 9
+active: true
+images:
+  - src: ../../assets/photos/imana.png
+    alt: "Logo d'IMANA : le nom en capitales noires sur des barres verticales roses et jaunes, au-dessus de « Independent Musicians & Artists Network in Afro-Belgium »."
+links: []
 ---
 
-Une pulsation organique et répétitive qui berce l'esprit.
-
-**IMANA** compose des mélodies entêtantes invitant à la contemplation ou à la danse douce. Le projet s'adresse particulièrement aux salles intimes, festivals d'arts nomades, musées et créations chorégraphiques.
+TODO: texte détaillé sur IMANA à fournir par Transversale (membres, activités, comment rejoindre le réseau).

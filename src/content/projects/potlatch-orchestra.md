@@ -1,25 +1,23 @@
 ---
-title: Potlatch Orchestra & co
-slug: potlatch-orchestra
+title: Potlatch Orchestra
+summary: Fanfare de rue en constante interaction avec son public ! Le répertoire est composé de pépites sonores glanées à travers le monde.
+discipline: Fanfare de rue
 order: 1
-category: Grand ensemble & Improvisation
-short_desc: Grand ensemble acoustique et laboratoire sonore réunissant musiciens
-  professionnels et amateurs passionnés autour de partitions graphiques et de
-  conduction intuitive.
-cover_image: /images/screenshot-2026-11-11_17-46-46.png
-contact_email: diffusion@transversale.be
-tags:
-  - Improvisation
-  - Espace public
-  - Tout public
+active: true
+images:
+  - src: ../../assets/photos/potlatch-orchestra-tournai.jpg
+    alt: Les six musiciens de Potlatch Orchestra posent devant une porte bleue en pierre, en tenue colorée, avec contrebasse, accordéon turquoise, clarinette, flûte traversière et trompette.
+  - src: ../../assets/photos/potlatch-orchestra.jpg
+    alt: Portrait de groupe des musiciens de Potlatch Orchestra sur fond jaune, avec accordéon, clarinette et trompette.
+links:
+  - label: Facebook
+    url: https://www.facebook.com/p/Potlatch-Orchestra-100081472023370/
+  - label: Instagram
+    url: https://www.instagram.com/potlatch_orchestra/
+  - label: Contact
+    url: mailto:info@transversale.be
 ---
-Le **Potlatch Orchestra** explore l'économie du don musical : une mise en commun radicale d'énergies sonores sans hiérarchie figée. À la croisée de la musique contemporaine, du free jazz et des traditions orales européennes, l'orchestre travaille sur des pièces modulaires, des jeux d'écoute environnementale et des improvisations dirigées par signes (*soundpainting* et conduction gestuelle).
 
-### Caractéristiques & Démarche
+Périple musical de Zanzibar à la Colombie en passant par Le Caire, New York et Kinshasa.
 
-- **Effectif modulable :** de 12 à 30 musiciens acoustiques (cuivres, anches, cordes frottées, percussions légères, voix).
-- **Acoustique naturelle :** aucune sonorisation obligatoire, adaptation sur mesure à l'architecture du lieu.
-- **Lieux investis :** églises désacralisées, anciens ateliers industriels, clairières, cours intérieures patrimoniales.
-
-> *« Le son n'appartient à personne, il circule comme un présent entre ceux qui jouent et ceux qui reçoivent. »*
-
+Melting-pot harmonique ou pot-pourri mélodique ? Potlatch Orchestra embarque son public dans un tourbillon musical où énergie, partage et danse sont au rendez-vous ! Ponctué de devinettes et calembours sur les pays traversés.

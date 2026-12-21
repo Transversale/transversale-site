@@ -1,22 +1,17 @@
 ---
-title: "Canti d'Acqua"
-slug: "canti-d-acqua"
+title: Canti d'Acqua
+summary: Mêlant musiques jouées en direct, chant, contes et instruments insolites, Canti d'Acqua propose une expérience sensible, participative et poétique au fil de l'eau.
+discipline: Création jeune public (5-10 ans)
 order: 3
-category: "Polyphonies méditerranéennes"
-short_desc: "Voyage vocal polyphonique explorant la mémoire des eaux, des fleuves et des routes maritimes de la Méditerranée archaïque."
-cover_image: "/images/projects/canti-d-acqua.svg"
-contact_email: "contact@transversale.be"
-tags:
-  - Polyphonie
-  - Écologie
-  - Tout public
+active: true
+images:
+  - src: ../../assets/photos/canti-d-acqua.jpg
+    alt: Linogravure bleue sur fond crème représentant une sirène aux longs cheveux ondulés, entourée de poissons, d'étoiles de mer et de coquillages.
+links:
+  - label: Contact
+    url: mailto:info@transversale.be
 ---
 
-Chants de bateliers, lamentations insulaires de Sardaigne et de Corse, romances séfarades et incantations de pêcheurs : **Canti d'Acqua** tisse un dialogue hypnotique à quatre voix d'hommes et de femmes.
+Canti d'Acqua est une création musicale jeune public, actuellement en développement. Imaginé par Morena Brindisi et co-créé avec Nola Tekule et Laurence Hanon, le spectacle invite les enfants de 5 à 10 ans à un voyage au fil de l'eau, à la découverte de chants, de récits et de sonorités venus de différents horizons.
 
-Le répertoire interroge notre rapport aux écosystèmes fluviaux et aquatiques à travers des harmonisations contemporaines qui respectent la rugosité et la pureté des modes anciens.
-
-### Fiche de diffusion
-- **Durée :** 65 minutes
-- **Plateau :** 4 voix a cappella, parfois accompagnées de petites cloches d'eau et de bols tibétains.
-- **Jauge idéale :** 80 à 250 personnes en résonance naturelle.
+Pensé pour une diffusion en écoles, bibliothèques, centres culturels et festivals, le projet est actuellement en phase de création.

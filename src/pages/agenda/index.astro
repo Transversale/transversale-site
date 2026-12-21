@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import Page from '../../components/Page.astro';
+import Button from '../../components/Button.astro';
+import EventCard from '../../components/EventCard.astro';
+import { getSettings, getUpcomingEvents } from '../../lib/content.ts';
+
+const settings = await getSettings();
+const events = await getUpcomingEvents();
+---
+
+<Base title="Agenda" description="L’agenda de Transversale : concerts, ateliers, stages et mini-festival.">
+  <Page>
+    <h1>Agenda</h1>
+    {events.length === 0 ? (
+      <>
+        <p class="page__lead">Aucune date n’est annoncée pour le moment. Écrivez-nous pour être prévenu·e des prochaines.</p>
+        <div class="btn-row"><Button href={`mailto:${settings.email}`} arrow>Écrire à Transversale</Button></div>
+      </>
+    ) : (
+      <>
+        <p class="page__lead">Les prochains rendez-vous de Transversale, annoncés dès qu’ils sont confirmés.</p>
+        <div class="events page__list">
+          {events.map((event) => <EventCard event={event} as="h2" />)}
+        </div>
+      </>
+    )}
+  </Page>
+</Base>

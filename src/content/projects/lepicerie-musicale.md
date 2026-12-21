@@ -1,20 +1,15 @@
 ---
-title: "L'Épicerie Musicale"
-slug: "lepicerie-musicale"
+title: L'Épicerie Musicale
+summary: Groupe de musique pop-rock formé par des travailleurs de l'Épicerie des Pilifs accompagnés par des musiciens professionnels. Favorise l'inclusion sociale à une activité culturelle de proximité.
+discipline: Inclusion sociale & pop-rock
 order: 2
-category: "Concerts de proximité & Lien social"
-short_desc: "Dispositif mobile de concerts intimistes dans les lieux du quotidien : commerces de quartier, tiers-lieux, marchés et cours intérieures."
-cover_image: "/images/projects/lepicerie-musicale.svg"
-contact_email: "contact@transversale.be"
-tags:
-  - Espace public
-  - Tout public
-  - Polyphonie
+active: true
+images:
+  - src: ../../assets/photos/lepicerie-musicale.jpg
+    alt: Des musiciens sur scène sous un chapiteau blanc ; au premier plan, un chanteur en costume rouge brodé chante dans un micro, entouré d'une violoniste, d'une guitariste et d'autres musiciens.
+links:
+  - label: Contact
+    url: mailto:info@transversale.be
 ---
 
-Créer la surprise acoustique là où on ne l'attend pas. **L'Épicerie Musicale** installe un duo ou un trio au cœur des espaces de vie populaire. Pas de scène surélevée, pas d'amplification assourdissante : les voix et les instruments acoustiques se mêlent aux sons du quartier.
-
-### Le Principe
-1. **Infiltration poétique :** installation discrète entre les étals ou devant une vitrine.
-2. **Moments musicaux courts (15 à 20 min) :** chansons dénudées, polyphonies courtes, improvisations avec le bruit ambiant.
-3. **Temps d'échange citoyen :** dialogue convivial avec les passants, recueil d'anecdotes et de paroles locales.
+Initié fin 2023 en partenariat avec la Maison de la Création et La Maison des Pilifs asbl, ce projet s'organise sous forme d'ateliers de répétition hebdomadaires, au sein du « Club de Loisirs ». Une ou plusieurs représentations publiques sont programmées en fin de cycle dans le quartier de Neder-over-Heembeek.

@@ -1,0 +1,113 @@
+---
+// Gabarit commun : <head>, en-tête, pied de page, scripts du kit (public/assets) et fontes auto-hébergées.
+// Le kit (system.css & co.) est chargé comme fichiers simples AVANT les feuilles du projet : les jetons
+// « Le Trait » (tokens.css) et leur adaptation (site.css) passent donc en dernier et gagnent.
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getSettings } from '../lib/content.ts';
+import { palette } from '../lib/palette.ts';
+import trait from '../assets/brand/barre-vermillon.svg';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Moments d'animation du kit utilisés par la page (ex. ['picture-develops']). */
+  moments?: string[];
+  /** Appel à l'action de fin de page (voir Footer). */
+  close?: { title: string; lead?: string; label: string; href: string };
+  /** Page d'accueil : le titre est celui du site. */
+  home?: boolean;
+}
+
+const settings = await getSettings();
+const { title, description, moments = [], close, home = false } = Astro.props;
+const desc = description ?? settings.tagline ?? 'Projets musicaux et artistiques à Neder-over-Heembeek, Bruxelles.';
+const fullTitle = home && title ? title : title ? `${title} · ${settings.siteName}` : settings.siteName;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const share = new URL('/share.jpg', Astro.site);
+// Données structurées : l'association, à partir des réglages (pas de téléphone ni de comptes inventés).
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'NGO',
+  name: settings.siteName,
+  legalName: settings.legalName,
+  url: new URL('/', Astro.site).href,
+  email: settings.email,
+  ...(settings.foundedYear ? { foundingDate: String(settings.foundedYear) } : {}),
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: settings.address.city,
+    addressCountry: 'BE',
+  },
+  ...(settings.social.length ? { sameAs: settings.social.map((s) => s.url) } : {}),
+};
+---
+
+<!doctype html>
+<html lang="fr" data-type="service" data-radius="sharp" data-buttons="block" data-motion style={`--trait: url(${trait.src})`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <meta name="site-kind" content="other" />
+    <meta name="page-type" content="service" />
+    <meta name="theme-color" content={palette.blanc} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:site_name" content={settings.siteName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:image" content={share} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/alegreya-sans-400-3a70.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/bricolage-grotesque-ed5a.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- kit (copie inchangée dans public/assets) : ordre imposé -->
+    <link rel="stylesheet" href="/assets/system.css" />
+    <link rel="stylesheet" href="/assets/ui/cards.css" />
+    <link rel="stylesheet" href="/assets/motion/motion.css" />
+    <link rel="stylesheet" href="/assets/layout/layout.css" />
+    <link rel="stylesheet" href="/assets/icons/icon.css" />
+    <script is:inline>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+    {moments.length > 0 && (
+      <>
+        <script is:inline>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+        <link rel="modulepreload" href="/assets/moments/moments.js" />
+        <link rel="modulepreload" href="/assets/moments/lib.js" />
+        {moments.map((id) => <link rel="modulepreload" href={`/assets/moments/${id}/moment.js`} />)}
+      </>
+    )}
+    <script type="application/ld+json" set:html={JSON.stringify(org)} />
+    <slot name="head" />
+  </head>
+  <body>
+    <!-- Duotone Prune/Vermillon du kit (filtre #duo-kit, repris tel quel) : niveaux de gris, puis table prune → vermillon → crème.
+         Usage : CSS `filter: var(--photo-duo)` (classe .photo-duo). Une seule fois par page. -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <filter id="duo-transversale" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="0.33 0.59 0.11 0 0  0.33 0.59 0.11 0 0  0.33 0.59 0.11 0 0  0 0 0 1 0" />
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0.290 0.910 1.000" />
+          <feFuncG type="table" tableValues="0.071 0.212 0.902" />
+          <feFuncB type="table" tableValues="0.188 0.122 0.835" />
+        </feComponentTransfer>
+      </filter>
+    </svg>
+    <!-- type : service (collectif de projets que des programmateurs engagent, et dont le public vient aux événements)
+         deal : hero split · nav-centre · close-type · footer-visit · rhythm surface-pairs + dark-band · buttons block
+         moments : picture-develops (section « Qui sommes-nous ») -->
+    <Header />
+    <main id="top">
+      <slot />
+    </main>
+    <Footer close={close} />
+    <script type="module" src="/assets/system.js"></script>
+    <script type="module" src="/assets/motion/motion.js"></script>
+    <script type="module" src="/assets/layout/layout.js"></script>
+  </body>
+</html>

@@ -1,49 +1,34 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
+import {
+  eventSchema,
+  homeSchema,
+  newsSchema,
+  projectSchema,
+  settingsSchema,
+} from './lib/schemas.ts';
 
-const news = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/news' }),
-  schema: z.object({
-    title: z.string(),
-    slug: z.string().optional(),
-    date: z.string().or(z.date()),
-    layout: z.enum(['grand-recit', 'duo-magazine', 'galerie-concert', 'encart-action']).default('grand-recit'),
-    excerpt: z.string().optional(),
-    cover_image: z.string().optional(),
-    caption: z.string().optional(),
-    images: z.array(z.string()).optional(),
-    cta_label: z.string().optional(),
-    cta_url: z.string().optional(),
-  }),
-});
-
+// Les fichiers Markdown/JSON sont rangés à la même profondeur (src/content/<collection>/<fichier>)
+// pour que les chemins d'images relatifs (../../assets/…) soient identiques partout.
 const projects = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
-  schema: z.object({
-    title: z.string(),
-    slug: z.string().optional(),
-    order: z.number().default(99),
-    category: z.string(),
-    short_desc: z.string(),
-    cover_image: z.string().optional(),
-    contact_email: z.string().optional(),
-    tags: z.array(z.string()).optional(),
-  }),
+  loader: glob({ pattern: '*.md', base: './src/content/projects' }),
+  schema: ({ image }) => projectSchema(image),
 });
-
 const events = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/events' }),
-  schema: z.object({
-    title: z.string(),
-    slug: z.string().optional(),
-    date: z.string().or(z.date()),
-    time: z.string().optional(),
-    project: z.string(),
-    venue: z.string(),
-    city: z.string(),
-    ticket_url: z.string().optional(),
-    free_entry: z.boolean().default(false),
-  }),
+  loader: glob({ pattern: '*.md', base: './src/content/events' }),
+  schema: ({ image }) => eventSchema(image),
+});
+const news = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/news' }),
+  schema: ({ image }) => newsSchema(image),
+});
+const settings = defineCollection({
+  loader: glob({ pattern: 'settings.json', base: './src/content/settings' }),
+  schema: ({ image }) => settingsSchema(image),
+});
+const home = defineCollection({
+  loader: glob({ pattern: 'home.json', base: './src/content/home' }),
+  schema: ({ image }) => homeSchema(image),
 });
 
-export const collections = { news, projects, events };
+export const collections = { projects, events, news, settings, home };

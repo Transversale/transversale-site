@@ -1,0 +1,39 @@
+---
+// Carte d'événement, à l'horizontale : une tuile orange pour la date, puis le titre, le lieu et l'heure.
+// Reçoit une entrée de la collection `events` ; les textes encore marqués TODO ne s'affichent pas.
+import type { CollectionEntry } from 'astro:content';
+import { dayString, eventDateBlock } from '../lib/events.ts';
+import { shown } from '../lib/clean.ts';
+
+interface Props {
+  event: CollectionEntry<'events'>;
+  class?: string;
+  /** Niveau du titre : h3 sous une section (accueil), h2 sur la page Agenda. */
+  as?: 'h2' | 'h3';
+}
+const { event, class: className, as: Heading = 'h3' } = Astro.props;
+const d = event.data;
+const date = eventDateBlock({ ...d, dateNote: shown(d.dateNote) });
+const title = shown(d.title);
+const meta = [shown(d.time), shown(d.place)].filter(Boolean).join(' · ');
+const summary = shown(d.summary);
+const link = d.link;
+const external = link && /^https?:/.test(link.url);
+---
+
+<article class:list={['card', 'card--event', 'ground-inverse', { 'm-nolift': !link }, className]}>
+  <p class="card__date">
+    <time datetime={dayString(d.date)}>
+      <span class="card__day">{date.big}</span>
+      {date.small && <span class="card__month">{date.small}</span>}
+    </time>
+  </p>
+  <div class="card__body">
+    <Heading class="card__title">{title}</Heading>
+    {meta && <p class="card__meta">{meta}</p>}
+    {summary && <p class="card__text">{summary}</p>}
+    {link && (
+      <a class="link card__link" href={link.url} {...(external ? { rel: 'noopener' } : {})}>{shown(link.label)}</a>
+    )}
+  </div>
+</article>

@@ -1,0 +1,55 @@
+---
+// Fiche d'un projet : descriptif complet, photos (couleurs naturelles signées par la barre : traitement « galerie de projets » du kit),
+// liens du projet et retour à la liste. Une page par entrée active de la collection `projects`.
+import { Image } from 'astro:assets';
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Page from '../../components/Page.astro';
+import Button from '../../components/Button.astro';
+import { getProjects } from '../../lib/content.ts';
+import { renderBody } from '../../lib/markdown.ts';
+import { typo } from '../../lib/typo.ts';
+import { shown } from '../../lib/clean.ts';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}) satisfies GetStaticPaths;
+
+const { project } = Astro.props;
+const { title, summary, discipline, images, links } = project.data;
+const body = renderBody(project);
+---
+
+<Base title={title} description={summary}>
+  <Page>
+    <p class="project__back"><a href="/projets/">← Tous les projets</a></p>
+    <article class="project-detail">
+      <header class="stack-4">
+        <p class="card__tag">{typo(discipline)}</p>
+        <h1>{typo(title)}</h1>
+        <p class="page__lead">{typo(summary)}</p>
+      </header>
+      <div class="project-detail__body grid">
+        <div class="span-5 stack-4">
+          {body && <div class="prose" set:html={body} />}
+          {links.length > 0 && (
+            <div class="project__links">
+              {links.map((l) => (
+                <Button href={l.url} variant="secondary" {...(/^https?:/.test(l.url) ? { rel: 'noopener' } : {})}>{shown(l.label)}</Button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div class="span-6 start-7 project__media">
+          {images.map((img, i) => (
+            <div class="frame frame--photo photo-barre">
+              <Image class="frame__img" src={img.src} alt={img.alt} widths={[640, 960, 1280]} sizes="(min-width: 1024px) 628px, 100vw" loading={i === 0 ? 'eager' : 'lazy'} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </article>
+    <p class="project__back project__back--end"><Button href="/projets/" variant="secondary">← Tous les projets</Button></p>
+  </Page>
+</Base>

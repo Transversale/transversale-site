@@ -1,17 +1,13 @@
 ---
-title: "Lutherie Récup'"
-slug: "lutherie-recup"
+title: Lutherie Récup'
+summary: "Ateliers invitant petits et grands à fabriquer des instruments de musique à partir de matériaux de récupération."
+discipline: Création participative
 order: 7
-category: "Écologie & Fabrique d'instruments"
-short_desc: "Ateliers participatifs de fabrication d'instruments insolites à partir d'objets du rebut et de matériaux recyclés."
-cover_image: "/images/projects/lutherie-recup.svg"
-contact_email: "ateliers@transversale.be"
-tags:
-  - Écologie
-  - Pédagogie
-  - Tout public
+active: true
+images:
+  - src: ../../assets/photos/lutherie-recup.jpg
+    alt: "Atelier de lutherie récup' : adultes et enfants réunis autour d'une grande table fabriquent des instruments à partir de tubes et de cartons ; les visages des enfants sont masqués par des étoiles."
+links: []
 ---
 
-Transformer des tuyaux de plomberie en flûtes harmoniques, des bidons métalliques en résonateurs et des fils électriques en cithares vibrantes.
-
-**Lutherie Récup'** combine créativité manuelle, sensibilisation à l'économie circulaire et pratique musicale immédiate avec les instruments créés sur place. Les participants repartent avec leur instrument et une pièce commune est enregistrée à l'issue de la journée.
+TODO: texte détaillé de « Lutherie Récup' » à fournir par Transversale (déroulé, public, matériel, dates).

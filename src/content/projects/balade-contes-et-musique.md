@@ -1,17 +1,15 @@
 ---
-title: "Balade Contes et Musique"
-slug: "balade-contes-et-musique"
+title: Balade Contes et Musique
+summary: "Balade conviviale le long d'un parcours partant de la place Peter Benoît à la ferme Nos Pilifs, via le Val du bois des béguines. En partenariat avec la Promenade Verte asbl."
+discipline: Parcours nature & contes
 order: 8
-category: "Itinérance & Paysage sonore"
-short_desc: "Marche poétique guidée le long des sentiers naturels et sentes urbaines, jalonnée d'arrêts acoustiques et de récits."
-cover_image: "/images/projects/balade-contes-et-musique.svg"
-contact_email: "contact@transversale.be"
-tags:
-  - Conte
-  - Espace public
-  - Tout public
+active: true
+images:
+  - src: ../../assets/photos/balade-contes-et-musique.jpg
+    alt: Une conteuse debout face à un groupe d'enfants et d'adultes assis dans l'herbe, sur un chemin de jardin ; un accordéoniste se tient derrière elle, à droite.
+  - src: ../../assets/photos/balade-contes-et-musique-2.jpg
+    alt: Une conteuse parle à un public assis en demi-cercle sur un chemin de terre, dans un sous-bois.
+links: []
 ---
 
-Au départ d'un village ou d'un vallon, le public suit les musiciens et conteurs pour une boucle d'environ deux heures. Au détour d'un ruisseau, d'une ruine ou d'un belvédère, la caravane s'arrête pour une séquence musicale en prise directe avec le paysage.
-
-Une redécouverte sensorielle du patrimoine naturel et humain local.
+TODO: texte détaillé de la « Balade Contes et Musique » à fournir par Transversale (durée, distance, accessibilité, prochaines dates).

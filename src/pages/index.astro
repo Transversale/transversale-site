@@ -1,20 +1,129 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/Hero.astro';
-import ProjectsSection from '../components/ProjectsSection.astro';
-import AgendaSection from '../components/AgendaSection.astro';
-import NewsSection from '../components/NewsSection.astro';
-import AboutSection from '../components/AboutSection.astro';
-import settings from '../data/settings.json';
+// Accueil. Tout le contenu vient des collections (Pages CMS) ; seuls les titres, introductions et boutons sont écrits ici.
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Button from '../components/Button.astro';
+import EventCard from '../components/EventCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import FeaturedBlock from '../components/FeaturedBlock.astro';
+import PartnerStrip from '../components/PartnerStrip.astro';
+import FillPhoto from '../components/FillPhoto.astro';
+import { getHero, getHome, getProjects, getSettings, getUpcomingEvents } from '../lib/content.ts';
+import { toFeatured } from '../lib/featured.ts';
+import { typo } from '../lib/typo.ts';
+
+const home = await getHome();
+const settings = await getSettings();
+const featured = toFeatured(await getHero());
+const events = (await getUpcomingEvents()).slice(0, home.agendaCount);
+const projects = await getProjects();
+// Aperçu : les projets choisis dans home.json, pas les premiers de la liste (voir « projects.featured »).
+const teaser = home.projects.featured
+  .map((r) => projects.find((p) => p.id === r.id))
+  .filter((p): p is (typeof projects)[number] => Boolean(p));
+const heroImage = home.hero.image;
+const tones = ['paper', 'orange', 'plum'] as const;
+const accroche = typo(home.intro.text);
 ---
 
-<BaseLayout
-  title={`${settings.site_title} — Site Web & CMS Artisanal`}
-  description="Preuve de concept d'architecture web artisanale avec Astro, Pages CMS et Cloudflare pour Transversale asbl."
+<Base
+  home
+  title={`${settings.siteName} asbl · Créer, transmettre, accompagner à Neder-over-Heembeek (Bruxelles)`}
+  description={home.intro.text}
+  moments={['picture-develops']}
+  close={{
+    title: 'Programmer nos projets',
+    lead: 'Fanfare de rue, création jeune public, film, ateliers : parlez-nous de votre lieu, de votre date et de votre public, nous vous répondons par e-mail.',
+    label: 'Écrire à Transversale',
+    href: `mailto:${settings.email}`,
+  }}
 >
-  <Hero />
-  <ProjectsSection />
-  <AgendaSection />
-  <NewsSection />
-  <AboutSection />
-</BaseLayout>
+  <!-- Hero : la première page à lui seul. Texte sur prune à gauche, photo en duotone à droite jusqu'au bord de l'écran,
+       la barre à cheval sur la jonction avec la section suivante. -->
+  <section class="hero hero--home ground-inverse" data-enter aria-labelledby="hero-h">
+    <div class="hero__copy">
+      <p class="hero__eyebrow">{settings.siteName} asbl · {settings.address.city}</p>
+      <h1 id="hero-h"><span>Créer,</span> <span>transmettre,</span> <span>accompagner</span></h1>
+      <p class="hero__lead">{accroche}</p>
+      <div class="btn-row">
+        <Button href="#agenda" arrow>Voir les prochaines dates</Button>
+        <Button href="#projets" variant="secondary">Voir les projets</Button>
+      </div>
+    </div>
+    <span class="hero__trait" aria-hidden="true"></span>
+    <div class="hero__media">
+      {heroImage && (
+        <Image class="photo-duo" src={heroImage.src} alt={heroImage.alt} widths={[640, 960, 1280, 1600]} sizes="(min-width: 1024px) 52vw, 100vw" loading="eager" fetchpriority="high" style="--ly-pos: 50% 40%" />
+      )}
+      {featured && <FeaturedBlock featured={featured} />}
+    </div>
+  </section>
+
+  {home.sections.agenda && (
+    <Section id="agenda" labelledby="agenda-h" class="section--compact">
+      <div class="grid grid--top fill">
+        <div class={`${home.agenda.image ? 'span-6' : 'span-12'} split-col`}>
+          <SectionHead id="agenda-h" title="Agenda des prochains rendez-vous" lead="Un événement par mois environ : annoncé dès qu’il est confirmé." />
+          {events.length === 0 ? (
+            <p class="t-lead">Aucune date n’est annoncée pour le moment. Écrivez-nous pour être prévenu·e des prochaines.</p>
+          ) : (
+            <div class="events">
+              {events.map((event) => <EventCard event={event} />)}
+            </div>
+          )}
+          <div class="btn-row split-col__end">
+            <Button href="/agenda/">Voir tout l’agenda</Button>
+          </div>
+        </div>
+        {home.agenda.image && <FillPhoto class="span-6 start-7" treatment="duo" image={home.agenda.image} position="50% 40%" />}
+      </div>
+    </Section>
+  )}
+
+  {home.sections.projects && (
+    <Section id="projets" labelledby="projets-h" ground="inverse" class="section--sep section--compact">
+      <SectionHead
+        id="projets-h"
+        title="Nos projets"
+        lead={`${projects.length} projets, de la fanfare de rue au court-métrage documentaire.`}
+      >
+        <Button slot="action" href="/projets/">Voir tous les projets</Button>
+      </SectionHead>
+      <div class="grid grid--top cards-row">
+        {teaser.map((p, i) => <ProjectCard class="span-4" project={p} tone={tones[i]} summary sizes="(min-width: 1024px) 860px, (min-width: 640px) 360px, 240px" />)}
+      </div>
+    </Section>
+  )}
+
+  <Section id="association" labelledby="association-h" class="section--compact">
+    <div class="grid grid--top fill">
+      <div class="span-6 split-col">
+        <SectionHead id="association-h" title="Une asbl ouverte à toutes et à tous" />
+        <ul class="missions">
+          {home.intro.missions.map((m) => (
+            <li>
+              <p class="missions__title">{typo(m.title)}</p>
+              <p>{typo(m.text)}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="btn-row">
+          <Button href="/a-propos/">Découvrir l’association</Button>
+        </div>
+        {home.sections.partners && (
+          <div class="split-col__end stack-4">
+            <p class="t-small">Avec le soutien de</p>
+            <PartnerStrip homeOnly label="Partenaires de l’accueil" />
+          </div>
+        )}
+      </div>
+      {home.intro.image && (
+        <figure class="develop photo-barre span-6 start-7" data-moment="picture-develops">
+          <Image src={home.intro.image.src} alt={home.intro.image.alt} widths={[640, 960, 1280, 1600]} sizes="(min-width: 1024px) 1000px, 1100px" loading="lazy" />
+        </figure>
+      )}
+    </div>
+  </Section>
+</Base>

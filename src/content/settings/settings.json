@@ -1,0 +1,64 @@
+{
+  "siteName": "Transversale",
+  "legalName": "TRANSVERSALE ASBL",
+  "email": "info@transversale.be",
+  "address": {
+    "street": "Kruipweg 7",
+    "postalCode": "1120",
+    "city": "Neder-over-Heembeek (Bruxelles)",
+    "country": "Belgique"
+  },
+  "companyNumber": "0823.876.725",
+  "foundedYear": 2010,
+  "social": [],
+  "partners": [
+    {
+      "name": "Ville de Bruxelles",
+      "logo": {
+        "src": "../../assets/partners/ville-de-bruxelles.jpg",
+        "alt": "Logo de la Ville de Bruxelles"
+      },
+      "showOnHome": true
+    },
+    {
+      "name": "Maison de la Création",
+      "showOnHome": false
+    },
+    {
+      "name": "La Maison des Pilifs asbl",
+      "logo": {
+        "src": "../../assets/partners/maison-des-pilifs.jpg",
+        "alt": "Logo de La Maison des Pilifs asbl"
+      },
+      "showOnHome": false
+    },
+    {
+      "name": "Promenade Verte asbl",
+      "logo": {
+        "src": "../../assets/partners/promenade-verte.jpeg",
+        "alt": "Logo de la Promenade Verte asbl"
+      },
+      "showOnHome": false
+    },
+    {
+      "name": "GC Nohva",
+      "logo": {
+        "src": "../../assets/partners/gc-nohva.avif",
+        "alt": "Logo du centre communautaire GC Nohva"
+      },
+      "showOnHome": false
+    },
+    {
+      "name": "Bibliothèques de Bruxelles",
+      "logo": {
+        "src": "../../assets/partners/bibliotheques-de-bruxelles.png",
+        "alt": "Logo des Bibliothèques de Bruxelles"
+      },
+      "showOnHome": false
+    },
+    {
+      "name": "ITECO asbl",
+      "showOnHome": false
+    }
+  ]
+}

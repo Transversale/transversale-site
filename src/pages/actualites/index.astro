@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import Page from '../../components/Page.astro';
+import Button from '../../components/Button.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import { getNews, getSettings } from '../../lib/content.ts';
+
+const settings = await getSettings();
+const news = await getNews();
+---
+
+<Base title="Actualités" description="Les actualités de Transversale asbl : annonces, stages et mini-festival.">
+  <Page>
+    <h1>Actualités</h1>
+    {news.length === 0 ? (
+      <>
+        <p class="page__lead">Aucune actualité pour le moment. Écrivez-nous pour connaître les dernières nouvelles.</p>
+        <div class="btn-row"><Button href={`mailto:${settings.email}`} arrow>Écrire à Transversale</Button></div>
+      </>
+    ) : (
+      <>
+        <p class="page__lead">Les dernières nouvelles de l’asbl, de la plus récente à la plus ancienne.</p>
+        <div class="events page__list">
+          {news.map((item) => <NewsCard item={item} />)}
+        </div>
+      </>
+    )}
+  </Page>
+</Base>

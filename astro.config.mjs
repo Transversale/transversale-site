@@ -1,5 +1,10 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// https://astro.build/config
-export default defineConfig({});
+// Sortie 100 % statique (dist/), servie par Cloudflare Workers static assets.
+export default defineConfig({
+  output: 'static',
+  site: 'https://transversale.be',
+  trailingSlash: 'always',
+  build: { format: 'directory' },
+});

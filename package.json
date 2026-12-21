@@ -1,18 +1,22 @@
 {
   "name": "transversale-site",
   "type": "module",
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "private": true,
   "engines": {
-    "node": ">=22.23.4"
+    "node": ">=22.12.0"
   },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test test/*.test.js",
-    "astro": "astro"
+    "test": "node --test test/"
   },
   "dependencies": {
-    "astro": "^7.4.12"
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "yaml": "^2.9.1"
   }
 }

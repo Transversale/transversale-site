@@ -26,3 +26,9 @@ pnpm-debug.log*
 # wrangler
 .wrangler/
 
+.wrangler/
+.DS_Store
+.taste-skill/
+shots/
+tools-tmp/
+.jury/
