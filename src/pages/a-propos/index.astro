@@ -1,55 +1,76 @@
 ---
+// À propos : une page calme, surtout blanche comme /projets/ et /agenda/, avec une seule bande prune pour les trois missions.
+// Styles : src/styles/a-propos.css (chargé ici seulement, après site.css). Textes : home.json (accroche, missions), about.json.
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import Page from '../../components/Page.astro';
 import Button from '../../components/Button.astro';
 import { getAbout, getHome, getSettings } from '../../lib/content.ts';
+import ActivityIcon from '../../components/ActivityIcon.astro';
 import { typo } from '../../lib/typo.ts';
+import '../../styles/a-propos.css';
 
 const home = await getHome();
 const settings = await getSettings();
 const about = await getAbout();
 const { intro } = home;
+// « mars 2010 » est mis en avant dans la phrase de création, sans toucher au texte (découpé, jamais réécrit).
+const creation = typo(about.intro).split(/(mars 2010)/);
 ---
 
 <Base og="a-propos" title="À propos" description="Transversale asbl : qui nous sommes, ce que nous faisons à Neder-over-Heembeek.">
-  <Page>
-    <h1>À propos</h1>
-    <div class="grid about">
-      <div class="span-6 stack-4">
-        <p class="page__lead">{typo(intro.text)}</p>
-        <ul class="missions missions--stack">
-          {intro.missions.map((m) => (
-            <li>
-              <p class="missions__title">{typo(m.title)}</p>
-              <p>{typo(m.text)}</p>
+  <div class="ap ground-base">
+    <!-- Ouverture blanche : le titre souligné du trait, l'accroche, le portrait signé du trait photo -->
+    <section class="ap-hero" aria-labelledby="apropos-h">
+      <div class="wrap grid">
+        <div class="span-6 ap-hero__copy">
+          <h1 id="apropos-h" class="ap-h1">À propos</h1>
+          <p class="ap-lead">{typo(intro.text)}</p>
+          <div class="btn-row"><Button href={`mailto:${settings.email}`} arrow>Écrire à Transversale</Button></div>
+        </div>
+        {intro.image && (
+          <figure class="span-6 start-7 ap-hero__photo photo-barre">
+            <Image src={intro.image.src} alt={intro.image.alt} widths={[640, 960, 1280]} sizes="(min-width: 1024px) 628px, 100vw" loading="eager" fetchpriority="high" />
+          </figure>
+        )}
+      </div>
+    </section>
+
+    <!-- La seule bande de couleur : les trois missions, en prune -->
+    <div class="ap-missions ground-inverse">
+      <ul class="wrap ap-missions__list">
+        {intro.missions.map((m) => (
+          <li class="ap-mission">
+            <p class="ap-mission__title">{typo(m.title)}</p>
+            <p class="ap-mission__text">{typo(m.text)}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <section class="ap-who" aria-labelledby="qui-h">
+      <div class="wrap">
+        <h2 id="qui-h" class="ap-h2">Qui sommes-nous&#8239;?</h2>
+        <div class="grid ap-who__body">
+          <p class="span-5 ap-intro">{creation.map((part) => (part === 'mars 2010' ? <strong class="ap-date">{part}</strong> : part))}</p>
+          <ol class="span-6 start-7 ap-objectives">
+            {about.objectives.map((o) => <li class="ap-objectives__item">{typo(o)}</li>)}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="ap-activities" aria-labelledby="activites-h">
+      <div class="wrap">
+        <h2 id="activites-h" class="ap-h2">{typo(about.activitiesTitle)}</h2>
+        <ul class="ap-activities__list">
+          {about.activities.map((a, i) => (
+            <li class="ap-activities__item">
+              <ActivityIcon index={i} />
+              {typo(a)}
             </li>
           ))}
         </ul>
-        <div class="btn-row"><Button href={`mailto:${settings.email}`} arrow>Écrire à Transversale</Button></div>
-      </div>
-      {intro.image && (
-        <figure class="span-6 start-7 about__photo">
-          <Image src={intro.image.src} alt={intro.image.alt} widths={[640, 960, 1280]} sizes="(min-width: 1024px) 628px, 100vw" loading="lazy" />
-        </figure>
-      )}
-    </div>
-    <section class="about-who" aria-labelledby="qui-h">
-      <h2 id="qui-h" class="about-who__title">Qui sommes-nous&#8239;?</h2>
-      <div class="grid">
-        <div class="span-5 stack-4">
-          <p class="about-who__intro">{typo(about.intro)}</p>
-        </div>
-        <ol class="span-6 start-7 about-objectives">
-          {about.objectives.map((o) => <li class="about-objectives__item">{typo(o)}</li>)}
-        </ol>
-      </div>
-      <div class="about-activities">
-        <p class="about-who__intro">{typo(about.activitiesIntro)}</p>
-        <ul class="about-activities__list">
-          {about.activities.map((a) => <li class="about-activities__item">{typo(a)}</li>)}
-        </ul>
       </div>
     </section>
-  </Page>
+  </div>
 </Base>

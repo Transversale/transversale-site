@@ -1,0 +1,65 @@
+/* ==========================================================================
+   À propos : une page calme, surtout blanche comme /projets/ et /agenda/.
+   Chargé par src/pages/a-propos/index.astro seulement, après site.css. Couleurs et fontes : uniquement var(--…) de tokens.css.
+   Une seule bande de couleur (les trois missions, en prune) ; deux traits sur toute la page : le soulignement du titre
+   et le trait fin du portrait (.photo-barre, site.css). Le reste se structure par l'espace et par des filets très fins.
+   Contrastes : blanc/prune 14,8:1 ; prune/blanc 14,8:1 ; vermillon sur blanc (4,2:1) réservé aux grands chiffres et à la date.
+   Les blocs sont dans .ap (pas enfants directs de <main>) : la règle « une section = un écran » du kit ne s'y applique pas.
+   ========================================================================== */
+
+.ap { --ap-gap: clamp(4rem, 2.5rem + 5vw, 7.5rem); } /* l'air entre deux blocs */
+
+.ap-h1, .ap-h2, .ap-mission__title, .ap-objectives__item::before, .ap-date { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: 0; }
+
+/* ---- 1. Ouverture blanche : même titre, même soulignement et même portrait que /projets/ ---- */
+.ap-hero { padding-block: calc(var(--nav) + var(--space-8)) var(--ap-gap); }
+.ap-hero .grid { row-gap: var(--space-7); align-items: center; }
+.ap-hero__copy { display: grid; justify-items: start; gap: var(--space-5); }
+.ap-h1 { margin: 0; font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.75rem); line-height: 1.02; text-wrap: balance; }
+.ap-h1::after { /* la barre du logo en soulignement du titre (comme .page > .wrap > h1 ailleurs) */
+  content: ""; display: block; width: clamp(6rem, 4rem + 6vw, 11rem); aspect-ratio: var(--barre-ratio); margin-top: 0.28em; pointer-events: none;
+  background: var(--barre-teinte, var(--color-accent-1));
+  -webkit-mask: var(--trait) left center / 100% 100% no-repeat; mask: var(--trait) left center / 100% 100% no-repeat;
+  transform: rotate(var(--bar-tilt)); transform-origin: left center;
+}
+.ap-lead { margin: 0; max-width: var(--measure); font-size: var(--t-lead); line-height: 1.45; text-wrap: pretty; }
+.ap-hero__photo { margin: 0; overflow: hidden; }
+.ap-hero__photo > img { display: block; width: 100%; height: auto; }
+@media (max-width: 1023px) { .ap-hero__copy, .ap-hero__photo { grid-column: 1 / -1; } }
+
+/* ---- 2. La bande prune : les trois missions ---- */
+.ap-missions { padding-block: var(--space-9); }
+.ap-missions__list { list-style: none; margin-block: 0; padding-inline: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
+.ap-mission { container-type: inline-size; display: grid; gap: var(--space-3); align-content: start; }
+.ap-mission__title { margin: 0; font-size: clamp(2.25rem, 12cqi, 3.5rem); line-height: 1.05; }
+.ap-mission__text { margin: 0; max-width: 26ch; font-size: var(--t-lead); line-height: 1.35; text-wrap: balance; }
+@media (min-width: 640px) {
+  .ap-missions__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
+  .ap-mission__title { font-size: clamp(1.75rem, 12cqi, 3.5rem); }
+}
+
+/* ---- 3. Qui sommes-nous ? : la phrase de création, les trois objectifs ---- */
+.ap-who { padding-block: var(--ap-gap); }
+.ap-h2 { margin: 0; font-size: var(--t-h2); line-height: 1.05; text-wrap: balance; }
+.ap-who__body { margin-top: var(--space-7); row-gap: var(--space-7); }
+.ap-intro { margin: 0; max-width: 40ch; font-size: var(--t-lead); line-height: 1.4; text-wrap: pretty; }
+.ap-date { font-size: 1.2em; color: var(--color-accent-1); white-space: nowrap; } /* toujours ≥ 24 px : grand texte, le vermillon tient (4,2:1) */
+.ap-objectives { list-style: none; margin: 0; padding: 0; counter-reset: objectif; display: grid; }
+.ap-objectives__item {
+  counter-increment: objectif; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); column-gap: var(--space-4); align-items: start;
+  padding-block: var(--space-5); border-top: 1px solid var(--line); font-size: var(--t-lead); line-height: 1.4; text-wrap: pretty;
+}
+.ap-objectives__item:first-child { padding-top: 0; border-top: 0; }
+.ap-objectives__item::before { content: counter(objectif); font-size: clamp(2.5rem, 2rem + 1.6vw, 3.5rem); line-height: 0.9; color: var(--color-accent-1); }
+@media (max-width: 1023px) { .ap-who__body > * { grid-column: 1 / -1; } }
+@media (max-width: 639px) { .ap-objectives__item { grid-template-columns: 2.75rem minmax(0, 1fr); font-size: var(--t-body); } }
+
+/* ---- 4. Nos activités : un titre court, six activités à filets très fins, une petite icône chacune ---- */
+.ap-activities { padding-bottom: var(--ap-gap); }
+.ap-activities__list { list-style: none; margin: var(--space-7) 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--space-6); }
+.ap-activities__item { padding-block: var(--space-5) var(--space-6); border-top: 1px solid var(--line-strong); font-size: var(--t-body); line-height: 1.5; text-wrap: pretty; }
+/* l'icône : trait prune (la couleur du texte), un accent vermillon ; assez d'air entre elle et le texte */
+.ap-icon { display: block; margin-bottom: var(--space-4); color: var(--color-ink); }
+.ap-icon__accent { stroke: var(--color-accent-1); }
+@media (min-width: 640px) { .ap-activities__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .ap-activities__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
