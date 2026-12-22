@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://transversale.aubuscule.com"><img alt="Voir le site" src="https://img.shields.io/badge/Voir_le_site-4a1230?style=for-the-badge"></a>
+  <a href="https://brand-transversale.aubuscule.com"><img alt="Voir l'identité graphique" src="https://img.shields.io/badge/Identit%C3%A9_graphique-ff9a1f?style=for-the-badge"></a>
   <a href="https://pagescms.org"><img alt="Modifier le contenu avec Pages CMS" src="https://img.shields.io/badge/Modifier_le_contenu-e8361f?style=for-the-badge"></a>
   <img alt="Site en français" src="https://img.shields.io/badge/Site_en-fran%C3%A7ais-0b8f96?style=for-the-badge">
 </p>
@@ -92,7 +93,8 @@ Le site ne dépend de personne en particulier. Pour passer le relais :
 1. **Donner l'accès au dépôt.** Sur GitHub, la personne qui administre l'organisation `Transversale` invite la nouvelle personne (page *Settings → Collaborators* du dépôt, droit « Write »).
 2. **Ouvrir Pages CMS** sur <https://pagescms.org>, se connecter avec son compte GitHub et choisir le dépôt `Transversale/transversale-site`.
 3. **Lire ce guide**, puis essayer sans crainte : chaque enregistrement est conservé dans l'historique du dépôt, on peut toujours revenir en arrière.
-4. **Prévoir une personne technique** pour les rares opérations hors CMS : nom de domaine, nouveaux types de contenu, changements de mise en page. Le coin technique plus bas lui est destiné.
+4. **Garder sous la main l'identité graphique** : le logo, les couleurs et les fontes sont détaillés dans le [kit en ligne](https://brand-transversale.aubuscule.com) et dans le [dépôt `transversale-identite`](https://github.com/Transversale/transversale-identite).
+5. **Prévoir une personne technique** pour les rares opérations hors CMS : nom de domaine, nouveaux types de contenu, changements de mise en page. Le coin technique plus bas lui est destiné.
 
 > [!TIP]
 > Pour se faire la main : ajouter un événement fictif, vérifier qu'il apparaît sur le site, puis le supprimer.
@@ -116,6 +118,12 @@ Dans le contenu, certains textes commencent par `TODO:` : c'est une note pour d
 ## L'identité visuelle : « Le Trait »
 
 Le site suit l'identité graphique **Le Trait** : un logo, une **barre transversale** qui souligne les titres et traverse les photos, cinq couleurs et deux fontes.
+
+> [!TIP]
+> **Tout le détail de l'identité est ailleurs.** Pour le logo, les règles d'usage, les maquettes (affiche, carte de visite, en-tête de lettre…) et les fichiers à télécharger :
+>
+> - **Voir le kit de marque en ligne** : <https://brand-transversale.aubuscule.com>
+> - **Dépôt GitHub de l'identité** : <https://github.com/Transversale/transversale-identite>
 
 <p align="center">
   <img src="docs/assets/palette.svg" alt="Palette Le Trait : prune 4A1230, vermillon E8361F, orange FF9A1F, sarcelle 0B8F96, blanc FFFFFF" width="100%">
