@@ -1,8 +1,8 @@
 ---
 // Accueil, exploration « parallaxe » : une suite de tableaux plein cadre (photos en duotone du kit) que la barre
 // transversale traverse. Tout le contenu vient des collections (Pages CMS) ; seuls les titres et boutons sont écrits ici.
-// Mouvement : CSS seul (src/styles/accueil.css), parallaxe par animations liées au défilement, rien si
-// prefers-reduced-motion.
+// Mouvement : entrée du héros en CSS (src/styles/accueil.css) ; parallaxe, apparitions et tracé de la barre en JS léger
+// (src/scripts/accueil-motion.ts, attributs data-px / data-reveal / data-scrub). Mouvement réduit : version calme.
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
@@ -40,16 +40,20 @@ const external = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener' } : 
     href: `mailto:${settings.email}`,
   }}
 >
+  <script is:inline>
+    // Avant le premier rendu : les blocs « à apparaître » se cachent seulement si le JS tourne ; filet de sécurité à 4 s.
+    (function(d){d.classList.add('acc-js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('acc-rm');setTimeout(function(){d.classList.add('acc-safe')},4000)})(document.documentElement);
+  </script>
   <div class="acc">
     <!-- Tableau 1 : le héros. La photo en duotone remplit l'écran sur un plan lent ; les trois verbes, en escalier,
          sortent de la bouche du chanteur ; la barre se trace sous le dernier. -->
-    <section class="acc-hero ground-inverse" aria-labelledby="hero-h">
+    <section class="acc-hero ground-inverse" aria-labelledby="hero-h" data-px-box>
       {heroImage && (
-        <div class="acc-plate acc-hero__plate">
-          <Image class="acc-plate__img acc-hero__img" src={heroImage.src} alt={heroImage.alt} widths={[640, 960, 1280, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
+        <div class="acc-plate acc-hero__plate" data-px="0.5" data-px-m="0.4" data-px-mode="top">
+          <Image class="acc-plate__img acc-hero__img" src={heroImage.src} alt={heroImage.alt} widths={[640, 960, 1280, 1600]} sizes="(max-width: 1023px) 220vw, 68vw" loading="eager" fetchpriority="high" />
         </div>
       )}
-      <div class="acc-hero__copy wrap">
+      <div class="acc-hero__copy wrap" data-px="0.35" data-px-copy>
         <h1 id="hero-h" class="acc-hero__title">
           <span class="acc-line" style="--i: 0"><span>Créer,</span></span>
           <span class="acc-line" style="--i: 1"><span>transmettre,</span></span>
@@ -80,7 +84,7 @@ const external = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener' } : 
     {home.sections.agenda && (
       <section class="acc-agenda ground-base" id="agenda" aria-labelledby="agenda-h">
         <div class="wrap acc-agenda__grid">
-          <div class="acc-agenda__head">
+          <div class="acc-agenda__head" data-reveal>
             <h2 id="agenda-h" class="acc-h2 acc-underlined">Agenda des prochains rendez-vous</h2>
             <p class="acc-lead">Un événement par mois environ : annoncé dès qu’il est confirmé.</p>
           </div>
@@ -94,7 +98,7 @@ const external = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener' } : 
                 const meta = [shown(d.time), shown(d.place)].filter(Boolean).join(' · ');
                 const summary = shown(d.summary);
                 return (
-                  <li class="acc-date">
+                  <li class="acc-date" data-reveal>
                     <p class="acc-date__when">
                       <time datetime={dayString(d.date)}>
                         <span class="acc-date__big">{date.big}</span>
@@ -112,12 +116,12 @@ const external = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener' } : 
               })}
             </ol>
           )}
-          <div class="acc-agenda__more">
+          <div class="acc-agenda__more" data-reveal>
             <Button href="/agenda/" arrow>Voir tout l’agenda</Button>
           </div>
           {agendaImage && (
-            <div class="acc-frame acc-agenda__photo">
-              <Image class="acc-frame__img photo-duo" src={agendaImage.src} alt={agendaImage.alt} widths={[480, 720, 960, 1107]} sizes="(min-width: 1024px) 40vw, 100vw" loading="lazy" />
+            <div class="acc-frame acc-agenda__photo" data-reveal data-px-box>
+              <Image class="acc-frame__img photo-duo" data-px="0.22" data-px-m="0.12" src={agendaImage.src} alt={agendaImage.alt} widths={[480, 720, 960, 1107]} sizes="(min-width: 1024px) 40vw, 100vw" loading="lazy" />
             </div>
           )}
         </div>
@@ -129,7 +133,7 @@ const external = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener' } : 
     {home.sections.projects && teaser.length > 0 && (
       <section class="acc-projets ground-surface" id="projets" aria-labelledby="projets-h">
         <div class="wrap">
-          <div class="acc-projets__head">
+          <div class="acc-projets__head" data-reveal>
             <h2 id="projets-h" class="acc-h2 acc-h2--xl acc-underlined">Nos projets</h2>
             <p class="acc-lead">{projects.length} projets, de la fanfare de rue au court-métrage documentaire.</p>
           </div>
@@ -137,11 +141,11 @@ const external = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener' } : 
             {teaser.map((p, i) => {
               const cover = p.data.images[0];
               return (
-                <li class="acc-work" style={`--i: ${i}`}>
+                <li class="acc-work" style={`--i: ${i}`} data-reveal data-px={['0.05', '0.16', '0.1'][i] ?? '0.08'} data-px-m="0" data-px-free>
                   <a class="acc-work__link" href={`/projets/${p.id}/`}>
                     {cover && (
-                      <div class="acc-frame acc-work__photo photo-barre">
-                        <Image class="acc-frame__img" src={cover.src} alt={cover.alt} widths={[420, 640, 860, 1280]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" loading="lazy" />
+                      <div class="acc-frame acc-work__photo photo-barre" data-px-box>
+                        <Image class="acc-frame__img" data-px="0.18" data-px-m="0.12" src={cover.src} alt={cover.alt} widths={[420, 640, 860, 1280]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" loading="lazy" />
                       </div>
                     )}
                     <span class="acc-work__tag">{typo(p.data.discipline)}</span>
@@ -152,7 +156,7 @@ const external = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener' } : 
               );
             })}
           </ul>
-          <div class="acc-projets__more">
+          <div class="acc-projets__more" data-reveal>
             <Button href="/projets/" arrow>Voir tous les projets</Button>
           </div>
         </div>
@@ -161,27 +165,30 @@ const external = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener' } : 
 
     <!-- Tableau 4 : l'association. La conteuse en duotone, plein cadre, sur un plan lent ; les trois missions
          posées dessus ; une grande barre traverse la scène au fil du défilement. -->
-    <section class="acc-asbl ground-inverse" id="association" aria-labelledby="association-h">
+    <section class="acc-asbl ground-inverse" id="association" aria-labelledby="association-h" data-px-box>
       {asblImage && (
-        <div class="acc-plate acc-asbl__plate">
-          <Image class="acc-plate__img" src={asblImage.src} alt={asblImage.alt} widths={[640, 960, 1280, 1600]} sizes="100vw" loading="lazy" />
+        <div class="acc-plate acc-asbl__plate" data-px="0.45" data-px-m="0.3">
+          <Image class="acc-plate__img" src={asblImage.src} alt={asblImage.alt} widths={[640, 960, 1280, 1600]} sizes="(max-width: 1023px) 220vw, 100vw" loading="lazy" />
         </div>
       )}
       <div class="wrap acc-asbl__copy">
-        <h2 id="association-h" class="acc-h2">Une asbl ouverte à toutes et à tous</h2>
-        <span class="acc-trait acc-asbl__trait" aria-hidden="true"></span>
+        <h2 id="association-h" class="acc-h2" data-reveal>Une asbl ouverte à toutes et à tous</h2>
+        <span class="acc-trait acc-asbl__trait" aria-hidden="true" data-scrub></span>
         <ul class="acc-missions" role="list">
           {home.intro.missions.map((m, i) => (
-            <li class="acc-mission" style={`--i: ${i}`}>
+            <li class="acc-mission" style={`--i: ${i}`} data-reveal>
               <p class="acc-mission__title">{typo(m.title)}</p>
               <p class="acc-mission__text">{typo(m.text)}</p>
             </li>
           ))}
         </ul>
-        <div class="btn-row">
+        <div class="btn-row" data-reveal>
           <Button href="/a-propos/" arrow>Découvrir l’association</Button>
         </div>
       </div>
     </section>
   </div>
+  <script>
+    import '../scripts/accueil-motion.ts';
+  </script>
 </Base>

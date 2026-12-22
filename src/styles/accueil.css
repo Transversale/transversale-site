@@ -141,7 +141,6 @@ html { scrollbar-color: var(--color-ink) var(--color-paper); accent-color: var(-
   padding-block: var(--acc-pad) clamp(3.5rem, 2rem + 4vw, 6rem);
   background: var(--color-ink); color: var(--color-on-ink);
 }
-.acc-asbl__plate { inset: -10% 0; }
 .acc-asbl__plate .acc-plate__img { --pos: 50% 30%; }
 .acc-asbl::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -208,41 +207,41 @@ html { scrollbar-color: var(--color-ink) var(--color-paper); accent-color: var(-
   /* 9.2 Liens et cadres : la photo s'approche au survol (transition déjà posée), la barre du bandeau glisse */
   .acc-une__label::before { transition: width var(--duration-base) var(--ease-out); }
   .acc-une:hover .acc-une__label::before { width: 3.4em; }
+}
 
-  /* 9.3 Parallaxe et tracés liés au défilement */
-  @supports (animation-timeline: view()) {
-    /* héros : la photo glisse plus lentement que la page, le texte part un peu plus vite */
-    .acc-hero__plate { animation: acc-sink linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
-    .acc-hero__copy { animation: acc-lift linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+/* 9.3 Parallaxe, apparitions et tracé de la barre : pilotés par src/scripts/accueil-motion.ts (JS, tous navigateurs).
+   Les plans sont plus grands que leur cadre pour pouvoir glisser sans montrer de bord. */
+.acc-plate, .acc-frame__img, .acc-hero__copy, .acc-work { will-change: transform; }
+/* plan de l'asbl : il glisse jusqu'à 45 % de l'écran (ordinateur), 30 % (téléphone) */
+.acc-asbl__plate { inset: -44% 0; }
+@media (max-width: 1023px) { .acc-asbl__plate { inset: -30% 0; } }
+.acc-frame__img { inset: -20% 0; height: 140%; }
 
-    /* barres de titre : elles se tracent quand le titre arrive */
-    .acc-underlined::after { animation: acc-draw linear both; animation-timeline: view(); animation-range: entry 40% cover 35%; }
+/* apparitions : cachées seulement quand le JS tourne (html.acc-js, posé avant le premier rendu) ; filet .acc-safe à 4 s */
+html.acc-js:not(.acc-safe) [data-reveal]:not(.is-in) { opacity: 0; translate: 0 2.75rem; }
+html.acc-js [data-reveal] { transition: opacity 900ms cubic-bezier(0.16, 1, 0.3, 1), translate 1100ms cubic-bezier(0.16, 1, 0.3, 1); transition-delay: calc(var(--i, 0) * 120ms); }
+html.acc-js .acc-h2[data-reveal]:not(.is-in), html.acc-js .acc-projets__head[data-reveal]:not(.is-in) { translate: 0 4rem; }
 
-    /* agenda : la photo glisse dans son cadre */
-    .acc-frame__img { animation: acc-drift linear both; animation-timeline: view(); animation-range: cover; }
+/* barres de titre et barres des photos de projet : elles se tracent quand leur bloc apparaît */
+html.acc-js .acc-underlined::after, html.acc-js .acc-work__photo.photo-barre::after { transition: clip-path 900ms cubic-bezier(0.65, 0, 0.35, 1) 380ms; }
+html.acc-js:not(.acc-safe) [data-reveal]:not(.is-in) .acc-underlined::after,
+html.acc-js:not(.acc-safe) [data-reveal]:not(.is-in) .acc-work__photo.photo-barre::after { clip-path: inset(-20% 100% -20% 0); }
+html.acc-js .acc-work[data-reveal] .acc-work__photo.photo-barre::after { transition-delay: calc(500ms + var(--i, 0) * 120ms); }
 
-    /* projets : trois vitesses, la colonne du milieu monte plus vite que ses voisines */
-    .acc-projets { view-timeline: --acc-projets block; }
-    .acc-work:nth-child(1) { animation: acc-float-a linear both; animation-timeline: --acc-projets; animation-range: entry 0% exit 100%; }
-    .acc-work:nth-child(2) { animation: acc-float-b linear both; animation-timeline: --acc-projets; animation-range: entry 0% exit 100%; }
-    .acc-work:nth-child(3) { animation: acc-float-c linear both; animation-timeline: --acc-projets; animation-range: entry 0% exit 100%; }
-    .acc-work__photo.photo-barre::after { animation: acc-draw linear both; animation-timeline: view(); animation-range: entry 60% cover 50%; }
+/* la grande barre de l'asbl : tracée selon la progression du défilement (--p, de 0 à 1) */
+html.acc-js:not(.acc-rm) .acc-asbl__trait { clip-path: inset(-20% calc((1 - var(--p, 0)) * 100%) -20% 0); }
 
-    /* association : la conteuse sur un plan lent, la grande barre traverse la scène au fil du défilement */
-    .acc-asbl { view-timeline: --acc-asbl block; }
-    .acc-asbl__plate { animation: acc-drift-plate linear both; animation-timeline: --acc-asbl; animation-range: cover; }
-    .acc-asbl__trait { animation: acc-draw linear both; animation-timeline: --acc-asbl; animation-range: entry 35% cover 58%; }
-  }
+/* mouvement réduit : pas de glissement, pas de tracé ; les blocs apparaissent en simple fondu */
+html.acc-rm [data-reveal]:not(.is-in) { translate: none !important; }
+html.acc-rm [data-reveal] { transition: opacity 500ms ease-out; transition-delay: 0ms; }
+html.acc-rm .acc-underlined::after, html.acc-rm .acc-work__photo.photo-barre::after { clip-path: none !important; transition: none; }
+html.acc-rm .acc-plate, html.acc-rm .acc-frame__img, html.acc-rm .acc-hero__copy, html.acc-rm .acc-work { transform: none !important; will-change: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .acc-asbl__plate { inset: 0; }
+  .acc-frame__img { inset: 0; height: 100%; }
 }
 
 @keyframes acc-settle { from { scale: 1.07; } to { scale: 1; } }
 @keyframes acc-rise { from { translate: 0 105%; } to { translate: 0 0; } }
 @keyframes acc-draw { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
 @keyframes acc-arrive { from { opacity: 0; translate: 0 1rem; } to { opacity: 1; translate: 0 0; } }
-@keyframes acc-sink { from { translate: 0 0; } to { translate: 0 32%; } }
-@keyframes acc-lift { from { translate: 0 0; opacity: 1; } to { translate: 0 -14%; opacity: 0.25; } }
-@keyframes acc-drift { from { translate: 0 -7%; } to { translate: 0 7%; } }
-@keyframes acc-drift-plate { from { translate: 0 -8%; } to { translate: 0 8%; } }
-@keyframes acc-float-a { from { translate: 0 2.5rem; } to { translate: 0 -2.5rem; } }
-@keyframes acc-float-b { from { translate: 0 7rem; } to { translate: 0 -7rem; } }
-@keyframes acc-float-c { from { translate: 0 4rem; } to { translate: 0 -4rem; } }
