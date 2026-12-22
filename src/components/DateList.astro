@@ -1,0 +1,38 @@
+---
+// La liste des dates : un seul composant pour l'accueil (#agenda), la page Agenda et les Actualités.
+// Une ligne = la date en Shrikhand vermillon (grand) et en Alegreya 800 (petit), puis le titre, l'heure et le lieu,
+// le texte et le lien éventuel. Un trait prune ouvre la liste, un filet sépare les lignes.
+// Une ligne avec lien est cliquable en entier : son survol trace le trait du lien d'action. Sans lien, rien ne bouge.
+// Styles : site.css, bloc 14.
+import ActionLink from './ActionLink.astro';
+import type { DateItem } from '../lib/date-items.ts';
+
+interface Props {
+  items: DateItem[];
+  /** Niveau des titres : h3 sous un h2 de section (accueil), h2 sous le h1 d'une page. */
+  as?: 'h2' | 'h3';
+  /** Apparition au défilement (accueil : accueil-motion.ts lit data-reveal). */
+  reveal?: boolean;
+  class?: string;
+}
+const { items, as: Heading = 'h3', reveal = false, class: className } = Astro.props;
+---
+
+<ol class:list={['date-list', className]} role="list">
+  {items.map((item) => (
+    <li class:list={['date-list__item', { 'date-list__item--link': item.link }]} data-reveal={reveal ? '' : undefined}>
+      <p class="date-list__when">
+        <time datetime={item.datetime}>
+          <span class="date-list__big">{item.big}</span>
+          {item.small && <span class="date-list__small">{item.small}</span>}
+        </time>
+      </p>
+      <div class="date-list__body">
+        <Heading class="date-list__title">{item.title}</Heading>
+        {item.meta && <p class="date-list__meta">{item.meta}</p>}
+        {item.text && <p class="date-list__text">{item.text}</p>}
+        {item.link && <ActionLink class="date-list__link" href={item.link.url}>{item.link.label}</ActionLink>}
+      </div>
+    </li>
+  ))}
+</ol>

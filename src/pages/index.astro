@@ -6,10 +6,11 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
+import ActionLink from '../components/ActionLink.astro';
+import DateList from '../components/DateList.astro';
 import { getHero, getHome, getProjects, getSettings, getUpcomingEvents } from '../lib/content.ts';
 import { toFeatured } from '../lib/featured.ts';
-import { dayString, eventDateBlock } from '../lib/events.ts';
-import { shown } from '../lib/clean.ts';
+import { eventItem } from '../lib/date-items.ts';
 import { typo } from '../lib/typo.ts';
 import '../styles/accueil.css';
 
@@ -25,7 +26,6 @@ const teaser = home.projects.featured
 const heroImage = home.hero.image;
 const agendaImage = home.agenda.image;
 const accroche = typo(home.intro.text);
-const external = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener' } : {});
 ---
 
 <Base
@@ -73,7 +73,7 @@ const external = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener' } : 
             <p class="acc-une__label" id="une-label">À la une</p>
             <p class="acc-une__title">{typo(featured.title)}</p>
             {(featured.when || featured.text) && <p class="acc-une__text">{[featured.when, featured.text].filter(Boolean).map((t) => typo(t!)).join(' · ')}</p>}
-            {featured.link && <a class="acc-une__link" href={featured.link.url} {...external(featured.link.url)}>{typo(featured.link.label)}</a>}
+            {featured.link && <ActionLink class="acc-une__link" href={featured.link.url}>{typo(featured.link.label)}</ActionLink>}
           </div>
         </aside>
       )}
@@ -90,33 +90,10 @@ const external = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener' } : 
           {events.length === 0 ? (
             <p class="acc-lead acc-agenda__empty">Aucune date n’est annoncée pour le moment. Écrivez-nous pour être prévenu·e des prochaines.</p>
           ) : (
-            <ol class="acc-dates" role="list">
-              {events.map((event) => {
-                const d = event.data;
-                const date = eventDateBlock({ ...d, dateNote: shown(d.dateNote) });
-                const meta = [shown(d.time), shown(d.place)].filter(Boolean).join(' · ');
-                const summary = shown(d.summary);
-                return (
-                  <li class="acc-date" data-reveal>
-                    <p class="acc-date__when">
-                      <time datetime={dayString(d.date)}>
-                        <span class="acc-date__big">{date.big}</span>
-                        {date.small && <span class="acc-date__small">{date.small}</span>}
-                      </time>
-                    </p>
-                    <div class="acc-date__body">
-                      <h3 class="acc-date__title">{typo(shown(d.title) ?? '')}</h3>
-                      {meta && <p class="acc-date__meta">{typo(meta)}</p>}
-                      {summary && <p class="acc-date__text">{typo(summary)}</p>}
-                      {d.link && <a class="acc-date__link" href={d.link.url} {...external(d.link.url)}>{typo(shown(d.link.label) ?? 'En savoir plus')}</a>}
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
+            <DateList items={events.map(eventItem)} reveal />
           )}
           <div class="acc-agenda__more" data-reveal>
-            <Button href="/agenda/" arrow>Voir tout l’agenda</Button>
+            <ActionLink href="/agenda/">Voir tout l’agenda</ActionLink>
           </div>
           {agendaImage && (
             <div class="acc-frame acc-agenda__photo" data-reveal data-px-box>
@@ -155,7 +132,7 @@ const external = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener' } : 
                 <div class="acc-scene__body" data-reveal>
                   <p class="acc-scene__tag">{typo(p.data.discipline)}</p>
                   <h3 class="acc-scene__title" id={`projet-${p.id}`}>
-                    <a href={`/projets/${p.id}/`}>{typo(p.data.title)}<svg class="acc-scene__arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h8M4.5 2.5 8 6l-3.5 3.5" /></svg></a>
+                    <ActionLink href={`/projets/${p.id}/`} title>{typo(p.data.title)}</ActionLink>
                   </h3>
                   <p class="acc-scene__text">{typo(p.data.summary)}</p>
                   {cover && <p class="sr-only">{cover.alt}</p>}
@@ -164,7 +141,7 @@ const external = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener' } : 
             );
           })}
           <div class="acc-scene acc-scene--more" data-scene={teaser.length - 1}>
-            <div data-reveal><Button href="/projets/" arrow>Voir tous les projets</Button></div>
+            <div data-reveal><ActionLink href="/projets/">Voir tous les projets</ActionLink></div>
           </div>
         </div>
       </section>

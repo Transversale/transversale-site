@@ -6,6 +6,7 @@ import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
 import Page from '../../components/Page.astro';
 import Button from '../../components/Button.astro';
+import ActionLink from '../../components/ActionLink.astro';
 import { getProjects } from '../../lib/content.ts';
 import { renderBody } from '../../lib/markdown.ts';
 import { typo } from '../../lib/typo.ts';
@@ -23,10 +24,10 @@ const body = renderBody(project);
 
 <Base title={title} description={summary}>
   <Page>
-    <p class="project__back"><a href="/projets/">← Tous les projets</a></p>
+    <p class="project__back"><ActionLink href="/projets/" back>Tous les projets</ActionLink></p>
     <article class="project-detail">
       <header class="stack-4">
-        <p class="card__tag">{typo(discipline)}</p>
+        <p class="project__tag">{typo(discipline)}</p>
         <h1>{typo(title)}</h1>
         <p class="page__lead">{typo(summary)}</p>
       </header>
@@ -50,6 +51,6 @@ const body = renderBody(project);
         </div>
       </div>
     </article>
-    <p class="project__back project__back--end"><Button href="/projets/" variant="secondary">← Tous les projets</Button></p>
+    <p class="project__back project__back--end"><ActionLink href="/projets/" back>Tous les projets</ActionLink></p>
   </Page>
 </Base>

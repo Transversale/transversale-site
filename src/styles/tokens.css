@@ -80,6 +80,34 @@
   --duration-base: 250ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
+  /* ---- Liens et boutons : quatre variantes, un seul jeu de jetons (appliqués dans site.css, bloc 16) ----
+     lien de texte    .text-link   souligné vermillon au repos, prune au survol (dans un paragraphe, e-mail, prose)
+     lien d'action    .action-link Alegreya 800 + flèche dessinée ; au survol le trait au pinceau se trace dessous
+                                   (voir tout, retour, en savoir plus, titres de projets cliquables)
+     bouton principal .btn--primary aplat prune (orange sur prune, prune sur orange), une action principale par vue
+     bouton secondaire .btn--secondary contour 2 px, s'emplit au survol
+     Le menu (en-tête, pied de page) partage le trait de survol du lien d'action.
+     Les fonds (.ground-inverse, .ground-surface) réassignent les --link-*, --btn-* et --focus-* dans site.css. */
+  --link-line: var(--color-accent-1); /* soulignement au repos : vermillon sur blanc (4,2:1 contre le fond) */
+  --link-line-hover: currentColor;
+  --link-thickness: 2px;
+  --link-thickness-hover: 3px;
+  --link-offset: 0.22em;
+  --trait-hover: var(--color-accent-1); /* le trait au pinceau qui se trace sous un lien d'action ou de menu */
+  --focus-color: var(--color-ink); /* anneau de focus clavier, toujours ≥ 3:1 contre le fond */
+  --focus-width: 2px;
+  --focus-offset: 3px;
+  --btn-height: 3rem; /* 48 px : au-delà de la cible tactile de 44 px */
+  --btn-pad: var(--space-5);
+  --btn-border: 2px;
+  --btn-primary-bg: var(--color-ink);
+  --btn-primary-ink: var(--color-on-ink); /* 14,8:1 */
+  --btn-primary-bg-hover: color-mix(in oklab, var(--color-ink) 82%, var(--color-accent-1)); /* le prune rougit au survol */
+  --btn-primary-bg-active: color-mix(in oklab, var(--color-ink) 68%, var(--color-accent-1)); /* et un cran de plus à l'appui */
+  --btn-secondary-ink: var(--color-ink);
+  --btn-secondary-fill: var(--color-ink); /* au survol, le contour s'emplit */
+  --btn-secondary-fill-ink: var(--color-on-ink);
+
   /* ---- Biais de la barre transversale (kit : −3° à −6°) ---- */
   --bar-tilt: -4deg;
   --barre-ratio: 1600 / 110; /* proportions du fichier barre-*.svg */
