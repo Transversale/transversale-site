@@ -88,12 +88,6 @@ h4 { font-weight: var(--font-weight-bold); }
 /* ---- 7. Titres de section ---- */
 .section-head > h2 { text-wrap: balance; }
 
-/* ---- 10. Présentation ---- */
-.missions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
-.missions li { display: grid; gap: var(--space-2); align-content: start; }
-.missions__title { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: var(--text-lg); line-height: var(--leading-snug); color: var(--ink); }
-.missions p { margin: 0; font-size: var(--t-body); }
-@media (max-width: 639px) { .missions { grid-template-columns: 1fr; gap: var(--space-4); } }
 /* ---- 11. Partenaires ---- */
 .footer .partners, .partners { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
 .partners__logo { display: block; width: auto; height: 3rem; max-width: 9rem; object-fit: contain; }
@@ -206,36 +200,6 @@ footer.closing > .wrap { height: auto; grid-template-rows: none; grid-auto-rows:
 @media (max-width: 639px) {
   .date-list__item { grid-template-columns: 1fr; gap: var(--space-2); padding-block: var(--space-5); }
   .date-list__when time { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: var(--space-3); }
-}
-
-.missions--stack { grid-template-columns: 1fr; }
-.about__photo { margin: 0; overflow: hidden; align-self: start; }
-.about__photo > img { display: block; width: 100%; height: auto; }
-@media (max-width: 1023px) { .about > .span-6 { grid-column: 1 / -1; } }
-
-/* « Qui sommes-nous ? » : le texte institutionnel de l'asbl. Un titre de section, la phrase de création à gauche et les trois
-   objectifs numérotés à droite (chiffres en titrage), puis les six activités en grille, séparées par des filets. */
-.about-who { margin-top: var(--space-9); padding-top: var(--space-7); border-top: 1px solid var(--line-strong); display: grid; gap: var(--space-7); }
-.about-who__title { font-size: var(--t-h2); line-height: 1.05; text-wrap: balance; }
-.about-who__intro { margin: 0; font-size: var(--t-lead); max-width: 44ch; text-wrap: pretty; }
-.about-objectives { list-style: none; margin: 0; padding: 0; counter-reset: objectif; display: grid; gap: var(--space-5); }
-.about-objectives__item {
-  counter-increment: objectif; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: var(--space-4); align-items: baseline;
-  padding-bottom: var(--space-5); border-bottom: 1px solid var(--line); font-size: var(--t-lead); text-wrap: pretty;
-}
-.about-objectives__item:last-child { border-bottom: 0; padding-bottom: 0; }
-.about-objectives__item::before {
-  content: counter(objectif); font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking);
-  font-size: var(--text-xl); line-height: 1; color: var(--color-accent-1);
-}
-.about-activities { display: grid; gap: var(--space-5); }
-.about-activities__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--space-6); }
-.about-activities__item { padding-block: var(--space-4) var(--space-5); border-top: 1px solid var(--line-strong); font-size: var(--t-body); text-wrap: pretty; }
-@media (max-width: 1023px) { .about-activities__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 639px) {
-  .about-who { margin-top: var(--space-8); gap: var(--space-6); }
-  .about-objectives__item { grid-template-columns: 2.25rem minmax(0, 1fr); font-size: var(--t-body); }
-  .about-activities__list { grid-template-columns: 1fr; }
 }
 
 /* ---- 15. La barre et la photo (kit : « La barre et la photo », « Traitement photographique ») ----
