@@ -158,14 +158,9 @@ footer.closing > .wrap { height: auto; grid-template-rows: none; grid-auto-rows:
 .prose { max-width: var(--measure); }
 .project { padding-block: var(--space-8); border-top: 1px solid var(--line); scroll-margin-top: calc(var(--nav) + var(--space-5)); }
 .project__tag { margin: 0; font-size: var(--t-small); font-weight: var(--font-weight-heavy); color: var(--ink); } /* la discipline, au-dessus du nom */
-/* la touche vermillon du bloc : un court trait sous le nom (celui des titres de section, 15.1) et la flèche du lien
-   (trait graphique : 4,2:1 sur blanc, au-dessus des 3:1 requis ; le texte reste prune) */
-.project h2::after {
-  content: ""; display: block; width: clamp(5.5rem, 9vw, 8.5rem); aspect-ratio: var(--barre-ratio); margin-top: 0.3em; pointer-events: none;
-  background: var(--color-accent-1);
-  -webkit-mask: var(--trait) left center / 100% 100% no-repeat; mask: var(--trait) left center / 100% 100% no-repeat;
-  transform: rotate(var(--bar-tilt)); transform-origin: left center;
-}
+/* la touche vermillon du bloc : la discipline, au-dessus du nom, et la flèche du lien. Le vermillon (4,2:1 sur blanc) ne passe
+   le seuil AA que pour du grand texte (≥ 18,66 px en gras) : la discipline est donc posée à 1,2 rem en Alegreya 800 ; la flèche est un trait graphique (3:1 suffit) */
+.project .project__tag { font-size: 1.2rem; line-height: 1.2; color: var(--color-accent-1); }
 .project .action-link:not(.action-link--title) .m-arrow { stroke: var(--color-accent-1); stroke-width: 2.2; }
 .project__media { display: grid; gap: var(--space-4); align-content: start; }
 .project__media .frame { aspect-ratio: 3 / 2; }
