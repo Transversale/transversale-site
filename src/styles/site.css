@@ -152,6 +152,10 @@ footer.closing > .wrap { height: auto; grid-template-rows: none; grid-auto-rows:
 .prose { max-width: var(--measure); }
 .project { padding-block: var(--space-8); border-top: 1px solid var(--line); scroll-margin-top: calc(var(--nav) + var(--space-5)); }
 .project__tag { margin: 0; font-size: var(--t-small); font-weight: var(--font-weight-heavy); color: var(--ink); } /* la discipline, au-dessus du nom */
+/* la touche vermillon du bloc : la discipline, au-dessus du nom, et la flèche du lien. Le vermillon (4,2:1 sur blanc) ne passe
+   le seuil AA que pour du grand texte (≥ 18,66 px en gras) : la discipline est donc posée à 1,2 rem en Alegreya 800 ; la flèche est un trait graphique (3:1 suffit) */
+.project .project__tag { font-size: 1.2rem; line-height: 1.2; color: var(--color-accent-1); }
+.project .action-link:not(.action-link--title) .m-arrow { stroke: var(--color-accent-1); stroke-width: 2.2; }
 .project__media { display: grid; gap: var(--space-4); align-content: start; }
 .project__media .frame { aspect-ratio: 3 / 2; }
 .video { margin: 0; display: grid; gap: var(--space-2); }
@@ -222,11 +226,17 @@ footer.closing > .wrap { height: auto; grid-template-rows: none; grid-auto-rows:
 }
 
 /* 15.3 photo naturelle + barre : elle reste en couleurs, la barre la traverse (reportage, galerie de projets) */
-.photo-barre { position: relative; }
+/* Le trait de la photo est celui du logo, à l'échelle d'un coup de pinceau : plus court que la photo (il ne la traverse
+   plus de bord à bord), fin, né dans le coin bas gauche et lancé vers la droite en biais (−4°), la pointe effilée dans la photo.
+   Le pivot est l'extrémité gauche, donc le départ reste collé au bord ; --barre-photo-l est sa longueur, en part de la photo. */
+.photo-barre { position: relative; --barre-photo-l: 60%; }
 .photo-barre::after {
-  position: absolute; z-index: 3; left: -6%; width: min(112%, 46rem); bottom: 10%; transform: rotate(var(--bar-tilt));
+  position: absolute; z-index: 3; width: var(--barre-photo-l); bottom: 4%;
+  left: calc(var(--barre-photo-l) * -0.0125); /* le fichier laisse 20/1600 de blanc avant l'encre : on le rattrape, l'encre touche le bord */
+  transform: rotate(var(--bar-tilt)); transform-origin: left center;
   --barre-teinte: var(--color-accent-1);
 }
+@media (max-width: 639px) { .photo-barre { --barre-photo-l: 68%; } } /* petite photo : un trait plus long reste lisible */
 /* duotone Prune/Vermillon : à privilégier pour les visuels de promotion (héros, agenda), il unifie des prises de vue hétérogènes */
 .photo-duo img, img.photo-duo { filter: var(--photo-duo); }
 
