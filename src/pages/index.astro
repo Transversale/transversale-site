@@ -24,7 +24,6 @@ const teaser = home.projects.featured
   .filter((p): p is (typeof projects)[number] => Boolean(p));
 const heroImage = home.hero.image;
 const agendaImage = home.agenda.image;
-const asblImage = home.intro.image;
 const accroche = typo(home.intro.text);
 const external = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener' } : {});
 ---
@@ -128,52 +127,52 @@ const external = (url: string) => (/^https?:/.test(url) ? { rel: 'noopener' } : 
       </section>
     )}
 
-    <!-- Tableau 3 : trois projets sur l'orange, en colonnes décalées qui défilent à des vitesses différentes.
-         Photos en couleurs naturelles, signées par la barre (traitement « naturel + barre » du kit). -->
+    <!-- Tableau 3 : les projets. Une scène plein cadre reste à l'écran pendant que les trois projets défilent dessus :
+         la photo du projet lu (duotone du kit) apparaît en fondu, glisse lentement, et la barre se trace au fil des trois. -->
     {home.sections.projects && teaser.length > 0 && (
-      <section class="acc-projets ground-surface" id="projets" aria-labelledby="projets-h">
-        <div class="wrap">
-          <div class="acc-projets__head" data-reveal>
-            <h2 id="projets-h" class="acc-h2 acc-h2--xl acc-underlined">Nos projets</h2>
-            <p class="acc-lead">{projects.length} projets, de la fanfare de rue au court-métrage documentaire.</p>
+      <section class="acc-projets ground-inverse" id="projets" aria-labelledby="projets-h" data-px-track data-scenes>
+        <div class="acc-stage" data-px-box aria-hidden="true">
+          {teaser.map((p, i) => {
+            const cover = p.data.images[0];
+            return cover && (
+              <div class:list={['acc-plate', 'acc-stage__plate', { 'is-active': i === 0 }]} data-scene-plate={i} data-px="0.05" data-px-m="0.04">
+                <Image class="acc-plate__img" src={cover.src} alt="" widths={[640, 960, 1280, 1600]} sizes="(max-width: 1023px) 200vw, 100vw" loading="lazy" />
+              </div>
+            );
+          })}
+          <span class="acc-trait acc-stage__trait" data-scrub="progress"></span>
+        </div>
+        <div class="wrap acc-scenes">
+          <div class="acc-scene acc-scene--head" data-scene="0">
+            <h2 id="projets-h" class="acc-h2 acc-h2--xl" data-reveal>Nos projets</h2>
+            <p class="acc-lead" data-reveal>{projects.length} projets, de la fanfare de rue au court-métrage documentaire.</p>
           </div>
-          <ul class="acc-works" role="list">
-            {teaser.map((p, i) => {
-              const cover = p.data.images[0];
-              return (
-                <li class="acc-work" style={`--i: ${i}`} data-reveal data-px={['0.05', '0.16', '0.1'][i] ?? '0.08'} data-px-m="0" data-px-free>
-                  <a class="acc-work__link" href={`/projets/${p.id}/`}>
-                    {cover && (
-                      <div class="acc-frame acc-work__photo photo-barre" data-px-box>
-                        <Image class="acc-frame__img" data-px="0.18" data-px-m="0.12" src={cover.src} alt={cover.alt} widths={[420, 640, 860, 1280]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" loading="lazy" />
-                      </div>
-                    )}
-                    <span class="acc-work__tag">{typo(p.data.discipline)}</span>
-                    <span class="acc-work__title">{typo(p.data.title)}</span>
-                    <span class="acc-work__text">{typo(p.data.summary)}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-          <div class="acc-projets__more" data-reveal>
-            <Button href="/projets/" arrow>Voir tous les projets</Button>
+          {teaser.map((p, i) => {
+            const cover = p.data.images[0];
+            return (
+              <article class="acc-scene" data-scene={i} aria-labelledby={`projet-${p.id}`}>
+                <div class="acc-scene__body" data-reveal>
+                  <p class="acc-scene__tag">{typo(p.data.discipline)}</p>
+                  <h3 class="acc-scene__title" id={`projet-${p.id}`}>
+                    <a href={`/projets/${p.id}/`}>{typo(p.data.title)}<svg class="acc-scene__arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h8M4.5 2.5 8 6l-3.5 3.5" /></svg></a>
+                  </h3>
+                  <p class="acc-scene__text">{typo(p.data.summary)}</p>
+                  {cover && <p class="sr-only">{cover.alt}</p>}
+                </div>
+              </article>
+            );
+          })}
+          <div class="acc-scene acc-scene--more" data-scene={teaser.length - 1}>
+            <div data-reveal><Button href="/projets/" arrow>Voir tous les projets</Button></div>
           </div>
         </div>
       </section>
     )}
 
-    <!-- Tableau 4 : l'association. La conteuse en duotone, plein cadre, sur un plan lent ; les trois missions
-         posées dessus ; une grande barre traverse la scène au fil du défilement. -->
-    <section class="acc-asbl ground-inverse" id="association" aria-labelledby="association-h" data-px-box>
-      {asblImage && (
-        <div class="acc-plate acc-asbl__plate" data-px="0.45" data-px-m="0.3">
-          <Image class="acc-plate__img" src={asblImage.src} alt={asblImage.alt} widths={[640, 960, 1280, 1600]} sizes="(max-width: 1023px) 220vw, 100vw" loading="lazy" />
-        </div>
-      )}
-      <div class="wrap acc-asbl__copy">
-        <h2 id="association-h" class="acc-h2" data-reveal>Une asbl ouverte à toutes et à tous</h2>
-        <span class="acc-trait acc-asbl__trait" aria-hidden="true" data-scrub></span>
+    <!-- Tableau 4 : les missions, sans photo, sur l'orange : un temps calme après la scène des projets. -->
+    <section class="acc-missions-band ground-surface" id="association" aria-labelledby="association-h">
+      <div class="wrap acc-missions-band__grid">
+        <h2 id="association-h" class="acc-h2 acc-underlined" data-reveal>Une asbl ouverte à toutes et à tous</h2>
         <ul class="acc-missions" role="list">
           {home.intro.missions.map((m, i) => (
             <li class="acc-mission" style={`--i: ${i}`} data-reveal>
