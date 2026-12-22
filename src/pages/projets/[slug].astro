@@ -28,7 +28,7 @@ const body = renderBody(project);
 const clips = youtubeClips(videos);
 ---
 
-<Base title={title} description={summary}>
+<Base og={`projets/${project.id}`} title={title} description={summary}>
   <Page>
     <p class="project__back"><ActionLink href="/projets/" back>Tous les projets</ActionLink></p>
     <article class="project-detail">

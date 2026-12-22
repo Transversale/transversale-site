@@ -56,7 +56,7 @@ Dans Pages CMS, ouvrez le dépôt `Transversale/transversale-site`. Le menu de g
 4. La **légende ou le crédit** est facultatif.
 
 > [!TIP]
-> Pas besoin de réduire la photo avant de l'envoyer : le site la redimensionne et l'optimise lui-même.
+> Pas besoin de réduire la photo avant de l'envoyer : le site la redimensionne et l'optimise lui-même. Les photos servent aussi, automatiquement, à fabriquer l'image de prévisualisation qui s'affiche quand on partage une page sur Facebook, LinkedIn ou WhatsApp (aux couleurs prune et vermillon). Une photo d'au moins 600 px de large suffit ; sinon le site utilise une image de marque par défaut.
 
 ### Ajouter une vidéo YouTube
 
@@ -153,7 +153,7 @@ Node ≥ 22.12 (`engines` dans `package.json`, `.nvmrc` indique 22).
 ```sh
 npm install
 npm run dev      # serveur de développement, http://localhost:4321
-npm test         # node --test test/*.test.js : schémas de contenu, filtrage des événements passés
+npm test         # node --test test/*.test.js : contenu, événements passés, balises SEO (reconstruit le site)
 npm run build    # génère dist/
 npm run preview  # sert dist/
 ```
@@ -166,7 +166,7 @@ npm run preview  # sert dist/
 - Le site est **100 % statique** (Astro, sortie dans `dist/`) et hébergé sur **GitHub Pages**, avec le domaine personnalisé `transversale.aubuscule.com`.
 - `.github/workflows/deploy-pages.yml` se lance à chaque push sur `main` (ou à la main : onglet *Actions* → *Deploy to GitHub Pages* → *Run workflow*). Il exécute `npm ci`, `npm test`, `npm run build`, puis publie `dist/`.
 - Chaque enregistrement dans Pages CMS crée un commit sur `main` et déclenche donc une mise en ligne.
-- `astro.config.mjs` fixe `site: 'https://transversale.be'` (utilisé par `sitemap.xml`), pas le domaine de la démo. TODO(verify) : le domaine de production définitif et la valeur de `site` à ce moment-là.
+- L'URL publique du site est définie à **un seul endroit** : `SITE_URL` dans `astro.config.mjs` (aujourd'hui la démo `https://transversale.aubuscule.com`). Elle alimente les liens canoniques, `og:url`, les URL absolues des cartes de partage, `sitemap.xml` et `robots.txt`. Pour basculer vers `https://transversale.be`, changer cette valeur (ou construire avec `SITE_URL=https://transversale.be npm run build`) et régler le domaine personnalisé dans les réglages GitHub Pages. TODO(verify) : la date de la bascule.
 - Un `wrangler.jsonc` (Cloudflare Workers) subsiste dans le dépôt ; le déploiement actuel ne l'utilise pas.
 - **Dates passées** : aucun build planifié n'existe. Un événement ne disparaît qu'au prochain build après sa date. Pour que l'agenda reste à jour sans intervention, ajouter un déclencheur `schedule` (cron) au workflow. TODO(verify) : décider où héberger ce déclencheur.
 
@@ -196,6 +196,21 @@ Les schémas zod sont dans `src/lib/schemas.ts` (branchés dans `src/content.con
 - **Fiches projets** : un bouton « Contact » (`mailto:` vers `settings.email`) est ajouté quand la fiche n'a aucun lien `mailto:` (`src/lib/project-links.ts`).
 - **Vidéos YouTube** : adresse validée par `src/lib/youtube.ts`, intégrée via `youtube-nocookie.com`.
 - Toute image a un `alt` obligatoire.
+
+</details>
+
+<details>
+<summary><strong>Référencement et cartes de partage</strong></summary>
+
+Chaque page a son `<title>`, sa description (≤ 160 caractères, tirée du contenu), son lien canonique, ses balises Open Graph et X, et sa **carte de partage** : un JPEG 1200×630 produit au build (`src/lib/og.ts`, servi sous `/og/<page>-<empreinte>.jpg`).
+
+- Accueil : photo du héros · Agenda : photo de `home.json` › `agenda` · À propos : photo de l'introduction · Projets : triptyque des trois projets de l'accueil · Actualités : photo de la dernière actualité réelle · Fiche projet : première photo du projet (`og:image:alt` = son texte alternatif).
+- Les photos reçoivent le **duotone Prune/Vermillon** du kit (même formule que le filtre `#duo-transversale` de `Base.astro`) ; la carte de marque n'est pas retraitée.
+- Sans photo exploitable (absente, ou de moins de 600 px de large), la page prend la carte de marque `src/assets/brand/og-default.jpg`. Un nouveau projet ajouté dans Pages CMS avec une photo a sa carte sans autre étape.
+- L'empreinte dans le nom du fichier change quand la photo change : les réseaux sociaux (qui gardent les images en cache) la rechargent.
+- Régénérer la carte de marque : `node scripts/render-og-default.mjs` (demande Playwright, hors dépendances du projet). Source : `scripts/og-default.html`.
+- `npm test` reconstruit le site et vérifie les balises de chaque page et le format de chaque image (`test/seo.test.js`).
+- Pour un aperçu réel, utiliser les débogueurs des réseaux (Facebook Sharing Debugger, LinkedIn Post Inspector) sur l'URL publique.
 
 </details>
 
@@ -232,7 +247,7 @@ src/
   lib/                   # schemas, events, youtube, content, clean, featured, markdown, nav…
   pages/                 # accueil, projets, agenda, actualites, a-propos, 404, robots.txt, sitemap.xml
   styles/{tokens,fonts,site}.css
-public/{assets,fonts,favicon.svg,share.jpg}
+public/{assets,fonts,favicon.svg,apple-touch-icon.png}
 docs/{assets,screenshots}/   # assets = images de ce README ; screenshots = captures de référence
 test/                        # tests Node (contenu, utilitaires)
 .pages.yml  .github/workflows/deploy-pages.yml  astro.config.mjs
