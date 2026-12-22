@@ -5,8 +5,9 @@ import { join, dirname, resolve } from 'node:path';
 import { parse } from 'yaml';
 import { z } from 'astro/zod';
 import {
-  eventSchema, homeSchema, newsSchema, projectSchema, settingsSchema,
+  aboutSchema, eventSchema, homeSchema, newsSchema, projectSchema, settingsSchema,
 } from '../src/lib/schemas.ts';
+import { projectLinks } from '../src/lib/project-links.ts';
 import { isUpcoming, upcoming, todayInBrussels, formatEventDates } from '../src/lib/events.ts';
 
 const root = new URL('../src/content/', import.meta.url).pathname;
@@ -39,6 +40,7 @@ const events = collection('events', eventSchema(image));
 const news = collection('news', newsSchema(image));
 const settings = settingsSchema(image).parse(JSON.parse(readFileSync(join(root, 'settings/settings.json'), 'utf8')));
 const home = homeSchema(image).parse(JSON.parse(readFileSync(join(root, 'home/home.json'), 'utf8')));
+const about = aboutSchema.parse(JSON.parse(readFileSync(join(root, 'about/about.json'), 'utf8')));
 
 test('les schémas chargent tout le contenu', () => {
   assert.equal(projects.length, 9);
@@ -120,4 +122,78 @@ test('le contenu réel : seuls les événements à venir passent le filtre', () 
 
 test('dateNote remplace la date quand elle est à confirmer', () => {
   assert.match(formatEventDates({ date: d('2027-05-01'), dateNote: 'mai 2027' }), /mai 2027/);
+});
+
+// ---- À propos, pied de page, accueil, projets (audit des textes) ----
+test('« Qui sommes-nous ? » : création en 2010, 3 objectifs, 6 activités', () => {
+  assert.match(about.intro, /mars 2010/);
+  assert.match(about.intro, /collectif d’artistes bruxellois/);
+  assert.equal(about.objectives.length, 3);
+  assert.equal(about.activities.length, 6);
+  assert.doesNotMatch(JSON.stringify(about), /TODO/);
+});
+
+test('seule la Ville de Bruxelles est « Avec le soutien de » ; les 4 partenaires ont un logo', () => {
+  const support = settings.partners.filter((p) => p.role === 'support');
+  assert.deepEqual(support.map((p) => p.name), ['Ville de Bruxelles']);
+  const partners = settings.partners.filter((p) => p.role === 'partner');
+  assert.deepEqual(
+    partners.map((p) => p.name).sort(),
+    ['Bibliothèques de Bruxelles', 'GC Nohva', 'La Maison des Pilifs asbl', 'Promenade Verte asbl'],
+  );
+  for (const p of settings.partners) assert.ok(p.logo, `logo manquant : ${p.name}`);
+  assert.ok(!settings.partners.some((p) => /Maison de la Création|ITECO/i.test(p.name)));
+});
+
+test("les trois projets de l'accueil ont tous une vraie page détaillée", () => {
+  for (const r of home.projects.featured) {
+    const p = projects.find((x) => x.id === r.id);
+    assert.ok(p.body.trim() && !/\bTODO\b/.test(p.body), `fiche sans texte long : ${r.id}`);
+  }
+});
+
+test("aucune fiche projet n'est une impasse : un bouton Contact existe toujours", () => {
+  for (const p of projects) {
+    const links = projectLinks(p.data.links, settings.email);
+    assert.ok(links.some((l) => l.url === `mailto:${settings.email}`), `pas de contact : ${p.id}`);
+  }
+  // un lien Contact déjà saisi n'est pas doublé
+  const own = [{ label: 'Contact', url: 'mailto:info@transversale.be' }];
+  assert.equal(projectLinks(own, 'info@transversale.be').length, 1);
+  assert.equal(projectLinks([], 'info@transversale.be').length, 1);
+});
+
+test('les résumés reprennent le sens de transversale.be', () => {
+  const summary = (id) => projects.find((p) => p.id === id).data.summary;
+  assert.match(summary('caliban-et-la-macrale'), /histoire oubliée de sept femmes accusées de sorcellerie et exécutées au XVIIᵉ siècle dans le village de Jenneret, avant d’être réhabilitées par les habitants au fil du temps/);
+  assert.match(summary('caliban-et-la-macrale'), /luttes universelles de résistance et de libération/);
+  assert.match(summary('canti-d-acqua'), /où l'eau devient un fil conducteur reliant les cultures, les paysages et les imaginaires/);
+  assert.match(summary('lepicerie-musicale'), /Le projet favorise l'inclusion sociale des participant·e·s à une activité culturelle de proximité\./);
+  assert.match(summary('ateliers-voix-et-rythmes'), /avec des besoins d'accompagnement renforcés/);
+  assert.match(summary('un-dimanche-au-soleil'), /entre habitants du quartier/);
+  assert.match(summary('imana'), /valorisation de leurs projets artistiques/);
+  assert.match(summary('balade-contes-et-musique'), /en contes et musique ! Organisée .* en passant par/);
+});
+
+test('« Caliban et la Macrale » s\'écrit pareil dans le titre et dans le texte', () => {
+  const p = projects.find((x) => x.id === 'caliban-et-la-macrale');
+  assert.equal(p.data.title, 'Caliban et la Macrale');
+  assert.doesNotMatch(p.body, /Caliban et la macrale/);
+  assert.match(p.body, /Caliban et la Macrale/);
+});
+
+test("aucune phrase inventée sur la fréquence des événements", () => {
+  const home = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
+  assert.doesNotMatch(home, /par mois environ/);
+});
+
+test('.pages.yml : la page À propos et le rôle des partenaires suivent les schémas', () => {
+  const cfg = parse(readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8'));
+  const aboutCfg = cfg.content.find((c) => c.name === 'contenu').items.find((c) => c.name === 'about');
+  assert.equal(aboutCfg.path, 'src/content/about/about.json');
+  assert.deepEqual(aboutCfg.fields.map((f) => f.name).sort(), Object.keys(aboutSchema.shape).sort());
+  for (const f of aboutCfg.fields) assert.ok(f.required, `${f.name} doit être obligatoire`);
+  const partnersCfg = cfg.content.find((c) => c.name === 'settings').fields.find((f) => f.name === 'partners');
+  const role = partnersCfg.fields.find((f) => f.name === 'role');
+  assert.deepEqual(role.options.values.map((v) => v.value), ['support', 'partner']);
 });

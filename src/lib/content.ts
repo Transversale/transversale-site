@@ -15,6 +15,12 @@ export async function getHome() {
   return entry.data;
 }
 
+export async function getAbout() {
+  const entry = await getEntry('about', 'about');
+  if (!entry) throw new Error('src/content/about/about.json introuvable');
+  return entry.data;
+}
+
 /** Projets actifs, dans l'ordre choisi par l'éditrice. */
 export async function getProjects() {
   const all = await getCollection('projects', ({ data }) => data.active);

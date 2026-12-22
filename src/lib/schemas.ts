@@ -1,6 +1,7 @@
 // Schémas zod des collections. Séparés de content.config.ts pour pouvoir être
 // testés avec `node --test` (sans le runtime Astro) : `image` est injecté.
 import { z } from 'astro/zod';
+import { isYoutubeUrl } from './youtube.ts';
 
 type ImageFn = () => z.ZodType;
 
@@ -28,7 +29,16 @@ export const ref = <C extends string>(collection: C) =>
 
 const link = z.object({
   label: z.string().min(1),
-  url: z.string().min(1),
+  /** https://…, mailto:…, tel:…, ou chemin interne du site (/projets/imana/). Une adresse nue (« www.site.be ») ou javascript: est refusée. */
+  url: z.string().min(1).refine((u) => /^(https?:\/\/\S+|mailto:\S+|tel:\S+|\/\S*|#\S+)$/i.test(u.trim()), {
+    message: 'Adresse invalide : commencer par https://, mailto:, tel: ou / (page du site)',
+  }),
+});
+
+/** Vidéo YouTube intégrée : l'adresse doit être celle d'une vidéo YouTube, le titre sert d'intitulé accessible. */
+const video = z.object({
+  url: z.string().refine(isYoutubeUrl, 'Adresse YouTube invalide (ex. https://www.youtube.com/watch?v=…)'),
+  title: z.string().min(1, 'Le titre de la vidéo est obligatoire'),
 });
 
 const day = z.coerce.date();
@@ -41,6 +51,7 @@ export const projectSchema = (image: ImageFn) =>
     order: z.number().int().default(100),
     active: z.boolean().default(true),
     images: z.array(picture(image)).default([]),
+    videos: z.array(video).default([]),
     links: z.array(link).default([]),
   });
 
@@ -69,12 +80,17 @@ export const newsSchema = (image: ImageFn) =>
     featured: z.boolean().default(false),
     image: picture(image).optional(),
     gallery: z.array(picture(image)).default([]),
+    videos: z.array(video).default([]),
     cta: link.optional(),
   });
+
+/** « support » : pouvoir subsidiant (« Avec le soutien de ») ; « partner » : partenaire (« Partenaires »). */
+export const PARTNER_ROLES = ['support', 'partner'] as const;
 
 const partner = (image: ImageFn) =>
   z.object({
     name: z.string(),
+    role: z.enum(PARTNER_ROLES).default('partner'),
     url: z.string().optional(),
     logo: picture(image).optional(),
     /** Affiché sur l'accueil (la Ville de Bruxelles : obligatoire). */
@@ -98,6 +114,16 @@ export const settingsSchema = (image: ImageFn) =>
     social: z.array(link).default([]),
     partners: z.array(partner(image)).default([]),
   });
+
+/** Page « À propos » : texte institutionnel (« Qui sommes-nous ? »), repris de l'ancien site. */
+export const aboutSchema = z.object({
+  /** Création de l'asbl, jusqu'aux deux-points qui annoncent les objectifs. */
+  intro: z.string(),
+  objectives: z.array(z.string().min(1)).min(1),
+  /** Phrase qui annonce la liste des activités. */
+  activitiesIntro: z.string(),
+  activities: z.array(z.string().min(1)).min(1),
+});
 
 export const homeSchema = (image: ImageFn) =>
   z.object({

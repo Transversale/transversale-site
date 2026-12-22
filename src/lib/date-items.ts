@@ -3,6 +3,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { dayString, eventDateBlock } from './events.ts';
 import { shown } from './clean.ts';
+import { youtubeClips } from './youtube.ts';
 
 export interface DateItem {
   /** AAAA-MM-JJ, pour <time datetime>. */
@@ -16,6 +17,8 @@ export interface DateItem {
   meta?: string;
   text?: string;
   link?: { url: string; label: string };
+  /** Vidéos YouTube intégrées (actualités). */
+  videos?: { src: string; title: string }[];
 }
 
 function linkOf(link: { url: string; label: string } | undefined, fallback?: string) {
@@ -50,5 +53,6 @@ export function newsItem(item: CollectionEntry<'news'>): DateItem {
     title: shown(d.title) ?? '',
     text: shown(d.summary),
     link: linkOf(d.cta),
+    videos: youtubeClips(d.videos),
   };
 }

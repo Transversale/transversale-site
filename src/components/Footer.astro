@@ -16,6 +16,9 @@ const { close } = Astro.props;
 const settings = await getSettings();
 const { address } = settings;
 const year = new Date().getFullYear();
+// « Avec le soutien de » : le pouvoir subsidiant (la Ville de Bruxelles) ; « Partenaires » : les autres structures avec un logo.
+const hasSupport = settings.partners.some((p) => p.role === 'support' && p.logo);
+const hasPartners = settings.partners.some((p) => p.role === 'partner' && p.logo);
 // Le texte affiché masque l'arobase (anti-spam) ; le lien `mailto:` reste fonctionnel.
 const emailLabel = settings.email.replace('@', '(at)');
 ---
@@ -42,9 +45,19 @@ const emailLabel = settings.email.replace('@', '(at)');
           <p class="footer__contact"><a class="text-link" href={`mailto:${settings.email}`}>{emailLabel}</a></p>
           {settings.companyNumber && <p class="footer__bce">N°&nbsp;BCE&nbsp;:&nbsp;{settings.companyNumber}</p>}
         </div>
-        <div class="span-6 start-7 stack-4">
-          <p class="t-label">Avec le soutien de</p>
-          <PartnerStrip label="Partenaires de Transversale" />
+        <div class="span-6 start-7 footer__backers">
+          {hasSupport && (
+            <div class="stack-4">
+              <p class="t-label" id="soutien-h">Avec le soutien de</p>
+              <PartnerStrip role="support" label="Avec le soutien de" />
+            </div>
+          )}
+          {hasPartners && (
+            <div class="stack-4">
+              <p class="t-label" id="partenaires-h">Partenaires</p>
+              <PartnerStrip role="partner" label="Partenaires" />
+            </div>
+          )}
         </div>
       </div>
       <div class="footer__legal">

@@ -10,9 +10,17 @@
 .acc {
   --acc-pad: clamp(5rem, 3rem + 7vw, 9.5rem);
   --acc-scrim: var(--color-ink);
-  /* où commence la colonne de texte du héros (ordinateur) : le bandeau « À la une » s'y aligne */
-  --acc-copy-x: min(46vw, 36rem);
+  /* Colonne de texte du héros : elle commence à cette part de la largeur du .wrap, et le bandeau « À la une » s'y aligne
+     (même .wrap, même part : l'alignement tient à toutes les largeurs). Deux compositions : « large » (≥ 1024 px, ou ≥ 800 px
+     en paysage : photo à gauche, texte à droite) et « empilée » (téléphone, tablette en portrait : photo en haut, texte
+     dessous sur toute la largeur). */
+  --acc-split: 0.46;
+  /* largeur du titre en em (« transmettre, » avec son retrait en escalier + la barre qui le dépasse) : l'échelle du titre
+     en découle, il tient donc dans sa colonne à toutes les largeurs au lieu de déborder du .wrap */
+  --acc-title-em: 8.05;
 }
+@media (max-width: 799px), (max-width: 1023px) and (orientation: portrait) { .acc { --acc-split: 0; } }
+@media (max-width: 639px) { .acc { --acc-title-em: 7.85; } }
 .acc > section { position: relative; isolation: isolate; overflow: clip; }
 
 /* ---- 1. Pièces communes : plan photo, cadre, barre, titres ---- */
@@ -42,26 +50,36 @@
   min-height: 100vh; min-height: 100svh; padding-top: var(--nav);
   display: grid; grid-template-rows: minmax(0, 1fr) auto;
   background: var(--color-ink); color: var(--color-on-ink);
+  --acc-wrap: min(100% - 2 * var(--gut), var(--container)); /* la largeur du .wrap, en % de l'écran */
+  --acc-tx: calc(50% - var(--acc-wrap) / 2 + var(--acc-split) * var(--acc-wrap)); /* bord gauche de la colonne de texte */
 }
 .acc-hero__img { --pos: 32% 30%; }
-/* ordinateur : la photo occupe les deux tiers gauches (le chanteur entier), le titre se pose sur le prune à droite */
-@media (min-width: 1024px) { .acc-hero__plate { right: auto; width: 68%; } }
-/* voile prune côté texte : la photo reste entière à gauche, le texte lit sur le prune à droite */
+/* composition large : la photo occupe les deux tiers gauches (le chanteur entier), le titre se pose sur le prune à droite */
+@media (min-width: 1024px), (min-width: 800px) and (orientation: landscape) { .acc-hero__plate { right: auto; width: 68%; } }
+/* voile prune côté texte : la photo reste entière à gauche, le texte lit sur le prune à droite. Le voile suit la colonne de
+   texte (--acc-tx) : il garde le même contraste à toutes les largeurs. */
 .acc-hero::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
-    linear-gradient(270deg, var(--acc-scrim) 0%, var(--acc-scrim) 32%, color-mix(in oklab, var(--acc-scrim) 70%, transparent) 44%, transparent 62%),
+    linear-gradient(90deg, transparent calc(var(--acc-tx) - 17%), color-mix(in oklab, var(--acc-scrim) 72%, transparent) calc(var(--acc-tx) - 1%), var(--acc-scrim) calc(var(--acc-tx) + 13%)),
     linear-gradient(0deg, color-mix(in oklab, var(--acc-scrim) 55%, transparent) 0%, transparent 28%);
 }
 .acc-hero__copy {
-  align-self: center; display: grid; justify-items: start; gap: clamp(1.5rem, 3svh, 2.5rem);
+  align-self: center; align-content: center; display: grid; justify-items: start; row-gap: clamp(1.5rem, 3svh, 2.5rem); column-gap: 0;
+  grid-template-columns: calc(var(--acc-split) * 100%) minmax(0, 1fr); /* la colonne de gauche est vide : elle laisse voir la photo */
   width: min(100% - 2 * var(--gut), var(--container));
   padding-block: clamp(2rem, 6svh, 4.5rem) clamp(2.5rem, 7svh, 5rem);
-  padding-left: var(--acc-copy-x);
+  container-type: inline-size; /* le titre se mesure sur la largeur de sa colonne (cqi) */
+}
+.acc-hero__copy > * { grid-column: 2; }
+/* échelle du titre : la colonne de texte divisée par la largeur du titre en em ; plafonnée par la hauteur d'écran et par 100 px.
+   Posée sur chaque enfant (cqi se résout sur le .wrap) ; le retrait de l'accroche et du bandeau « À la une » en découle. */
+.acc-hero__copy > *, .acc-une__row > * {
+  --acc-fs: clamp(1.75rem, min(100cqi * (1 - var(--acc-split)) / var(--acc-title-em), 11.5svh), 6.25rem);
 }
 .acc-hero__title {
   position: relative; isolation: isolate; display: grid; margin: 0; max-width: none;
-  font-size: clamp(3rem, min(6vw, 11.5svh), 6.25rem); line-height: 0.98; letter-spacing: 0;
+  font-size: var(--acc-fs); line-height: 0.98; letter-spacing: 0;
   color: var(--color-on-ink); text-wrap: initial; hyphens: manual;
 }
 .acc-line { display: block; overflow: clip; overflow-clip-margin: 0.08em; padding-bottom: 0.06em; }
@@ -73,7 +91,7 @@
   position: absolute; z-index: -1; left: 0; bottom: 0.02em; width: 104%;
 }
 .acc-hero__foot { display: grid; gap: var(--space-5); justify-items: start; padding-left: 0.3em; }
-.acc-hero__title + .acc-hero__foot { padding-left: calc(0.3 * clamp(3rem, min(6vw, 11.5svh), 6.25rem)); }
+.acc-hero__title + .acc-hero__foot { padding-left: calc(0.3 * var(--acc-fs)); } /* sous « accompagner », décalé comme lui */
 .acc-hero__lead { max-width: 33em; margin: 0; font-size: clamp(1.125rem, 1rem + 0.4vw, 1.4rem); line-height: 1.45; color: var(--color-on-ink); }
 .acc .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
 
@@ -82,7 +100,7 @@
    et le titre sous la photo, à gauche ; le texte et le lien dans la colonne de texte du héros, à droite. La barre blanche
    du kit (« sur couleur ») le signe, en biais, sous le titre. */
 .acc-une { position: relative; background: var(--color-accent-2); color: var(--color-on-accent-2); }
-.acc-une__row { display: grid; align-items: center; gap: var(--space-4) var(--space-7); padding-block: var(--space-6); }
+.acc-une__row { display: grid; align-items: center; gap: var(--space-4) var(--space-7); padding-block: var(--space-6); container-type: inline-size; }
 .acc-une__head { display: grid; gap: var(--space-2); justify-items: start; }
 .acc-une__label { margin: 0; font-size: var(--text-sm); font-weight: var(--font-weight-heavy); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
 .acc-une__title { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.6rem, 1.05rem + 2.6vw, 2.6rem); line-height: 1.08; text-wrap: pretty; }
@@ -97,11 +115,11 @@
 @media (min-width: 640px) {
   .acc-une__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* ordinateur : le texte et le lien partent là où part le texte du héros */
-@media (min-width: 1024px) {
-  .acc-une__row { grid-template-columns: var(--acc-copy-x) minmax(0, 1fr); column-gap: 0; padding-block: var(--space-6); }
+/* composition large : le texte et le lien partent là où part le texte du héros */
+@media (min-width: 1024px), (min-width: 800px) and (orientation: landscape) {
+  .acc-une__row { grid-template-columns: calc(var(--acc-split) * 100%) minmax(0, 1fr); column-gap: 0; padding-block: var(--space-6); }
   .acc-une__head { padding-right: var(--space-6); }
-  .acc-une__body { padding-left: calc(0.3 * clamp(3rem, min(6vw, 11.5svh), 6.25rem)); } /* le même retrait que l'accroche du héros */
+  .acc-une__body { padding-left: calc(0.3 * var(--acc-fs)); } /* le même retrait que l'accroche du héros */
 }
 
 /* ---- 3. Agenda : trois dates au plus, la photo en duotone dans son cadre ---- */
@@ -144,15 +162,21 @@
 .acc-scene__title { font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.6rem); line-height: 1.05; color: var(--color-on-ink); text-wrap: balance; }
 .acc-scene__text { font-size: var(--text-base); line-height: 1.45; max-width: 44ch; color: var(--color-on-ink); }
 
-/* ---- 6. Tablette ---- */
-@media (max-width: 1023px) {
-  .acc-hero__copy { padding-left: 0; align-self: end; }
+/* ---- 6bis. Héros empilé : photo en haut, texte dessous ---- */
+@media (max-width: 799px), (max-width: 1023px) and (orientation: portrait) {
+  .acc-hero__copy { align-self: end; }
+  /* la photo fait la hauteur de l'écran, pas celle du héros : si le texte est plus haut que l'écran, le héros s'allonge et
+     la photo ne s'agrandit pas (le visage reste entier) ; elle se fond dans le prune en bas */
+  .acc-hero__plate { bottom: auto; height: 100vh; height: 100svh; -webkit-mask: linear-gradient(180deg, #000 70%, transparent); mask: linear-gradient(180deg, #000 70%, transparent); }
   .acc-hero__img { --pos: 45% 20%; }
   .acc-hero::before {
     background: linear-gradient(0deg, color-mix(in oklab, var(--acc-scrim) 94%, transparent) 0%, color-mix(in oklab, var(--acc-scrim) 80%, transparent) 42%, color-mix(in oklab, var(--acc-scrim) 20%, transparent) 66%, transparent 80%);
   }
-  .acc-hero__title { font-size: clamp(2.6rem, 10.4vw, 6rem); }
   .acc-hero__title + .acc-hero__foot { padding-left: 0; }
+}
+
+/* ---- 6. Tablette ---- */
+@media (max-width: 1023px) {
   .acc-agenda__grid > * { grid-column: 1 / -1; }
   .acc-agenda__photo { grid-row: auto; grid-column: 1 / -1; aspect-ratio: 16 / 9; margin-top: var(--space-7); }
   .acc-stage::after { background: color-mix(in oklab, var(--acc-scrim) 80%, transparent); } /* le texte occupe toute la hauteur : voile uniforme */
@@ -164,8 +188,7 @@
 @media (max-width: 639px) {
   .acc-scene { min-height: 34svh; padding-block: var(--space-5); }
   .acc-scene--head { min-height: 42svh; }
-  .acc-hero__copy { gap: var(--space-5); padding-block: 40svh var(--space-6); }
-  .acc-hero__title { font-size: clamp(2.4rem, 11.2vw, 3.6rem); }
+  .acc-hero__copy { row-gap: var(--space-5); padding-block: 40svh var(--space-6); }
   .acc-line:nth-child(2) { padding-left: 0.6em; }
   .acc-line:nth-child(3) { padding-left: 0.15em; }
   .acc-hero__foot { justify-items: stretch; }

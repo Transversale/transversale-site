@@ -3,11 +3,12 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Page from '../../components/Page.astro';
 import Button from '../../components/Button.astro';
-import { getHome, getSettings } from '../../lib/content.ts';
+import { getAbout, getHome, getSettings } from '../../lib/content.ts';
 import { typo } from '../../lib/typo.ts';
 
 const home = await getHome();
 const settings = await getSettings();
+const about = await getAbout();
 const { intro } = home;
 ---
 
@@ -33,5 +34,22 @@ const { intro } = home;
         </figure>
       )}
     </div>
+    <section class="about-who" aria-labelledby="qui-h">
+      <h2 id="qui-h" class="about-who__title">Qui sommes-nous&#8239;?</h2>
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <p class="about-who__intro">{typo(about.intro)}</p>
+        </div>
+        <ol class="span-6 start-7 about-objectives">
+          {about.objectives.map((o) => <li class="about-objectives__item">{typo(o)}</li>)}
+        </ol>
+      </div>
+      <div class="about-activities">
+        <p class="about-who__intro">{typo(about.activitiesIntro)}</p>
+        <ul class="about-activities__list">
+          {about.activities.map((a) => <li class="about-activities__item">{typo(a)}</li>)}
+        </ul>
+      </div>
+    </section>
   </Page>
 </Base>

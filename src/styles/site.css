@@ -105,6 +105,7 @@ h4 { font-weight: var(--font-weight-bold); }
 .footer--visit .footer__address { font-family: var(--font-body); font-style: normal; font-size: var(--text-lg); line-height: var(--leading-snug); }
 .footer__bce { margin: 0; font-size: var(--t-small); }
 .footer .stack-4 > .footer__org + .footer__address { margin-top: var(--space-2); }
+.footer__backers { display: grid; gap: var(--space-6); align-content: start; }
 .footer__legal { align-items: center; }
 .footer__fine { font-size: var(--t-small); }
 .footer .stack-4 > * + * { margin-top: var(--space-4); }
@@ -159,6 +160,10 @@ footer.closing > .wrap { height: auto; grid-template-rows: none; grid-auto-rows:
 .project__tag { margin: 0; font-size: var(--t-small); font-weight: var(--font-weight-heavy); color: var(--ink); } /* la discipline, au-dessus du nom */
 .project__media { display: grid; gap: var(--space-4); align-content: start; }
 .project__media .frame { aspect-ratio: 3 / 2; }
+.video { margin: 0; display: grid; gap: var(--space-2); }
+.video__frame { aspect-ratio: 16 / 9; }
+.video__frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.video__caption { font-size: var(--t-small); color: var(--ink); }
 .project-detail > header { padding-bottom: var(--space-7); }
 .project-detail__body { align-items: start; }
 .project__back { margin-bottom: var(--space-6); }
@@ -191,6 +196,7 @@ footer.closing > .wrap { height: auto; grid-template-rows: none; grid-auto-rows:
 .date-list__meta { margin: 0; font-weight: var(--font-weight-heavy); }
 .date-list__text { margin: 0; max-width: 52ch; }
 .date-list__link { font-size: var(--text-base); }
+.date-list__video { position: relative; z-index: 1; width: min(100%, 40rem); margin-block: var(--space-2); } /* au-dessus du lien étendu à toute la ligne : le lecteur reste cliquable */
 /* une ligne avec lien : cliquable en entier (le lien s'étend sur la ligne), son survol trace le trait du lien */
 .date-list__item--link { position: relative; }
 .date-list__link::before { content: ""; position: absolute; inset: 0; }
@@ -206,6 +212,31 @@ footer.closing > .wrap { height: auto; grid-template-rows: none; grid-auto-rows:
 .about__photo { margin: 0; overflow: hidden; align-self: start; }
 .about__photo > img { display: block; width: 100%; height: auto; }
 @media (max-width: 1023px) { .about > .span-6 { grid-column: 1 / -1; } }
+
+/* « Qui sommes-nous ? » : le texte institutionnel de l'asbl. Un titre de section, la phrase de création à gauche et les trois
+   objectifs numérotés à droite (chiffres en titrage), puis les six activités en grille, séparées par des filets. */
+.about-who { margin-top: var(--space-9); padding-top: var(--space-7); border-top: 1px solid var(--line-strong); display: grid; gap: var(--space-7); }
+.about-who__title { font-size: var(--t-h2); line-height: 1.05; text-wrap: balance; }
+.about-who__intro { margin: 0; font-size: var(--t-lead); max-width: 44ch; text-wrap: pretty; }
+.about-objectives { list-style: none; margin: 0; padding: 0; counter-reset: objectif; display: grid; gap: var(--space-5); }
+.about-objectives__item {
+  counter-increment: objectif; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: var(--space-4); align-items: baseline;
+  padding-bottom: var(--space-5); border-bottom: 1px solid var(--line); font-size: var(--t-lead); text-wrap: pretty;
+}
+.about-objectives__item:last-child { border-bottom: 0; padding-bottom: 0; }
+.about-objectives__item::before {
+  content: counter(objectif); font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking);
+  font-size: var(--text-xl); line-height: 1; color: var(--color-accent-1);
+}
+.about-activities { display: grid; gap: var(--space-5); }
+.about-activities__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--space-6); }
+.about-activities__item { padding-block: var(--space-4) var(--space-5); border-top: 1px solid var(--line-strong); font-size: var(--t-body); text-wrap: pretty; }
+@media (max-width: 1023px) { .about-activities__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) {
+  .about-who { margin-top: var(--space-8); gap: var(--space-6); }
+  .about-objectives__item { grid-template-columns: 2.25rem minmax(0, 1fr); font-size: var(--t-body); }
+  .about-activities__list { grid-template-columns: 1fr; }
+}
 
 /* ---- 15. La barre et la photo (kit : « La barre et la photo », « Traitement photographique ») ----
    La barre est un masque (--trait, posé sur <html> par Base.astro) : on la colore avec la teinte du kit qui convient au fond
