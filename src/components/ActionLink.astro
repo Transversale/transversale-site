@@ -1,0 +1,26 @@
+---
+// Lien d'action : « voir tout », « retour », « en savoir plus », titre de projet cliquable.
+// Libellé en Alegreya 800 (ou la fonte du titre qui l'entoure, `title`), flèche dessinée ; au survol et au focus,
+// le trait au pinceau de la marque se trace sous le libellé, comme dans le menu. Styles : site.css, bloc 16.
+import Arrow from './Arrow.astro';
+
+interface Props {
+  href: string;
+  /** Lien de retour : la flèche pointe à gauche, avant le libellé. */
+  back?: boolean;
+  /** Dans un titre : garde la fonte et la taille du titre. */
+  title?: boolean;
+  /** Sans flèche (un titre déjà suivi d'un lien « voir »). */
+  arrow?: boolean;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { href, back = false, title = false, arrow = true, class: className, ...rest } = Astro.props;
+const external = /^https?:/.test(href) ? { rel: 'noopener' } : {};
+---
+
+<a class:list={['action-link', { 'action-link--title': title, 'action-link--back': back }, className]} href={href} {...external} {...rest}>
+  {back && arrow && <Arrow back />}
+  <span class="action-link__label"><slot /></span>
+  {!back && arrow && <Arrow />}
+</a>

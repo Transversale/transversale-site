@@ -36,7 +36,7 @@ const year = new Date().getFullYear();
           <address class="footer__address">
             {address.street}<br />{address.postalCode}&nbsp;{address.city}
           </address>
-          <p><a class="link" href={`mailto:${settings.email}`}>{settings.email}</a></p>
+          <p><a class="text-link" href={`mailto:${settings.email}`}>{settings.email}</a></p>
         </div>
         <div class="span-6 start-7 stack-4">
           <p class="t-label">Avec le soutien de</p>
@@ -46,7 +46,7 @@ const year = new Date().getFullYear();
       <div class="footer__legal">
         <a class="nav__logo" href="/" aria-label={`${settings.siteName}, accueil`}><Logo alt="" class="footer__logo" /></a>
         <nav class="footer__nav" aria-label="Plan du site">
-          {NAV.map((item) => <a class="link-plain" href={item.href}>{item.label}</a>)}
+          {NAV.map((item) => <a class="menu-link" href={item.href}>{item.label}</a>)}
         </nav>
         <span class="footer__fine">
           &copy; {year} {settings.legalName}
@@ -54,7 +54,7 @@ const year = new Date().getFullYear();
         </span>
         {settings.social.length > 0 && (
           <ul class="socials" aria-label="Réseaux sociaux">
-            {settings.social.map((s) => <li><a class="link-plain" href={s.url} rel="noopener">{s.label}</a></li>)}
+            {settings.social.map((s) => <li><a class="menu-link" href={s.url} rel="noopener">{s.label}</a></li>)}
           </ul>
         )}
       </div>

@@ -1,0 +1,13 @@
+---
+// La flèche dessinée du kit (.m-arrow) : la tige pousse et la pointe avance de 3 px au survol et au focus (assets/motion).
+// `back` la retourne (liens de retour). Décorative : le libellé du lien porte le sens.
+interface Props {
+  back?: boolean;
+}
+const { back = false } = Astro.props;
+---
+
+<svg class:list={['m-arrow', { 'm-arrow--back': back }]} viewBox="0 0 12 12" aria-hidden="true">
+  <path class="m-arrow__stem" d="M1 6h8" />
+  <path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
+</svg>

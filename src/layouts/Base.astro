@@ -10,6 +10,8 @@ import Footer from '../components/Footer.astro';
 import { getSettings } from '../lib/content.ts';
 import { palette } from '../lib/palette.ts';
 import trait from '../assets/brand/barre-vermillon.svg';
+// la même barre, étirable sans garder ses proportions : le trait sous un lien d'action, quelle que soit sa longueur
+import traitSouligne from '../assets/brand/barre-souligne.svg';
 
 interface Props {
   title?: string;
@@ -47,7 +49,7 @@ const org = {
 ---
 
 <!doctype html>
-<html lang="fr" data-type="service" data-radius="sharp" data-buttons="block" data-motion style={`--trait: url(${trait.src})`}>
+<html lang="fr" data-type="service" data-radius="sharp" data-buttons="block" data-motion style={`--trait: url(${trait.src}); --trait-souligne: url(${traitSouligne.src})`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

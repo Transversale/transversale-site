@@ -1,22 +1,20 @@
 ---
-// Bouton ou lien-bouton. Le style (plein / texte souligné) vient du kit : `data-buttons` sur <html>.
+// Bouton (lien-bouton) : `primary` = l'action principale de la vue, en aplat ; `secondary` = l'action d'à côté, en contour.
+// Pour « voir tout », « retour », « en savoir plus » : ActionLink, pas un bouton. Styles : site.css, bloc 16 ; jetons : tokens.css.
+import Arrow from './Arrow.astro';
+
 interface Props {
   href: string;
   variant?: 'primary' | 'secondary';
-  /** Flèche dessinée après le libellé (bouton principal). */
+  /** Flèche dessinée après le libellé. */
   arrow?: boolean;
-  xl?: boolean;
   class?: string;
+  [attr: string]: unknown;
 }
-const { href, variant = 'primary', arrow = false, xl = false, class: className, ...rest } = Astro.props;
+const { href, variant = 'primary', arrow = false, class: className, ...rest } = Astro.props;
 ---
 
-<a class:list={['btn', `btn--${variant}`, { 'btn--xl': xl }, className]} href={href} {...rest}>
+<a class:list={['btn', `btn--${variant}`, className]} href={href} {...rest}>
   <slot />
-  {arrow && (
-    <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
-      <path class="m-arrow__stem" d="M1 6h8" />
-      <path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
-    </svg>
-  )}
+  {arrow && <Arrow />}
 </a>

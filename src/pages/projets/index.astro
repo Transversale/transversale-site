@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Page from '../../components/Page.astro';
-import Button from '../../components/Button.astro';
+import ActionLink from '../../components/ActionLink.astro';
 import { getProjects } from '../../lib/content.ts';
 import { typo } from '../../lib/typo.ts';
 
@@ -16,10 +16,10 @@ const projects = await getProjects();
     {projects.map((p) => (
       <article class="project grid" id={p.id}>
         <div class="span-5 stack-4">
-          <p class="card__tag">{typo(p.data.discipline)}</p>
-          <h2><a class="project__title-link" href={`/projets/${p.id}/`}>{typo(p.data.title)}</a></h2>
+          <p class="project__tag">{typo(p.data.discipline)}</p>
+          <h2><ActionLink href={`/projets/${p.id}/`} title arrow={false}>{typo(p.data.title)}</ActionLink></h2>
           <p class="t-lead">{typo(p.data.summary)}</p>
-          <Button href={`/projets/${p.id}/`} variant="secondary" arrow aria-label={`Voir le projet ${p.data.title}`}>Voir le projet</Button>
+          <ActionLink href={`/projets/${p.id}/`} aria-label={`Voir le projet ${p.data.title}`}>Voir le projet</ActionLink>
         </div>
         <div class="span-6 start-7 project__media">
           {p.data.images.slice(0, 1).map((img) => (
