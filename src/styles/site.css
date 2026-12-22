@@ -101,7 +101,10 @@ h4 { font-weight: var(--font-weight-bold); }
 .partners__item a { display: block; }
 
 /* ---- 12. Pied de page ---- */
-.footer--visit .footer__address { font-size: var(--text-xl); line-height: var(--leading-snug); }
+.footer__org { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: var(--text-xl); line-height: var(--leading-snug); color: var(--ink); }
+.footer--visit .footer__address { font-family: var(--font-body); font-style: normal; font-size: var(--text-lg); line-height: var(--leading-snug); }
+.footer__bce { margin: 0; font-size: var(--t-small); }
+.footer .stack-4 > .footer__org + .footer__address { margin-top: var(--space-2); }
 .footer__legal { align-items: center; }
 .footer__fine { font-size: var(--t-small); }
 .footer .stack-4 > * + * { margin-top: var(--space-4); }
