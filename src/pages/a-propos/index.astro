@@ -1,5 +1,5 @@
 ---
-// À propos : une page éditoriale en bandes (prune, orange, prune, blanc) que la barre transversale traverse.
+// À propos : une page calme, surtout blanche comme /projets/ et /agenda/, avec une seule bande prune pour les trois missions.
 // Styles : src/styles/a-propos.css (chargé ici seulement, après site.css). Textes : home.json (accroche, missions), about.json.
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
@@ -17,25 +17,25 @@ const creation = typo(about.intro).split(/(mars 2010)/);
 ---
 
 <Base og="a-propos" title="À propos" description="Transversale asbl : qui nous sommes, ce que nous faisons à Neder-over-Heembeek.">
-  <div class="ap">
-    <!-- Bande 1, prune : le titre, l'accroche et la photo en duotone, qui déborde sur la bande orange -->
-    <section class="ap-hero ground-inverse" aria-labelledby="apropos-h">
-      <div class="wrap ap-hero__grid">
-        <div class="ap-hero__copy">
+  <div class="ap ground-base">
+    <!-- Ouverture blanche : le titre souligné du trait, l'accroche, le portrait signé du trait photo -->
+    <section class="ap-hero" aria-labelledby="apropos-h">
+      <div class="wrap grid">
+        <div class="span-6 ap-hero__copy">
           <h1 id="apropos-h" class="ap-h1">À propos</h1>
           <p class="ap-lead">{typo(intro.text)}</p>
           <div class="btn-row"><Button href={`mailto:${settings.email}`} arrow>Écrire à Transversale</Button></div>
         </div>
         {intro.image && (
-          <figure class="ap-hero__photo">
-            <Image class="photo-duo" src={intro.image.src} alt={intro.image.alt} widths={[480, 720, 960, 1280]} sizes="(min-width: 1024px) 40vw, 100vw" loading="eager" fetchpriority="high" />
+          <figure class="span-6 start-7 ap-hero__photo photo-barre">
+            <Image src={intro.image.src} alt={intro.image.alt} widths={[640, 960, 1280]} sizes="(min-width: 1024px) 628px, 100vw" loading="eager" fetchpriority="high" />
           </figure>
         )}
       </div>
     </section>
 
-    <!-- Bande 2, orange : les trois missions, en escalier -->
-    <div class="ap-missions ground-surface">
+    <!-- La seule bande de couleur : les trois missions, en prune -->
+    <div class="ap-missions ground-inverse">
       <ul class="wrap ap-missions__list">
         {intro.missions.map((m) => (
           <li class="ap-mission">
@@ -46,24 +46,17 @@ const creation = typo(about.intro).split(/(mars 2010)/);
       </ul>
     </div>
 
-    <section aria-labelledby="qui-h">
-      <!-- Bande 3, prune : qui sommes-nous, les trois objectifs -->
-      <div class="ap-who ground-inverse">
-        <div class="wrap">
-          <h2 id="qui-h" class="ap-h2">Qui <span class="ap-nowrap">sommes-nous&#8239;?</span></h2>
-          <div class="ap-who__body">
-            <p class="ap-who__intro">{creation.map((part) => (part === 'mars 2010' ? <strong class="ap-date">{part}</strong> : part))}</p>
-            <ol class="ap-objectives">
-              {about.objectives.map((o) => <li class="ap-objectives__item">{typo(o)}</li>)}
-            </ol>
-          </div>
+    <section class="ap-who" aria-labelledby="qui-h">
+      <div class="wrap">
+        <h2 id="qui-h" class="ap-h2">Qui sommes-nous&#8239;?</h2>
+        <div class="grid ap-who__body">
+          <p class="span-5 ap-intro">{creation.map((part) => (part === 'mars 2010' ? <strong class="ap-date">{part}</strong> : part))}</p>
+          <ol class="span-6 start-7 ap-objectives">
+            {about.objectives.map((o) => <li class="ap-objectives__item">{typo(o)}</li>)}
+          </ol>
         </div>
-      </div>
-
-      <!-- Bande 4, blanche : les six types d'activités -->
-      <div class="ap-activities ground-base">
-        <div class="wrap">
-          <p class="ap-activities__intro">{typo(about.activitiesIntro)}</p>
+        <div class="ap-activities">
+          <p class="ap-intro">{typo(about.activitiesIntro)}</p>
           <ul class="ap-activities__list">
             {about.activities.map((a) => <li class="ap-activities__item">{typo(a)}</li>)}
           </ul>
