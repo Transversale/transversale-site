@@ -26,7 +26,7 @@ const year = new Date().getFullYear();
           <h2 id="close-h">{typo(close.title)}</h2>
           {close.lead && <p class="t-lead">{typo(close.lead)}</p>}
         </div>
-        <Button href={close.href} arrow>{close.label}</Button>
+        <Button class="closing__btn" href={close.href} arrow>{close.label}</Button>
       </div>
     )}
     <div class="closing__links">

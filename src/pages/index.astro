@@ -68,12 +68,16 @@ const accroche = typo(home.intro.text);
         </div>
       </div>
       {featured && (
-        <aside class="acc-une ground-base" aria-labelledby="une-label">
+        <aside class="acc-une ground-surface" aria-labelledby="une-label">
           <div class="wrap acc-une__row">
-            <p class="acc-une__label" id="une-label">À la une</p>
-            <p class="acc-une__title">{typo(featured.title)}</p>
-            {(featured.when || featured.text) && <p class="acc-une__text">{[featured.when, featured.text].filter(Boolean).map((t) => typo(t!)).join(' · ')}</p>}
-            {featured.link && <ActionLink class="acc-une__link" href={featured.link.url}>{typo(featured.link.label)}</ActionLink>}
+            <div class="acc-une__head">
+              <p class="acc-une__label" id="une-label">À la une</p>
+              <p class="acc-une__title">{typo(featured.title)}</p>
+            </div>
+            <div class="acc-une__body">
+              {(featured.when || featured.text) && <p class="acc-une__text">{[featured.when, featured.text].filter(Boolean).map((t) => typo(t!)).join(' · ')}</p>}
+              {featured.link && <ActionLink class="acc-une__link" href={featured.link.url}>{typo(featured.link.label)}</ActionLink>}
+            </div>
           </div>
         </aside>
       )}

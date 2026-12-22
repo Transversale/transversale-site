@@ -10,6 +10,8 @@
 .acc {
   --acc-pad: clamp(5rem, 3rem + 7vw, 9.5rem);
   --acc-scrim: var(--color-ink);
+  /* où commence la colonne de texte du héros (ordinateur) : le bandeau « À la une » s'y aligne */
+  --acc-copy-x: min(46vw, 36rem);
 }
 .acc > section { position: relative; isolation: isolate; overflow: clip; }
 
@@ -55,7 +57,7 @@
   align-self: center; display: grid; justify-items: start; gap: clamp(1.5rem, 3svh, 2.5rem);
   width: min(100% - 2 * var(--gut), var(--container));
   padding-block: clamp(2rem, 6svh, 4.5rem) clamp(2.5rem, 7svh, 5rem);
-  padding-left: clamp(0px, 46%, 36rem);
+  padding-left: var(--acc-copy-x);
 }
 .acc-hero__title {
   position: relative; isolation: isolate; display: grid; margin: 0; max-width: none;
@@ -75,16 +77,32 @@
 .acc-hero__lead { max-width: 33em; margin: 0; font-size: clamp(1.125rem, 1rem + 0.4vw, 1.4rem); line-height: 1.45; color: var(--color-on-ink); }
 .acc .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
 
-/* « À la une » : un bandeau blanc posé sur le pied de la photo */
-.acc-une { position: relative; background: var(--color-paper); color: var(--color-ink); }
-.acc-une__row { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-6); row-gap: var(--space-1); padding-block: var(--space-5); }
-.acc-une__label { margin: 0; font-size: var(--text-sm); font-weight: var(--font-weight-heavy); letter-spacing: var(--tracking-wide); text-transform: uppercase; white-space: nowrap; }
-.acc-une__label::before {
-  content: ""; display: inline-block; width: 2.6em; aspect-ratio: var(--barre-ratio); margin-right: var(--space-2); vertical-align: 0.1em;
-  background: var(--color-accent-1); -webkit-mask: var(--trait) center / 100% 100% no-repeat; mask: var(--trait) center / 100% 100% no-repeat;
+/* « À la une » : un encart éditorial en aplat orange, posé sur le pied de la photo.
+   L'orange (texte prune, 7:1) le détache du blanc de l'agenda qui suit, et il reprend la composition du héros : le repère
+   et le titre sous la photo, à gauche ; le texte et le lien dans la colonne de texte du héros, à droite. La barre blanche
+   du kit (« sur couleur ») le signe, en biais, sous le titre. */
+.acc-une { position: relative; background: var(--color-accent-2); color: var(--color-on-accent-2); }
+.acc-une__row { display: grid; align-items: center; gap: var(--space-4) var(--space-7); padding-block: var(--space-6); }
+.acc-une__head { display: grid; gap: var(--space-2); justify-items: start; }
+.acc-une__label { margin: 0; font-size: var(--text-sm); font-weight: var(--font-weight-heavy); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
+.acc-une__title { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.6rem, 1.05rem + 2.6vw, 2.6rem); line-height: 1.08; text-wrap: pretty; }
+.acc-une__title::after {
+  content: ""; display: block; width: clamp(5.5rem, 4rem + 4vw, 8.5rem); aspect-ratio: var(--barre-ratio); margin-top: 0.3em;
+  background: var(--palette-blanc); -webkit-mask: var(--trait) left center / 100% 100% no-repeat; mask: var(--trait) left center / 100% 100% no-repeat;
+  transform: rotate(var(--bar-tilt)); transform-origin: left center;
 }
-.acc-une__title { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.1; }
-.acc-une__text { margin: 0; font-size: var(--text-base); flex: 1 1 18rem; }
+.acc-une__body { display: grid; gap: var(--space-1); justify-items: start; }
+.acc-une__text { margin: 0; font-size: var(--text-lg); line-height: var(--leading-snug); text-wrap: balance; }
+.acc-une__link { font-size: var(--text-base); }
+@media (min-width: 640px) {
+  .acc-une__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* ordinateur : le texte et le lien partent là où part le texte du héros */
+@media (min-width: 1024px) {
+  .acc-une__row { grid-template-columns: var(--acc-copy-x) minmax(0, 1fr); column-gap: 0; padding-block: var(--space-6); }
+  .acc-une__head { padding-right: var(--space-6); }
+  .acc-une__body { padding-left: calc(0.3 * clamp(3rem, min(6vw, 11.5svh), 6.25rem)); } /* le même retrait que l'accroche du héros */
+}
 
 /* ---- 3. Agenda : trois dates au plus, la photo en duotone dans son cadre ---- */
 .acc-agenda { padding-block: var(--acc-pad); }
@@ -95,7 +113,6 @@
 .acc-agenda__photo { grid-column: 9 / -1; grid-row: 1 / span 3; aspect-ratio: 4 / 5; margin-top: var(--space-2); }
 .acc-agenda__photo .acc-frame__img { --pos: 42% 50%; }
 .acc-agenda__more { margin-top: var(--space-6); }
-.acc-une__link { font-size: var(--text-base); white-space: nowrap; }
 
 /* ---- 4. Projets : une scène plein cadre fixe, les trois projets défilent dessus ---- */
 .acc-projets { overflow: visible; background: var(--color-ink); color: var(--color-on-ink); }
@@ -152,7 +169,6 @@
   .acc-line:nth-child(2) { padding-left: 0.6em; }
   .acc-line:nth-child(3) { padding-left: 0.15em; }
   .acc-hero__foot { justify-items: stretch; }
-  .acc-une__row { display: grid; gap: var(--space-2); padding-block: var(--space-5) var(--space-4); }
 }
 
 /* ---- 8. Duotone : le filtre du kit (#duo-transversale) sur les plans plein cadre ---- */
@@ -166,9 +182,6 @@
   .acc-hero__trait { animation: acc-draw 850ms cubic-bezier(0.65, 0, 0.35, 1) 560ms both; }
   .acc-hero__foot, .acc-une__row { animation: acc-arrive 700ms cubic-bezier(0.16, 1, 0.3, 1) 720ms both; }
 
-  /* 9.2 Liens et cadres : la photo s'approche au survol (transition déjà posée), la barre du bandeau glisse */
-  .acc-une__label::before { transition: width var(--duration-base) var(--ease-out); }
-  .acc-une:hover .acc-une__label::before { width: 3.4em; }
 }
 
 /* 9.3 Parallaxe, apparitions et tracé de la barre : pilotés par src/scripts/accueil-motion.ts (JS, tous navigateurs).
