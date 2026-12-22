@@ -131,6 +131,21 @@ test('l’aperçu de partage change selon la page (image, titre, description, te
   }
 });
 
+test('les cartes photo sont en duotone Prune/Vermillon du kit ; la carte de marque reste inchangée', async () => {
+  const brand = byPath['/projets/imana/'].meta['og:image'];
+  for (const path of ['/', '/agenda/', '/projets/', '/a-propos/', '/projets/potlatch-orchestra/', '/projets/caliban-et-la-macrale/']) {
+    const url = byPath[path].meta['og:image'];
+    assert.notEqual(url, brand, `${path} : une photo était attendue`);
+    const { channels } = await sharp(readFileSync(fileOf(url))).stats();
+    const [r, g, b] = channels.map((c) => c.mean);
+    // Duotone : chaque pixel est sur la rampe prune → vermillon → crème, donc le rouge domine ; et l'image n'est pas bouchée.
+    assert.ok(r > g * 1.5 && r > b * 1.5, `${path} : rampe Prune/Vermillon non respectée (R${r | 0} V${g | 0} B${b | 0})`);
+    assert.ok(r > 110, `${path} : carte trop sombre (R moyen ${r | 0})`);
+  }
+  const info = await sharp(readFileSync(fileOf(brand))).stats();
+  assert.ok(info.channels[1].mean < 60, 'la carte de marque doit rester prune');
+});
+
 test('fiche projet : titre, résumé, photo et texte alternatif viennent du contenu', () => {
   const dir = join(root, 'src/content/projects');
   for (const f of readdirSync(dir).filter((n) => n.endsWith('.md'))) {

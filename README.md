@@ -66,6 +66,7 @@ Toute image a un `alt` obligatoire. Aucun logo FWB.
 Chaque page a son `<title>`, sa description (≤ 160 caractères, tirée du contenu : le résumé du projet, etc.), son lien canonique, ses balises Open Graph et X, et sa **carte de partage** : un JPEG 1200×630 produit au build (`src/lib/og.ts`, servi sous `/og/<page>-<empreinte>.jpg`).
 
 - Accueil : photo du héros · Agenda : photo de `home.json` › `agenda` · À propos : photo de l'introduction · Projets : triptyque des trois projets de l'accueil · Actualités : photo de la dernière actualité réelle · Fiche projet : première photo du projet, `og:image:alt` = son texte alternatif.
+- Les photos des cartes reçoivent le **duotone Prune/Vermillon** du kit (même formule que le filtre `#duo-transversale` de `Base.astro`, appliquée dans `src/lib/og.ts`) ; la carte de marque n'est pas retraitée.
 - Sans photo exploitable (absente, ou de moins de 600 px de large), la page prend la carte de marque `src/assets/brand/og-default.jpg`. Un nouveau projet ajouté dans Pages CMS avec une photo a sa carte sans autre étape.
 - L'empreinte dans le nom du fichier change quand la photo change : les réseaux sociaux (qui gardent les images en cache) la rechargent.
 - Régénérer la carte de marque : `node scripts/render-og-default.mjs` (demande Playwright, hors dépendances du projet). Sa source est `scripts/og-default.html`.
