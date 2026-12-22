@@ -30,7 +30,7 @@ npm run build && npx wrangler deploy
 `wrangler.jsonc` publie `dist/` (`assets.directory`) sous le nom `transversale-site` et rattache le Worker au domaine personnalisé `transversale.aubuscule.com` (`routes`, `custom_domain: true`). `wrangler` n'est pas une dépendance du projet : `npx` le télécharge.
 
 - Il n'y a pas de workflow GitHub Actions dans le dépôt : le déploiement se lance à la main.
-- `astro.config.mjs` fixe `site: 'https://transversale.be'` (utilisé par `sitemap.xml`), pas le domaine de la démo. TODO(verify): le domaine de production définitif et la valeur de `site` à ce moment-là.
+- L'URL publique du site est définie à **un seul endroit** : `SITE_URL` dans `astro.config.mjs` (aujourd'hui la démo `https://transversale.aubuscule.com`). Elle alimente les liens canoniques, `og:url`, les URL absolues des cartes de partage, `sitemap.xml` et `robots.txt`. Pour basculer vers `https://transversale.be`, changer cette valeur (ou construire avec `SITE_URL=https://transversale.be npm run build`) et régler le domaine personnalisé dans les réglages GitHub Pages. TODO(verify): la date de la bascule.
 
 > **Dates passées** : le site est statique, un événement disparaît donc au **prochain build** après sa date. Il faut un build quotidien (cron GitHub Actions ou déploiement planifié) pour que l'agenda reste à jour ; aucun n'est configuré. TODO(verify): où ce déclencheur sera hébergé.
 
@@ -58,6 +58,16 @@ Les schémas zod sont dans `src/lib/schemas.ts` (branchés dans `src/content.con
 - **Réglages** : nom, e-mail, adresse, BCE, réseaux sociaux, partenaires (`showOnHome` pour l'accueil).
 
 Toute image a un `alt` obligatoire. Aucun logo FWB.
+
+### Référencement et cartes de partage
+Chaque page a son `<title>`, sa description (≤ 160 caractères, tirée du contenu : le résumé du projet, etc.), son lien canonique, ses balises Open Graph et X, et sa **carte de partage** : un JPEG 1200×630 produit au build (`src/lib/og.ts`, servi sous `/og/<page>-<empreinte>.jpg`).
+
+- Accueil : photo du héros · Agenda : photo de `home.json` › `agenda` · À propos : photo de l'introduction · Projets : triptyque des trois projets de l'accueil · Actualités : photo de la dernière actualité réelle · Fiche projet : première photo du projet, `og:image:alt` = son texte alternatif.
+- Sans photo exploitable (absente, ou de moins de 600 px de large), la page prend la carte de marque `src/assets/brand/og-default.jpg`. Un nouveau projet ajouté dans Pages CMS avec une photo a sa carte sans autre étape.
+- L'empreinte dans le nom du fichier change quand la photo change : les réseaux sociaux (qui gardent les images en cache) la rechargent.
+- Régénérer la carte de marque : `node scripts/render-og-default.mjs` (demande Playwright, hors dépendances du projet). Sa source est `scripts/og-default.html`.
+- `npm test` reconstruit le site et vérifie les balises de chaque page, l'existence et le format de chaque image (`test/seo.test.js`).
+- Pour vérifier un aperçu réel, utiliser les débogueurs des réseaux (Facebook Sharing Debugger, LinkedIn Post Inspector) sur l'URL publique : ils demandent un site en ligne.
 
 ### Gabarits d'actualité
 `annonce` (encart d'action, bouton) · `recit` (article de fond, grande photo) · `galerie` (retour en images) · `bref` (une ou deux phrases).
@@ -120,7 +130,7 @@ src/
     agenda/  actualites/  a-propos/  404.astro
     robots.txt.ts  sitemap.xml.ts   # sitemap : les pages de la navigation (`nav.ts`), pas les fiches projet
   styles/{tokens,fonts,site}.css
-public/{assets,fonts,favicon.svg,share.jpg}   # assets/ = kit de mise en page (copie non modifiée)
+public/{assets,fonts,favicon.svg,apple-touch-icon.png}   # assets/ = kit de mise en page (copie non modifiée)
 docs/screenshots/           # captures de référence (accueil, projets, agenda, à propos…)
 test/{content,helpers}.test.js
 .pages.yml  wrangler.jsonc  astro.config.mjs

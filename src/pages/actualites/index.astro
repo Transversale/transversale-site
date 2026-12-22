@@ -10,7 +10,7 @@ const settings = await getSettings();
 const news = await getNews();
 ---
 
-<Base title="Actualités" description="Les actualités de Transversale asbl : annonces, stages et mini-festival.">
+<Base og="actualites" title="Actualités" description="Les actualités de Transversale asbl : annonces, stages et mini-festival.">
   <Page>
     <h1>Actualités</h1>
     {news.length === 0 ? (

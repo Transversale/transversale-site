@@ -9,6 +9,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getSettings } from '../lib/content.ts';
 import { palette } from '../lib/palette.ts';
+import { getOg, OG_WIDTH, OG_HEIGHT } from '../lib/og.ts';
+import { metaDescription } from '../lib/seo.ts';
 import trait from '../assets/brand/barre-vermillon.svg';
 // la même barre, étirable sans garder ses proportions : le trait sous un lien d'action, quelle que soit sa longueur
 import traitSouligne from '../assets/brand/barre-souligne.svg';
@@ -22,14 +24,20 @@ interface Props {
   close?: { title: string; lead?: string; label: string; href: string };
   /** Page d'accueil : le titre est celui du site. */
   home?: boolean;
+  /** Carte de partage de la page (clé de src/lib/og.ts : « home », « projets/<slug> »…) ; la carte par défaut sinon. */
+  og?: string;
+  /** Page à ne pas référencer (404) : ni canonique ni indexation. */
+  noindex?: boolean;
 }
 
 const settings = await getSettings();
-const { title, description, moments = [], close, home = false } = Astro.props;
-const desc = description ?? settings.tagline ?? 'Projets musicaux et artistiques à Neder-over-Heembeek, Bruxelles.';
+const { title, description, moments = [], close, home = false, og: ogKey = 'default', noindex = false } = Astro.props;
+const desc = metaDescription(description ?? settings.tagline ?? 'Projets musicaux et artistiques à Neder-over-Heembeek, Bruxelles.');
 const fullTitle = home && title ? title : title ? `${title} · ${settings.siteName}` : settings.siteName;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const share = new URL('/share.jpg', Astro.site);
+// Carte de partage : URL absolue (les réseaux sociaux l'exigent), JPEG 1200×630 produit au build (src/pages/og/).
+const card = await getOg(ogKey);
+const share = new URL(card.path, Astro.site);
 // Données structurées : l'association, à partir des réglages (pas de téléphone ni de comptes inventés).
 const org = {
   '@context': 'https://schema.org',
@@ -49,7 +57,7 @@ const org = {
 ---
 
 <!doctype html>
-<html lang="fr" data-type="service" data-radius="sharp" data-buttons="block" data-motion style={`--trait: url(${trait.src}); --trait-souligne: url(${traitSouligne.src})`}>
+<html lang="fr-BE" data-type="service" data-radius="sharp" data-buttons="block" data-motion style={`--trait: url(${trait.src}); --trait-souligne: url(${traitSouligne.src})`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -58,15 +66,25 @@ const org = {
     <meta name="site-kind" content="other" />
     <meta name="page-type" content="service" />
     <meta name="theme-color" content={palette.blanc} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_BE" />
     <meta property="og:site_name" content={settings.siteName} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
     <meta property="og:image" content={share} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(OG_WIDTH)} />
+    <meta property="og:image:height" content={String(OG_HEIGHT)} />
+    <meta property="og:image:alt" content={card.alt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={desc} />
+    <meta name="twitter:image" content={share} />
+    <meta name="twitter:image:alt" content={card.alt} />
     <link rel="preload" href="/fonts/alegreya-sans-400-3a70.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/shrikhand-400-6252.woff2" as="font" type="font/woff2" crossorigin />
     <!-- kit (copie inchangée dans public/assets) : ordre imposé -->

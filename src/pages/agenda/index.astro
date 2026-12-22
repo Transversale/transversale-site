@@ -10,7 +10,7 @@ const settings = await getSettings();
 const events = await getUpcomingEvents();
 ---
 
-<Base title="Agenda" description="L’agenda de Transversale : concerts, ateliers, stages et mini-festival.">
+<Base og="agenda" title="Agenda" description="L’agenda de Transversale : concerts, ateliers, stages et mini-festival.">
   <Page>
     <h1>Agenda</h1>
     {events.length === 0 ? (

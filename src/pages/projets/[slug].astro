@@ -22,7 +22,7 @@ const { title, summary, discipline, images, links } = project.data;
 const body = renderBody(project);
 ---
 
-<Base title={title} description={summary}>
+<Base og={`projets/${project.id}`} title={title} description={summary}>
   <Page>
     <p class="project__back"><ActionLink href="/projets/" back>Tous les projets</ActionLink></p>
     <article class="project-detail">
