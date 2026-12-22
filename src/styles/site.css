@@ -159,6 +159,10 @@ footer.closing > .wrap { height: auto; grid-template-rows: none; grid-auto-rows:
 .project__tag { margin: 0; font-size: var(--t-small); font-weight: var(--font-weight-heavy); color: var(--ink); } /* la discipline, au-dessus du nom */
 .project__media { display: grid; gap: var(--space-4); align-content: start; }
 .project__media .frame { aspect-ratio: 3 / 2; }
+.video { margin: 0; display: grid; gap: var(--space-2); }
+.video__frame { aspect-ratio: 16 / 9; }
+.video__frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.video__caption { font-size: var(--t-small); color: var(--ink); }
 .project-detail > header { padding-bottom: var(--space-7); }
 .project-detail__body { align-items: start; }
 .project__back { margin-bottom: var(--space-6); }
@@ -191,6 +195,7 @@ footer.closing > .wrap { height: auto; grid-template-rows: none; grid-auto-rows:
 .date-list__meta { margin: 0; font-weight: var(--font-weight-heavy); }
 .date-list__text { margin: 0; max-width: 52ch; }
 .date-list__link { font-size: var(--text-base); }
+.date-list__video { position: relative; z-index: 1; width: min(100%, 40rem); margin-block: var(--space-2); } /* au-dessus du lien étendu à toute la ligne : le lecteur reste cliquable */
 /* une ligne avec lien : cliquable en entier (le lien s'étend sur la ligne), son survol trace le trait du lien */
 .date-list__item--link { position: relative; }
 .date-list__link::before { content: ""; position: absolute; inset: 0; }

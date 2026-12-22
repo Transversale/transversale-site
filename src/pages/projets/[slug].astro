@@ -11,6 +11,7 @@ import { getProjects } from '../../lib/content.ts';
 import { renderBody } from '../../lib/markdown.ts';
 import { typo } from '../../lib/typo.ts';
 import { shown } from '../../lib/clean.ts';
+import { youtubeClips } from '../../lib/youtube.ts';
 
 export const getStaticPaths = (async () => {
   const projects = await getProjects();
@@ -18,8 +19,9 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { project } = Astro.props;
-const { title, summary, discipline, images, links } = project.data;
+const { title, summary, discipline, images, videos, links } = project.data;
 const body = renderBody(project);
+const clips = youtubeClips(videos);
 ---
 
 <Base title={title} description={summary}>
@@ -47,6 +49,21 @@ const body = renderBody(project);
             <div class="frame frame--photo photo-barre">
               <Image class="frame__img" src={img.src} alt={img.alt} widths={[640, 960, 1280]} sizes="(min-width: 1024px) 628px, 100vw" loading={i === 0 ? 'eager' : 'lazy'} />
             </div>
+          ))}
+          {clips.map((v) => (
+            <figure class="video">
+              <div class="video__frame">
+                <iframe
+                  src={v.src}
+                  title={v.title}
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allowfullscreen
+                ></iframe>
+              </div>
+              <figcaption class="video__caption">{typo(v.title)}</figcaption>
+            </figure>
           ))}
         </div>
       </div>

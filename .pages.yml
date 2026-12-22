@@ -248,6 +248,15 @@ content:
             label: Galerie de photos (mise en page « Galerie »)
             component: picture
             list: true
+          - name: videos
+            label: Vidéos YouTube
+            description: "Les vidéos s'affichent sous le texte de l'actualité, dans la liste des actualités."
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{title}" }
+            fields:
+              - { name: url, label: "Adresse de la vidéo YouTube (https://www.youtube.com/watch?v=… ou https://youtu.be/…)", type: string, required: true }
+              - { name: title, label: "Titre / description de la vidéo (lu par les lecteurs d'écran)", type: string, required: true }
           - name: cta
             label: Bouton (mise en page « Annonce »)
             component: link
@@ -282,6 +291,15 @@ content:
             label: Photos
             component: picture
             list: true
+          - name: videos
+            label: Vidéos YouTube
+            description: "Les vidéos s'affichent dans la galerie du projet, après les photos."
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{title}" }
+            fields:
+              - { name: url, label: "Adresse de la vidéo YouTube (https://www.youtube.com/watch?v=… ou https://youtu.be/…)", type: string, required: true }
+              - { name: title, label: "Titre / description de la vidéo (lu par les lecteurs d'écran)", type: string, required: true }
           - name: links
             label: Liens (Facebook, vidéo, contact…)
             component: link

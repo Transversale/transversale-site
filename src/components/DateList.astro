@@ -31,6 +31,21 @@ const { items, as: Heading = 'h3', reveal = false, class: className } = Astro.pr
         <Heading class="date-list__title">{item.title}</Heading>
         {item.meta && <p class="date-list__meta">{item.meta}</p>}
         {item.text && <p class="date-list__text">{item.text}</p>}
+        {item.videos?.map((v) => (
+          <figure class="video date-list__video">
+            <div class="video__frame">
+              <iframe
+                src={v.src}
+                title={v.title}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              ></iframe>
+            </div>
+            <figcaption class="video__caption">{v.title}</figcaption>
+          </figure>
+        ))}
         {item.link && <ActionLink class="date-list__link" href={item.link.url}>{item.link.label}</ActionLink>}
       </div>
     </li>
