@@ -34,3 +34,11 @@ export function youtubeEmbedUrl(input: unknown): string | null {
   const id = youtubeId(input);
   return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
 }
+
+/** Vidéos { url, title } → { src, title } prêtes pour une iframe ; les adresses invalides sont ignorées. */
+export function youtubeClips(videos: { url: string; title: string }[]): { src: string; title: string }[] {
+  return videos.flatMap((v) => {
+    const src = youtubeEmbedUrl(v.url);
+    return src ? [{ src, title: v.title }] : [];
+  });
+}

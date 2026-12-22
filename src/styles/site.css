@@ -195,6 +195,7 @@ footer.closing > .wrap { height: auto; grid-template-rows: none; grid-auto-rows:
 .date-list__meta { margin: 0; font-weight: var(--font-weight-heavy); }
 .date-list__text { margin: 0; max-width: 52ch; }
 .date-list__link { font-size: var(--text-base); }
+.date-list__video { position: relative; z-index: 1; width: min(100%, 40rem); margin-block: var(--space-2); } /* au-dessus du lien étendu à toute la ligne : le lecteur reste cliquable */
 /* une ligne avec lien : cliquable en entier (le lien s'étend sur la ligne), son survol trace le trait du lien */
 .date-list__item--link { position: relative; }
 .date-list__link::before { content: ""; position: absolute; inset: 0; }

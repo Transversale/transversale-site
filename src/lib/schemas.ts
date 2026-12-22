@@ -29,7 +29,10 @@ export const ref = <C extends string>(collection: C) =>
 
 const link = z.object({
   label: z.string().min(1),
-  url: z.string().min(1),
+  /** https://…, mailto:…, tel:…, ou chemin interne du site (/projets/imana/). Une adresse nue (« www.site.be ») ou javascript: est refusée. */
+  url: z.string().min(1).refine((u) => /^(https?:\/\/\S+|mailto:\S+|tel:\S+|\/\S*|#\S+)$/i.test(u.trim()), {
+    message: 'Adresse invalide : commencer par https://, mailto:, tel: ou / (page du site)',
+  }),
 });
 
 /** Vidéo YouTube intégrée : l'adresse doit être celle d'une vidéo YouTube, le titre sert d'intitulé accessible. */
@@ -77,6 +80,7 @@ export const newsSchema = (image: ImageFn) =>
     featured: z.boolean().default(false),
     image: picture(image).optional(),
     gallery: z.array(picture(image)).default([]),
+    videos: z.array(video).default([]),
     cta: link.optional(),
   });
 

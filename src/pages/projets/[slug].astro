@@ -11,7 +11,7 @@ import { getProjects } from '../../lib/content.ts';
 import { renderBody } from '../../lib/markdown.ts';
 import { typo } from '../../lib/typo.ts';
 import { shown } from '../../lib/clean.ts';
-import { youtubeEmbedUrl } from '../../lib/youtube.ts';
+import { youtubeClips } from '../../lib/youtube.ts';
 
 export const getStaticPaths = (async () => {
   const projects = await getProjects();
@@ -21,7 +21,7 @@ export const getStaticPaths = (async () => {
 const { project } = Astro.props;
 const { title, summary, discipline, images, videos, links } = project.data;
 const body = renderBody(project);
-const clips = videos.flatMap((v) => { const src = youtubeEmbedUrl(v.url); return src ? [{ src, title: v.title }] : []; });
+const clips = youtubeClips(videos);
 ---
 
 <Base title={title} description={summary}>

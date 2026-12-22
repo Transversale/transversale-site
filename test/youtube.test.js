@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { z } from 'astro/zod';
-import { youtubeId, youtubeEmbedUrl, isYoutubeUrl } from '../src/lib/youtube.ts';
-import { projectSchema } from '../src/lib/schemas.ts';
+import { youtubeId, youtubeEmbedUrl, isYoutubeUrl, youtubeClips } from '../src/lib/youtube.ts';
+import { projectSchema, newsSchema, eventSchema } from '../src/lib/schemas.ts';
 
 const ID = 'dQw4w9WgXcQ';
 const EMBED = `https://www.youtube-nocookie.com/embed/${ID}`;
@@ -73,4 +73,34 @@ test('.pages.yml : YAML valide, champ videos juste après images', () => {
   const videos = projects.fields.find((f) => f.name === 'videos');
   assert.deepEqual(videos.fields.map((f) => f.name), ['url', 'title']);
   assert.ok(videos.list);
+});
+
+test('newsSchema : videos optionnel, mêmes règles que les projets', () => {
+  const schema = newsSchema(() => z.string());
+  const base = { title: 'T', date: '2026-12-01' };
+  assert.deepEqual(schema.parse(base).videos, []);
+  assert.equal(schema.parse({ ...base, videos: [{ url: `https://youtu.be/${ID}`, title: 'Reportage' }] }).videos.length, 1);
+  assert.equal(schema.safeParse({ ...base, videos: [{ url: 'https://vimeo.com/1', title: 'x' }] }).success, false);
+  assert.equal(schema.safeParse({ ...base, videos: [{ url: `https://youtu.be/${ID}`, title: '' }] }).success, false);
+});
+
+test('youtubeClips : ignore les adresses invalides', () => {
+  assert.deepEqual(youtubeClips([{ url: `https://youtu.be/${ID}`, title: 'a' }, { url: 'x', title: 'b' }]), [{ src: EMBED, title: 'a' }]);
+});
+
+test('liens (événements, actualités) : https, mailto, tel, chemin interne ; le reste est refusé', () => {
+  const ev = eventSchema(() => z.string());
+  const base = { title: 'T', date: '2026-12-01', place: 'Bruxelles' };
+  for (const url of ['https://billetterie.example/x', 'mailto:info@transversale.be', 'tel:+3221234567', '/projets/imana/'])
+    assert.equal(ev.safeParse({ ...base, link: { label: 'Réserver', url } }).success, true, url);
+  for (const url of ['www.billetterie.example', 'javascript:alert(1)', 'billetterie'])
+    assert.equal(ev.safeParse({ ...base, link: { label: 'Réserver', url } }).success, false, url);
+  assert.equal(newsSchema(() => z.string()).safeParse({ title: 'T', date: '2026-12-01', cta: { label: 'Lire', url: 'www.x.be' } }).success, false);
+});
+
+test('.pages.yml : videos aussi dans les actualités', () => {
+  const cfg = parse(readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8'));
+  const news = cfg.content.find((c) => c.name === 'contenu').items.find((c) => c.name === 'news');
+  const videos = news.fields.find((f) => f.name === 'videos');
+  assert.deepEqual(videos.fields.map((f) => f.name), ['url', 'title']);
 });
