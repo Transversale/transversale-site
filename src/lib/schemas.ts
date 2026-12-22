@@ -84,9 +84,13 @@ export const newsSchema = (image: ImageFn) =>
     cta: link.optional(),
   });
 
+/** « support » : pouvoir subsidiant (« Avec le soutien de ») ; « partner » : partenaire (« Partenaires »). */
+export const PARTNER_ROLES = ['support', 'partner'] as const;
+
 const partner = (image: ImageFn) =>
   z.object({
     name: z.string(),
+    role: z.enum(PARTNER_ROLES).default('partner'),
     url: z.string().optional(),
     logo: picture(image).optional(),
     /** Affiché sur l'accueil (la Ville de Bruxelles : obligatoire). */
@@ -110,6 +114,16 @@ export const settingsSchema = (image: ImageFn) =>
     social: z.array(link).default([]),
     partners: z.array(partner(image)).default([]),
   });
+
+/** Page « À propos » : texte institutionnel (« Qui sommes-nous ? »), repris de l'ancien site. */
+export const aboutSchema = z.object({
+  /** Création de l'asbl, jusqu'aux deux-points qui annoncent les objectifs. */
+  intro: z.string(),
+  objectives: z.array(z.string().min(1)).min(1),
+  /** Phrase qui annonce la liste des activités. */
+  activitiesIntro: z.string(),
+  activities: z.array(z.string().min(1)).min(1),
+});
 
 export const homeSchema = (image: ImageFn) =>
   z.object({

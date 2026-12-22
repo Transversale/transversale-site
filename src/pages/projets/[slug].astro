@@ -7,7 +7,8 @@ import Base from '../../layouts/Base.astro';
 import Page from '../../components/Page.astro';
 import Button from '../../components/Button.astro';
 import ActionLink from '../../components/ActionLink.astro';
-import { getProjects } from '../../lib/content.ts';
+import { getProjects, getSettings } from '../../lib/content.ts';
+import { projectLinks } from '../../lib/project-links.ts';
 import { renderBody } from '../../lib/markdown.ts';
 import { typo } from '../../lib/typo.ts';
 import { shown } from '../../lib/clean.ts';
@@ -19,7 +20,10 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { project } = Astro.props;
-const { title, summary, discipline, images, videos, links } = project.data;
+const { title, summary, discipline, images, videos } = project.data;
+const settings = await getSettings();
+// Toujours un bouton « Contact » : les fiches sans lien ne sont pas une impasse.
+const links = projectLinks(project.data.links, settings.email);
 const body = renderBody(project);
 const clips = youtubeClips(videos);
 ---

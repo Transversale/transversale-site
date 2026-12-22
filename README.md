@@ -36,12 +36,17 @@ Dans Pages CMS, ouvrez le dépôt `Transversale/transversale-site`. Le menu de g
 | Je veux… | Où je clique dans Pages CMS | Ce que je fais |
 |---|---|---|
 | Changer la phrase d'accueil ou les missions | Contenu du site → **Page d'accueil** | Je modifie le texte et j'enregistre |
+| Modifier la page « Qui sommes-nous ? » (objectifs, activités) | Contenu du site → **Page « À propos »** | Je modifie les textes et les listes, puis j'enregistre |
 | Mettre une actualité ou un événement « à la une » | Contenu du site → **Page d'accueil** → « Emplacement À la une » | Je choisis « Automatique », ou je désigne l'élément voulu |
 | Ajouter une date à l'agenda | Contenu du site → **Agenda** → **Ajouter une date** | Je remplis titre, date, lieu |
 | Publier une actualité | Contenu du site → **Actualités** → **Ajouter une actualité** | Je choisis une mise en page, j'écris, j'ajoute une photo |
 | Ajouter un projet | Contenu du site → **Projets** → **Ajouter un projet** | Je donne un nom, un type, un résumé |
 | Cacher un projet terminé | Contenu du site → **Projets** → le projet | Je décoche « Afficher sur le site » (rien n'est supprimé) |
 | Changer l'adresse, l'e-mail, les partenaires | **Réglages du site** | Je modifie et j'enregistre |
+| Ajouter un partenaire | **Réglages du site** → **Partenaires** | Je choisis son rôle (voir l'encadré ci-dessous), j'ajoute son logo |
+
+> [!NOTE]
+> Chaque partenaire a un **rôle** : « Avec le soutien de » est réservé à la Ville de Bruxelles, seul pouvoir subsidiant ; tous les autres sont des « Partenaires ». Le pied de page n'affiche que les partenaires qui ont un logo.
 
 ### Ajouter une photo
 
@@ -104,14 +109,15 @@ Le site ne dépend de personne en particulier. Pour passer le relais :
 | Ce que je vois sur le site | Où ça se modifie |
 |---|---|
 | Titre, accroche, « À la une », missions | Page d'accueil |
+| Page « Qui sommes-nous ? » : présentation, objectifs, activités | Page « À propos » |
 | Prochaines dates | Agenda |
 | Fiches des projets (une page par projet) | Projets |
 | Actualités | Actualités |
-| Adresse, e-mail, numéro BCE, réseaux sociaux, logos des partenaires | Réglages du site |
+| Adresse, e-mail, numéro BCE, réseaux sociaux, logos des partenaires (soutien et partenaires) | Réglages du site |
 
 ### Les textes marqués `TODO:`
 
-Dans le contenu, certains textes commencent par `TODO:` : c'est une note pour dire « à compléter ». Ils **ne s'affichent jamais** sur le site. Pour les retrouver, demandez à la personne technique de chercher `TODO` dans `src/content`. À compléter à ce jour : lieu et programme du mini-festival de mai 2027, lieu du stage de décembre 2026, textes détaillés de cinq projets, réseaux sociaux de l'asbl, logos de Maison de la Création et d'ITECO.
+Dans le contenu, certains textes commencent par `TODO:` : c'est une note pour dire « à compléter ». Ils **ne s'affichent jamais** sur le site. Pour les retrouver, demandez à la personne technique de chercher `TODO` dans `src/content`. À compléter à ce jour : lieu et programme du mini-festival de mai 2027, lieu du stage de décembre 2026, textes détaillés de cinq projets (Un Dimanche au Soleil, Ateliers Voix et Rythmes, Lutherie Récup', Balade Contes et Musique, IMANA), réseaux sociaux de l'asbl. Maison de la Création et ITECO n'ont pas de logo et n'apparaissent donc pas au pied de page.
 
 <p align="center"><img src="docs/assets/divider.svg" alt="" width="360"></p>
 
@@ -175,6 +181,7 @@ npm run preview  # sert dist/
 | Agenda | `src/content/events/*.md` | `events` |
 | Actualités | `src/content/news/*.md` | `news` |
 | Accueil | `src/content/home/home.json` | `home` |
+| À propos (« Qui sommes-nous ? ») | `src/content/about/about.json` | `about` |
 | Réglages | `src/content/settings/settings.json` | `settings` |
 | Photos, logos de partenaires | `src/assets/photos/`, `src/assets/partners/` | — |
 | Logo, marque, barre (SVG) | `src/assets/brand/`, favicon dans `public/` | — |
@@ -184,6 +191,9 @@ Les schémas zod sont dans `src/lib/schemas.ts` (branchés dans `src/content.con
 - **Projet** : `title`, `summary`, `discipline`, `order`, `active`, `images[]`, `videos[]` (YouTube), `links[]`, corps Markdown. Le slug est le nom du fichier.
 - **Événement** : `title`, `date` (+ `endDate`), `dateNote`, `time`, `place`, `summary`, `image`, `link`, `project` (référence), `featured`. Les événements terminés sont filtrés au build (`src/lib/events.ts`, fuseau Europe/Brussels).
 - **Actualité** : `title`, `date`, `summary`, `template` (`annonce` · `recit` · `galerie` · `bref`), `featured`, `image`, `gallery[]`, `videos[]`, `cta`, corps Markdown.
+- **À propos** : `intro`, `objectives[]`, `activitiesIntro`, `activities[]` (l'accroche, les trois missions et la photo viennent de `home.intro`).
+- **Réglages** : nom, e-mail, adresse, BCE, réseaux sociaux, partenaires (`role` : `support` = « Avec le soutien de », la Ville de Bruxelles ; `partner` = « Partenaires » ; `showOnHome`). Le pied de page n'affiche que les entrées qui ont un logo.
+- **Fiches projets** : un bouton « Contact » (`mailto:` vers `settings.email`) est ajouté quand la fiche n'a aucun lien `mailto:` (`src/lib/project-links.ts`).
 - **Vidéos YouTube** : adresse validée par `src/lib/youtube.ts`, intégrée via `youtube-nocookie.com`.
 - Toute image a un `alt` obligatoire.
 
@@ -192,7 +202,7 @@ Les schémas zod sont dans `src/lib/schemas.ts` (branchés dans `src/content.con
 <details>
 <summary><strong>Pages CMS ↔ schémas</strong></summary>
 
-`.pages.yml` (à la racine) décrit l'interface d'édition en français : *Contenu du site* (accueil, agenda, actualités, projets), *Réglages du site*, et les médias `photos` et `partners`. Le champ `output` des médias (`../../assets/…`) doit rester relatif pour qu'`astro:assets` trouve l'image.
+`.pages.yml` (à la racine) décrit l'interface d'édition en français : *Contenu du site* (accueil, À propos, agenda, actualités, projets), *Réglages du site*, et les médias `photos` et `partners`. Le champ `output` des médias (`../../assets/…`) doit rester relatif pour qu'`astro:assets` trouve l'image.
 
 Quand on ajoute ou renomme un champ, modifier **les deux** : `src/lib/schemas.ts` et `.pages.yml`, puis lancer `npm test`.
 

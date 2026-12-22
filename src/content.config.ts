@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import {
+  aboutSchema,
   eventSchema,
   homeSchema,
   newsSchema,
@@ -31,4 +32,9 @@ const home = defineCollection({
   schema: ({ image }) => homeSchema(image),
 });
 
-export const collections = { projects, events, news, settings, home };
+const about = defineCollection({
+  loader: glob({ pattern: 'about.json', base: './src/content/about' }),
+  schema: aboutSchema,
+});
+
+export const collections = { projects, events, news, settings, home, about };

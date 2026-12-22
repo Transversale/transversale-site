@@ -154,6 +154,30 @@ content:
           - { name: agendaCount, label: Nombre de dates affichées (3 au plus), type: number, default: 3, options: { min: 1, max: 3 } }
           - { name: newsCount, label: Nombre d'actualités affichées, type: number, default: 3, options: { min: 1, max: 12 } }
 
+      - name: about
+        label: Page « À propos » (Qui sommes-nous ?)
+        type: file
+        path: src/content/about/about.json
+        fields:
+          - name: intro
+            label: Présentation de l'asbl (jusqu'aux deux-points qui annoncent les objectifs)
+            type: text
+            required: true
+          - name: objectives
+            label: Objectifs
+            type: string
+            list: true
+            required: true
+          - name: activitiesIntro
+            label: Phrase qui annonce les activités
+            type: text
+            required: true
+          - name: activities
+            label: Activités
+            type: text
+            list: true
+            required: true
+
       - name: events
         label: Agenda
         type: collection
@@ -336,6 +360,16 @@ content:
           collapsible: { collapsed: true, summary: "{name}" }
         fields:
           - { name: name, label: Nom, type: string, required: true }
+          - name: role
+            label: Rôle
+            description: "La Ville de Bruxelles est le seul pouvoir subsidiant : « Avec le soutien de ». Tous les autres sont des « Partenaires »."
+            type: select
+            required: true
+            default: partner
+            options:
+              values:
+                - { value: support, label: "Avec le soutien de (pouvoir subsidiant)" }
+                - { value: partner, label: Partenaire }
           - { name: url, label: Site web, type: string }
           - name: logo
             label: Logo

@@ -1,6 +1,6 @@
 ---
 title: Balade Contes et Musique
-summary: "Balade conviviale le long d'un parcours partant de la place Peter Benoît à la ferme Nos Pilifs, via le Val du bois des béguines. En partenariat avec la Promenade Verte asbl."
+summary: "Balade conviviale, en contes et musique ! Organisée le long d'un parcours partant de la place Peter Benoît à la ferme Nos Pilifs, en passant par le Val du bois des béguines. En partenariat avec la Promenade Verte asbl."
 discipline: Parcours nature & contes
 order: 8
 active: true
