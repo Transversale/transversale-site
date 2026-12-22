@@ -42,6 +42,7 @@ npm run build && npx wrangler deploy
 | Agenda | `src/content/events/*.md` | `events` |
 | Actualités | `src/content/news/*.md` | `news` |
 | Accueil (à la une, intro, sections) | `src/content/home/home.json` | `home` |
+| À propos (« Qui sommes-nous ? » : objectifs, activités) | `src/content/about/about.json` | `about` |
 | Réglages (contact, adresse, partenaires) | `src/content/settings/settings.json` | `settings` |
 | Photos | `src/assets/photos/` | — |
 | Logos de partenaires | `src/assets/partners/` | — |
@@ -55,7 +56,9 @@ Les schémas zod sont dans `src/lib/schemas.ts` (branchés dans `src/content.con
 - **Événement** : `title`, `date` (+ `endDate`), `dateNote`, `time`, `place`, `summary`, `image`, `link`, `project` (référence), `featured`. Les événements dont le dernier jour est passé sont filtrés au build (`src/lib/events.ts`, fuseau Europe/Brussels).
 - **Actualité** : `title`, `date`, `summary`, `template` (`annonce` · `recit` · `galerie` · `bref`), `featured`, `image`, `gallery[]`, `cta`, corps Markdown.
 - **Accueil** : `hero.source` = `auto` (dernière actu « à la une », sinon prochain événement « à la une »), `news`, `event` (références) ou `text` (texte libre) ; `intro` ; `sections` (agenda, projets, actus, partenaires) à activer/désactiver.
-- **Réglages** : nom, e-mail, adresse, BCE, réseaux sociaux, partenaires (`showOnHome` pour l'accueil).
+- **À propos** : `intro`, `objectives[]`, `activitiesIntro`, `activities[]` (texte institutionnel de l'asbl, repris de l'ancien site). L'accroche, les trois missions et la photo viennent de `home.intro`.
+- **Réglages** : nom, e-mail, adresse, BCE, réseaux sociaux, partenaires (`role` : `support` = « Avec le soutien de », seul pouvoir subsidiant = la Ville de Bruxelles ; `partner` = « Partenaires » ; `showOnHome` pour l'accueil). Le pied de page n'affiche que les entrées qui ont un logo.
+- **Fiches projets** : un bouton « Contact » (`mailto:` vers `settings.email`) est ajouté automatiquement quand la fiche n'a aucun lien `mailto:` (`src/lib/project-links.ts`).
 
 Toute image a un `alt` obligatoire. Aucun logo FWB.
 
@@ -145,4 +148,4 @@ Recherche : `grep -rn "TODO" src/content`. État vérifié :
 - **Trois actualités d'exemple** (`exemple-recit`, `exemple-galerie`, `exemple-bref`) : titre en `TODO:`, donc masquées du site ; à remplacer ou supprimer, elles servent de modèles de gabarit.
 - **Photos** : aucun événement ni aucune actualité « à la une » n'a de photo (aucun champ `image` dans ces fichiers).
 - **Réseaux sociaux** de Transversale : `settings.social` est vide (ceux de Potlatch Orchestra sont sur sa fiche).
-- **Partenaires** : pas de logo pour Maison de la Création et ITECO ; aucun partenaire n'a de `url` (champ optionnel du schéma) dans `settings.json`.
+- **Partenaires** : aucun partenaire n'a de `url` (champ optionnel du schéma) dans `settings.json`. Maison de la Création et ITECO (sans logo) ne figurent plus au pied de page ; ITECO reste cité sur la fiche de Caliban et la Macrale.

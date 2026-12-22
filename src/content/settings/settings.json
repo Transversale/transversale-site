@@ -14,6 +14,7 @@
   "partners": [
     {
       "name": "Ville de Bruxelles",
+      "role": "support",
       "logo": {
         "src": "../../assets/partners/ville-de-bruxelles.jpg",
         "alt": "Logo de la Ville de Bruxelles"
@@ -21,11 +22,17 @@
       "showOnHome": true
     },
     {
-      "name": "Maison de la Création",
+      "name": "Bibliothèques de Bruxelles",
+      "role": "partner",
+      "logo": {
+        "src": "../../assets/partners/bibliotheques-de-bruxelles.png",
+        "alt": "Logo des Bibliothèques de Bruxelles"
+      },
       "showOnHome": false
     },
     {
       "name": "La Maison des Pilifs asbl",
+      "role": "partner",
       "logo": {
         "src": "../../assets/partners/maison-des-pilifs.jpg",
         "alt": "Logo de La Maison des Pilifs asbl"
@@ -34,6 +41,7 @@
     },
     {
       "name": "Promenade Verte asbl",
+      "role": "partner",
       "logo": {
         "src": "../../assets/partners/promenade-verte.jpeg",
         "alt": "Logo de la Promenade Verte asbl"
@@ -42,22 +50,11 @@
     },
     {
       "name": "GC Nohva",
+      "role": "partner",
       "logo": {
         "src": "../../assets/partners/gc-nohva.avif",
         "alt": "Logo du centre communautaire GC Nohva"
       },
-      "showOnHome": false
-    },
-    {
-      "name": "Bibliothèques de Bruxelles",
-      "logo": {
-        "src": "../../assets/partners/bibliotheques-de-bruxelles.png",
-        "alt": "Logo des Bibliothèques de Bruxelles"
-      },
-      "showOnHome": false
-    },
-    {
-      "name": "ITECO asbl",
       "showOnHome": false
     }
   ]

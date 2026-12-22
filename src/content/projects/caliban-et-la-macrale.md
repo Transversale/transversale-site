@@ -1,6 +1,6 @@
 ---
 title: Caliban et la Macrale
-summary: "Court-métrage documentaire retraçant l'histoire de sept femmes accusées de sorcellerie au XVIIᵉ siècle à Jenneret, reliant cette mémoire locale aux luttes universelles de résistance."
+summary: "Court-métrage documentaire qui retrace l’histoire oubliée de sept femmes accusées de sorcellerie et exécutées au XVIIᵉ siècle dans le village de Jenneret, avant d’être réhabilitées par les habitants au fil du temps. À travers poésie, chant et musique, le court-métrage relie cette mémoire locale à d’autres luttes universelles de résistance et de libération."
 discipline: Court-métrage documentaire
 order: 4
 active: true
@@ -18,7 +18,7 @@ Le film prend pour point de départ un épisode historique survenu au XVIIᵉ si
 
 À travers ce court-métrage, par la force des lieux, par le croisement des récits et des textes, par l'invocation de figures féminines de la résistance à la colonisation comme Aïcha Kandisha, par la poésie, le chant et la musique, nous avons essayé de reconnecter l'histoire de la chasse aux sorcières en Europe, et plus particulièrement dans le Condroz, à d'autres espaces, d'autres époques et d'autres luttes contre la marchandisation des biens communs.
 
-Le film s'appuie sur des récits oraux, des textes littéraires, des images et gravures d'époque, ainsi qu'une bande sonore originale. Il propose une approche sensible et documentaire, où la parole, les paysages et la musique se répondent. Sans reconstitution ni commentaire, « Caliban et la macrale » explore les liens entre mémoire, histoire, territoire et résistance.
+Le film s'appuie sur des récits oraux, des textes littéraires, des images et gravures d'époque, ainsi qu'une bande sonore originale. Il propose une approche sensible et documentaire, où la parole, les paysages et la musique se répondent. Sans reconstitution ni commentaire, « Caliban et la Macrale » explore les liens entre mémoire, histoire, territoire et résistance.
 
 ### Diffusion et accompagnement
 
