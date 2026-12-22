@@ -1,6 +1,6 @@
 ---
 title: L'Épicerie Musicale
-summary: Groupe de musique pop-rock formé par des travailleurs de l'Épicerie des Pilifs accompagnés par des musiciens professionnels. Favorise l'inclusion sociale à une activité culturelle de proximité.
+summary: Groupe de musique pop-rock formé par des travailleurs de l'Épicerie des Pilifs accompagnés par des musiciens professionnels. Le projet favorise l'inclusion sociale des participant·e·s à une activité culturelle de proximité.
 discipline: Inclusion sociale & pop-rock
 order: 2
 active: true

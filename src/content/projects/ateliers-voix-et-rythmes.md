@@ -1,7 +1,7 @@
 ---
 title: Ateliers Voix et Rythmes
-summary: "Ateliers mensuels organisés dans le cadre du « Club des loisirs » de la Maison des Pilifs asbl. Destinés à des adultes en situation de handicap pour briser l'isolement."
-discipline: Handicap & expression
+summary: "Ateliers mensuels organisés dans le cadre du « Club des loisirs » de la Maison des Pilifs asbl. Destinés à des adultes en situation de handicap avec des besoins d'accompagnement renforcés, pour briser l'isolement."
+discipline: Ateliers inclusifs
 order: 6
 active: true
 images:
