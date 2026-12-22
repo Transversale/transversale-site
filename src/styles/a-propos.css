@@ -54,9 +54,12 @@
 @media (max-width: 1023px) { .ap-who__body > * { grid-column: 1 / -1; } }
 @media (max-width: 639px) { .ap-objectives__item { grid-template-columns: 2.75rem minmax(0, 1fr); font-size: var(--t-body); } }
 
-/* ---- 4. Les six activités : des filets très fins, de l'air ---- */
-.ap-activities { margin-top: var(--ap-gap); display: grid; gap: var(--space-6); }
-.ap-activities__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--space-6); }
+/* ---- 4. Nos activités : un titre court, six activités à filets très fins, une petite icône chacune ---- */
+.ap-activities { padding-bottom: var(--ap-gap); }
+.ap-activities__list { list-style: none; margin: var(--space-7) 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--space-6); }
 .ap-activities__item { padding-block: var(--space-5) var(--space-6); border-top: 1px solid var(--line-strong); font-size: var(--t-body); line-height: 1.5; text-wrap: pretty; }
+/* l'icône : trait prune (la couleur du texte), un accent vermillon ; assez d'air entre elle et le texte */
+.ap-icon { display: block; margin-bottom: var(--space-4); color: var(--color-ink); }
+.ap-icon__accent { stroke: var(--color-accent-1); }
 @media (min-width: 640px) { .ap-activities__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .ap-activities__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

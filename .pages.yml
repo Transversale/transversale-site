@@ -168,8 +168,8 @@ content:
             type: string
             list: true
             required: true
-          - name: activitiesIntro
-            label: Phrase qui annonce les activités
+          - name: activitiesTitle
+            label: Titre de la section des activités
             type: text
             required: true
           - name: activities

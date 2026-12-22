@@ -120,8 +120,8 @@ export const aboutSchema = z.object({
   /** Création de l'asbl, jusqu'aux deux-points qui annoncent les objectifs. */
   intro: z.string(),
   objectives: z.array(z.string().min(1)).min(1),
-  /** Phrase qui annonce la liste des activités. */
-  activitiesIntro: z.string(),
+  /** Titre court de la section des activités (« Nos activités »). */
+  activitiesTitle: z.string(),
   activities: z.array(z.string().min(1)).min(1),
 });
 

@@ -5,6 +5,7 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import { getAbout, getHome, getSettings } from '../../lib/content.ts';
+import ActivityIcon from '../../components/ActivityIcon.astro';
 import { typo } from '../../lib/typo.ts';
 import '../../styles/a-propos.css';
 
@@ -55,12 +56,20 @@ const creation = typo(about.intro).split(/(mars 2010)/);
             {about.objectives.map((o) => <li class="ap-objectives__item">{typo(o)}</li>)}
           </ol>
         </div>
-        <div class="ap-activities">
-          <p class="ap-intro">{typo(about.activitiesIntro)}</p>
-          <ul class="ap-activities__list">
-            {about.activities.map((a) => <li class="ap-activities__item">{typo(a)}</li>)}
-          </ul>
-        </div>
+      </div>
+    </section>
+
+    <section class="ap-activities" aria-labelledby="activites-h">
+      <div class="wrap">
+        <h2 id="activites-h" class="ap-h2">{typo(about.activitiesTitle)}</h2>
+        <ul class="ap-activities__list">
+          {about.activities.map((a, i) => (
+            <li class="ap-activities__item">
+              <ActivityIcon index={i} />
+              {typo(a)}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   </div>
