@@ -1,6 +1,7 @@
 // Schémas zod des collections. Séparés de content.config.ts pour pouvoir être
 // testés avec `node --test` (sans le runtime Astro) : `image` est injecté.
 import { z } from 'astro/zod';
+import { isYoutubeUrl } from './youtube.ts';
 
 type ImageFn = () => z.ZodType;
 
@@ -31,6 +32,12 @@ const link = z.object({
   url: z.string().min(1),
 });
 
+/** Vidéo YouTube intégrée : l'adresse doit être celle d'une vidéo YouTube, le titre sert d'intitulé accessible. */
+const video = z.object({
+  url: z.string().refine(isYoutubeUrl, 'Adresse YouTube invalide (ex. https://www.youtube.com/watch?v=…)'),
+  title: z.string().min(1, 'Le titre de la vidéo est obligatoire'),
+});
+
 const day = z.coerce.date();
 
 export const projectSchema = (image: ImageFn) =>
@@ -41,6 +48,7 @@ export const projectSchema = (image: ImageFn) =>
     order: z.number().int().default(100),
     active: z.boolean().default(true),
     images: z.array(picture(image)).default([]),
+    videos: z.array(video).default([]),
     links: z.array(link).default([]),
   });
 
