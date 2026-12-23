@@ -40,7 +40,7 @@ const events = collection('events', eventSchema(image));
 const news = collection('news', newsSchema(image));
 const settings = settingsSchema(image).parse(JSON.parse(readFileSync(join(root, 'settings/settings.json'), 'utf8')));
 const home = homeSchema(image).parse(JSON.parse(readFileSync(join(root, 'home/home.json'), 'utf8')));
-const about = aboutSchema.parse(JSON.parse(readFileSync(join(root, 'about/about.json'), 'utf8')));
+const about = aboutSchema(image).parse(JSON.parse(readFileSync(join(root, 'about/about.json'), 'utf8')));
 
 test('les schémas chargent tout le contenu', () => {
   assert.equal(projects.length, 9);
@@ -56,10 +56,10 @@ test('les 9 projets actuels, sans Uniforme Polyphonie', () => {
 
 test('chaque image existe et a un texte alternatif', () => {
   const all = [projects, events, news].flatMap((c) => c.flatMap((e) => imagePaths(e.data).map((i) => ({ ...i, from: e.file }))));
-  all.push(...imagePaths(settings).map((i) => ({ ...i, from: 'settings' })), ...imagePaths(home).map((i) => ({ ...i, from: 'home' })));
+  all.push(...imagePaths(settings).map((i) => ({ ...i, from: 'settings' })), ...imagePaths(home).map((i) => ({ ...i, from: 'home' })), ...imagePaths(about).map((i) => ({ ...i, from: 'about' })));
   assert.ok(all.length > 10);
   for (const img of all) {
-    const base = img.from === 'settings' ? join(root, 'settings') : img.from === 'home' ? join(root, 'home') : dirname(img.from);
+    const base = img.from === 'settings' ? join(root, 'settings') : img.from === 'home' ? join(root, 'home') : img.from === 'about' ? join(root, 'about') : dirname(img.from);
     assert.ok(existsSync(resolve(base, img.src)), `image introuvable : ${img.src} (${img.from})`);
     assert.ok(img.alt && img.alt.length > 5, `alt manquant : ${img.src}`);
   }
@@ -191,8 +191,9 @@ test('.pages.yml : la page À propos et le rôle des partenaires suivent les sch
   const cfg = parse(readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8'));
   const aboutCfg = cfg.content.find((c) => c.name === 'contenu').items.find((c) => c.name === 'about');
   assert.equal(aboutCfg.path, 'src/content/about/about.json');
-  assert.deepEqual(aboutCfg.fields.map((f) => f.name).sort(), Object.keys(aboutSchema.shape).sort());
-  for (const f of aboutCfg.fields) assert.ok(f.required, `${f.name} doit être obligatoire`);
+  assert.deepEqual(aboutCfg.fields.map((f) => f.name).sort(), Object.keys(aboutSchema(image).shape).sort());
+  // La photo et les missions sont facultatives (comme avant, sur l'accueil).
+  for (const f of aboutCfg.fields.filter((f) => !['image', 'missions'].includes(f.name))) assert.ok(f.required, `${f.name} doit être obligatoire`);
   const partnersCfg = cfg.content.find((c) => c.name === 'settings').fields.find((f) => f.name === 'partners');
   const role = partnersCfg.fields.find((f) => f.name === 'role');
   assert.deepEqual(role.options.values.map((v) => v.value), ['support', 'partner']);

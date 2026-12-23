@@ -1,18 +1,16 @@
 ---
 // À propos : une page calme, surtout blanche comme /projets/ et /agenda/, avec une seule bande prune pour les trois missions.
-// Styles : src/styles/a-propos.css (chargé ici seulement, après site.css). Textes : home.json (accroche, missions), about.json.
+// Styles : src/styles/a-propos.css (chargé ici seulement, après site.css). Textes : about.json (accroche, missions, photo, objectifs, activités).
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
-import { getAbout, getHome, getSettings } from '../../lib/content.ts';
+import { getAbout, getSettings } from '../../lib/content.ts';
 import ActivityIcon from '../../components/ActivityIcon.astro';
 import { typo } from '../../lib/typo.ts';
 import '../../styles/a-propos.css';
 
-const home = await getHome();
 const settings = await getSettings();
 const about = await getAbout();
-const { intro } = home;
 // « mars 2010 » est mis en avant dans la phrase de création, sans toucher au texte (découpé, jamais réécrit).
 const creation = typo(about.intro).split(/(mars 2010)/);
 ---
@@ -24,12 +22,12 @@ const creation = typo(about.intro).split(/(mars 2010)/);
       <div class="wrap grid">
         <div class="span-6 ap-hero__copy">
           <h1 id="apropos-h" class="ap-h1">À propos</h1>
-          <p class="ap-lead">{typo(intro.text)}</p>
+          <p class="ap-lead">{typo(about.lead)}</p>
           <div class="btn-row"><Button href={`mailto:${settings.email}`} arrow>Écrire à Transversale</Button></div>
         </div>
-        {intro.image && (
+        {about.image && (
           <figure class="span-6 start-7 ap-hero__photo photo-barre">
-            <Image src={intro.image.src} alt={intro.image.alt} widths={[640, 960, 1280]} sizes="(min-width: 1024px) 628px, 100vw" loading="eager" fetchpriority="high" />
+            <Image src={about.image.src} alt={about.image.alt} widths={[640, 960, 1280]} sizes="(min-width: 1024px) 628px, 100vw" loading="eager" fetchpriority="high" />
           </figure>
         )}
       </div>
@@ -38,7 +36,7 @@ const creation = typo(about.intro).split(/(mars 2010)/);
     <!-- La seule bande de couleur : les trois missions, en prune -->
     <div class="ap-missions ground-inverse">
       <ul class="wrap ap-missions__list">
-        {intro.missions.map((m) => (
+        {about.missions.map((m) => (
           <li class="ap-mission">
             <p class="ap-mission__title">{typo(m.title)}</p>
             <p class="ap-mission__text">{typo(m.text)}</p>
