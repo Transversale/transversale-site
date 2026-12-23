@@ -7,13 +7,33 @@ type ImageFn = () => z.ZodType;
 
 export const NEWS_TEMPLATES = ['annonce', 'recit', 'galerie', 'bref'] as const;
 
+const blank = (v: unknown) => v === undefined || v === null || (typeof v === 'string' && v.trim() === '');
+
+/**
+ * Pages CMS enregistre un objet optionnel laissé vide sous la forme {} (ou avec des champs vides).
+ * `unset` dit si la valeur brute équivaut à « rien de renseigné » : l'objet est alors absent (undefined).
+ */
+const tolerant = <T extends z.ZodType>(schema: T, unset: (o: Record<string, unknown>) => boolean) => {
+  const isUnset = (v: unknown) => blank(v) || (typeof v === 'object' && !Array.isArray(v) && unset(v as Record<string, unknown>));
+  return {
+    optional: () => z.preprocess((v) => (isUnset(v) ? undefined : v), schema.optional()) as unknown as z.ZodOptional<T>,
+    /** Liste dont les éléments vides sont ignorés. */
+    list: () =>
+      z.preprocess((v) => (Array.isArray(v) ? v.filter((i) => !isUnset(i)) : v), z.array(schema).default([])) as unknown as z.ZodDefault<z.ZodArray<T>>,
+  };
+};
+
 /** Photo avec texte alternatif obligatoire (accessibilité). */
-export const picture = (image: ImageFn) =>
+const pictureSchema = (image: ImageFn) =>
   z.object({
     src: image(),
     alt: z.string().min(1, 'Le texte alternatif est obligatoire'),
     caption: z.string().optional(),
   });
+
+/** Sans fichier, la photo est considérée comme absente (avec un fichier, le texte alternatif reste obligatoire). */
+export const picture = (image: ImageFn) => pictureSchema(image);
+const pictures = (image: ImageFn) => tolerant(pictureSchema(image), (o) => blank(o.src));
 
 /**
  * Référence vers une entrée d'une autre collection.
@@ -27,7 +47,7 @@ export const ref = <C extends string>(collection: C) =>
     id: value.split('/').pop()!.replace(/\.(md|mdx|json|ya?ml)$/i, ''),
   }));
 
-const link = z.object({
+const linkSchema = z.object({
   label: z.string().min(1),
   /** https://…, mailto:…, tel:…, ou chemin interne du site (/projets/imana/). Une adresse nue (« www.site.be ») ou javascript: est refusée. */
   url: z.string().min(1).refine((u) => /^(https?:\/\/\S+|mailto:\S+|tel:\S+|\/\S*|#\S+)$/i.test(u.trim()), {
@@ -35,11 +55,15 @@ const link = z.object({
   }),
 });
 
+/** Lien incomplet (libellé ou adresse manquants) = pas de lien. */
+const links = tolerant(linkSchema, (o) => blank(o.label) || blank(o.url));
+
 /** Vidéo YouTube intégrée : l'adresse doit être celle d'une vidéo YouTube, le titre sert d'intitulé accessible. */
-const video = z.object({
+const videoSchema = z.object({
   url: z.string().refine(isYoutubeUrl, 'Adresse YouTube invalide (ex. https://www.youtube.com/watch?v=…)'),
   title: z.string().min(1, 'Le titre de la vidéo est obligatoire'),
 });
+const videos = tolerant(videoSchema, (o) => blank(o.url) && blank(o.title));
 
 const day = z.coerce.date();
 
@@ -50,9 +74,9 @@ export const projectSchema = (image: ImageFn) =>
     discipline: z.string().describe('Type / discipline, ex. « Fanfare de rue »'),
     order: z.number().int().default(100),
     active: z.boolean().default(true),
-    images: z.array(picture(image)).default([]),
-    videos: z.array(video).default([]),
-    links: z.array(link).default([]),
+    images: pictures(image).list(),
+    videos: videos.list(),
+    links: links.list(),
   });
 
 export const eventSchema = (image: ImageFn) =>
@@ -65,8 +89,8 @@ export const eventSchema = (image: ImageFn) =>
     time: z.string().optional(),
     place: z.string(),
     summary: z.string().optional(),
-    image: picture(image).optional(),
-    link: link.optional(),
+    image: pictures(image).optional(),
+    link: links.optional(),
     project: ref('projects').optional(),
     featured: z.boolean().default(false),
   });
@@ -78,10 +102,10 @@ export const newsSchema = (image: ImageFn) =>
     summary: z.string().optional().describe('Chapeau'),
     template: z.enum(NEWS_TEMPLATES).default('annonce'),
     featured: z.boolean().default(false),
-    image: picture(image).optional(),
-    gallery: z.array(picture(image)).default([]),
-    videos: z.array(video).default([]),
-    cta: link.optional(),
+    image: pictures(image).optional(),
+    gallery: pictures(image).list(),
+    videos: videos.list(),
+    cta: links.optional(),
   });
 
 /** « support » : pouvoir subsidiant (« Avec le soutien de ») ; « partner » : partenaire (« Partenaires »). */
@@ -92,7 +116,7 @@ const partner = (image: ImageFn) =>
     name: z.string(),
     role: z.enum(PARTNER_ROLES).default('partner'),
     url: z.string().optional(),
-    logo: picture(image).optional(),
+    logo: pictures(image).optional(),
     /** Affiché sur l'accueil (la Ville de Bruxelles : obligatoire). */
     showOnHome: z.boolean().default(false),
   });
@@ -110,7 +134,7 @@ export const settingsSchema = (image: ImageFn) =>
     }),
     companyNumber: z.string().optional(),
     foundedYear: z.number().int().optional(),
-    social: z.array(link).default([]),
+    social: links.list(),
     partners: z.array(partner(image)).default([]),
   });
 
@@ -122,7 +146,7 @@ export const aboutSchema = (image: ImageFn) =>
     /** Les trois missions (bande prune). */
     missions: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
     /** Portrait de l'ouverture. */
-    image: picture(image).optional(),
+    image: pictures(image).optional(),
     /** Création de l'asbl, jusqu'aux deux-points qui annoncent les objectifs. */
     intro: z.string(),
     objectives: z.array(z.string().min(1)).min(1),
@@ -140,15 +164,15 @@ export const homeSchema = (image: ImageFn) =>
       event: ref('events').optional(),
       title: z.string().optional(),
       text: z.string().optional(),
-      image: picture(image).optional(),
-      link: link.optional(),
+      image: pictures(image).optional(),
+      link: links.optional(),
     }),
     /** Présentation : l'accroche du héros de l'accueil (les missions et la photo sont dans la page À propos). */
     intro: z.object({ text: z.string() }),
     /** Aperçu des projets sur l'accueil : trois projets choisis pour montrer la variété (le reste est sur /projets/). */
     projects: z.object({ featured: z.array(ref('projects')).min(1).max(3) }),
     /** Photo posée à côté des prochaines dates. */
-    agenda: z.object({ image: picture(image).optional() }).default({}),
+    agenda: z.object({ image: pictures(image).optional() }).default({}),
     sections: z.object({
       agenda: z.boolean().default(true),
       projects: z.boolean().default(true),
