@@ -4,6 +4,7 @@
 // le texte et le lien éventuel. Un trait prune ouvre la liste, un filet sépare les lignes.
 // Une ligne avec lien est cliquable en entier : son survol trace le trait du lien d'action. Sans lien, rien ne bouge.
 // Styles : site.css, bloc 14.
+import { Image } from 'astro:assets';
 import ActionLink from './ActionLink.astro';
 import type { DateItem } from '../lib/date-items.ts';
 
@@ -20,7 +21,7 @@ const { items, as: Heading = 'h3', reveal = false, class: className } = Astro.pr
 
 <ol class:list={['date-list', className]} role="list">
   {items.map((item) => (
-    <li class:list={['date-list__item', { 'date-list__item--link': item.link }]} data-reveal={reveal ? '' : undefined}>
+    <li id={item.id} class:list={['date-list__item', item.template && `date-list__item--${item.template}`, { 'date-list__item--link': item.link }]} data-reveal={reveal ? '' : undefined}>
       <p class="date-list__when">
         <time datetime={item.datetime}>
           <span class="date-list__big">{item.big}</span>
@@ -30,7 +31,30 @@ const { items, as: Heading = 'h3', reveal = false, class: className } = Astro.pr
       <div class="date-list__body">
         <Heading class="date-list__title">{item.title}</Heading>
         {item.meta && <p class="date-list__meta">{item.meta}</p>}
+        {item.image && (
+          <figure class="date-list__photo">
+            <div class="frame frame--photo photo-barre">
+              <Image class="frame__img" src={item.image.src} alt={item.image.alt} widths={[480, 720, 960]} sizes="(min-width: 1024px) 560px, 100vw" loading="lazy" />
+            </div>
+            {item.image.caption && <figcaption class="video__caption">{item.image.caption}</figcaption>}
+          </figure>
+        )}
         {item.text && <p class="date-list__text">{item.text}</p>}
+        {item.Content && <div class="date-list__prose prose"><item.Content /></div>}
+        {item.gallery && item.gallery.length > 0 && (
+          <ul class="date-list__gallery" role="list">
+            {item.gallery.map((g) => (
+              <li>
+                <figure>
+                  <div class="frame frame--photo">
+                    <Image class="frame__img" src={g.src} alt={g.alt} widths={[320, 480, 720]} sizes="(min-width: 1024px) 180px, 33vw" loading="lazy" />
+                  </div>
+                  {g.caption && <figcaption class="video__caption">{g.caption}</figcaption>}
+                </figure>
+              </li>
+            ))}
+          </ul>
+        )}
         {item.videos?.map((v) => (
           <figure class="video date-list__video">
             <div class="video__frame">
