@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import type { ImageMetadata } from 'astro';
 import defaultCard from '../assets/brand/og-default.jpg';
-import { getHome, getNews, getProjects } from './content.ts';
+import { getAbout, getHome, getNews, getProjects } from './content.ts';
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
@@ -87,7 +87,7 @@ export function getOgTargets(): Promise<Map<string, OgTarget>> {
 }
 
 async function buildTargets(): Promise<Map<string, OgTarget>> {
-  const [home, projects, news] = await Promise.all([getHome(), getProjects(), getNews()]);
+  const [home, about, projects, news] = await Promise.all([getHome(), getAbout(), getProjects(), getNews()]);
   const fallback: Picture = { src: defaultCard, alt: DEFAULT_ALT };
   type Def = { sources: Picture[]; alt: string; duotone: boolean };
   const one = (...candidates: (Picture | undefined)[]): Def => {
@@ -106,7 +106,7 @@ async function buildTargets(): Promise<Map<string, OgTarget>> {
     ['home', one(home.hero.image)],
     ['agenda', one(home.agenda.image)],
     ['actualites', one(latestNews)],
-    ['a-propos', one(home.intro.image)],
+    ['a-propos', one(about.image)],
     // « Projets » : le triptyque des trois projets mis en avant sur l'accueil (sinon une seule photo, sinon la carte par défaut).
     ['projets', featured.length >= 3
       ? { sources: featured.slice(0, 3), alt: `Photos de projets de Transversale : ${featured.slice(0, 3).map((p) => p.alt.replace(/\.$/, '')).join(' ; ')}.`, duotone: true }

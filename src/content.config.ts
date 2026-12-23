@@ -34,7 +34,7 @@ const home = defineCollection({
 
 const about = defineCollection({
   loader: glob({ pattern: 'about.json', base: './src/content/about' }),
-  schema: aboutSchema,
+  schema: ({ image }) => aboutSchema(image),
 });
 
 export const collections = { projects, events, news, settings, home, about };

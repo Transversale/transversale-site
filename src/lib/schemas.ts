@@ -115,14 +115,21 @@ export const settingsSchema = (image: ImageFn) =>
   });
 
 /** Page « À propos » : texte institutionnel (« Qui sommes-nous ? »), repris de l'ancien site. */
-export const aboutSchema = z.object({
-  /** Création de l'asbl, jusqu'aux deux-points qui annoncent les objectifs. */
-  intro: z.string(),
-  objectives: z.array(z.string().min(1)).min(1),
-  /** Titre court de la section des activités (« Nos activités »). */
-  activitiesTitle: z.string(),
-  activities: z.array(z.string().min(1)).min(1),
-});
+export const aboutSchema = (image: ImageFn) =>
+  z.object({
+    /** Accroche d'ouverture (texte propre à cette page, distinct de la présentation de l'accueil). */
+    lead: z.string(),
+    /** Les trois missions (bande prune). */
+    missions: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
+    /** Portrait de l'ouverture. */
+    image: picture(image).optional(),
+    /** Création de l'asbl, jusqu'aux deux-points qui annoncent les objectifs. */
+    intro: z.string(),
+    objectives: z.array(z.string().min(1)).min(1),
+    /** Titre court de la section des activités (« Nos activités »). */
+    activitiesTitle: z.string(),
+    activities: z.array(z.string().min(1)).min(1),
+  });
 
 export const homeSchema = (image: ImageFn) =>
   z.object({
@@ -136,12 +143,8 @@ export const homeSchema = (image: ImageFn) =>
       image: picture(image).optional(),
       link: link.optional(),
     }),
-    intro: z.object({
-      text: z.string(),
-      missions: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
-      /** Photo de la section « Qui sommes-nous ». */
-      image: picture(image).optional(),
-    }),
+    /** Présentation : l'accroche du héros de l'accueil (les missions et la photo sont dans la page À propos). */
+    intro: z.object({ text: z.string() }),
     /** Aperçu des projets sur l'accueil : trois projets choisis pour montrer la variété (le reste est sur /projets/). */
     projects: z.object({ featured: z.array(ref('projects')).min(1).max(3) }),
     /** Photo posée à côté des prochaines dates. */

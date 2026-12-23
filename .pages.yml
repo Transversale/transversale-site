@@ -109,20 +109,9 @@ content:
             type: object
             fields:
               - name: text
-                label: Texte d'introduction
+                label: Texte d'introduction (sous le titre de l'accueil)
                 type: text
                 required: true
-              - name: missions
-                label: Nos missions
-                type: object
-                list:
-                  collapsible: { collapsed: true, summary: "{title}" }
-                fields:
-                  - { name: title, label: Titre, type: string, required: true }
-                  - { name: text, label: Texte, type: text, required: true }
-              - name: image
-                label: Photo de la présentation
-                component: picture
           - name: agenda
             label: Bloc « prochaines dates »
             type: object
@@ -159,6 +148,21 @@ content:
         type: file
         path: src/content/about/about.json
         fields:
+          - name: lead
+            label: Accroche (en haut de la page)
+            type: text
+            required: true
+          - name: image
+            label: Photo à côté de l'accroche
+            component: picture
+          - name: missions
+            label: Nos missions (bande de trois)
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{title}" }
+            fields:
+              - { name: title, label: Titre, type: string, required: true }
+              - { name: text, label: Texte, type: text, required: true }
           - name: intro
             label: Présentation de l'asbl (jusqu'aux deux-points qui annoncent les objectifs)
             type: text

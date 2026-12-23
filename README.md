@@ -35,7 +35,7 @@ Dans Pages CMS, ouvrez le dépôt `Transversale/transversale-site`. Le menu de g
 
 | Je veux… | Où je clique dans Pages CMS | Ce que je fais |
 |---|---|---|
-| Changer la phrase d'accueil ou les missions | Contenu du site → **Page d'accueil** | Je modifie le texte et j'enregistre |
+| Changer la phrase d'accueil | Contenu du site → **Page d'accueil** | Je modifie le texte et j'enregistre |
 | Modifier la page « Qui sommes-nous ? » (objectifs, activités) | Contenu du site → **Page « À propos »** | Je modifie les textes et les listes, puis j'enregistre |
 | Mettre une actualité ou un événement « à la une » | Contenu du site → **Page d'accueil** → « Emplacement À la une » | Je choisis « Automatique », ou je désigne l'élément voulu |
 | Ajouter une date à l'agenda | Contenu du site → **Agenda** → **Ajouter une date** | Je remplis titre, date, lieu |
@@ -191,7 +191,7 @@ Les schémas zod sont dans `src/lib/schemas.ts` (branchés dans `src/content.con
 - **Projet** : `title`, `summary`, `discipline`, `order`, `active`, `images[]`, `videos[]` (YouTube), `links[]`, corps Markdown. Le slug est le nom du fichier.
 - **Événement** : `title`, `date` (+ `endDate`), `dateNote`, `time`, `place`, `summary`, `image`, `link`, `project` (référence), `featured`. Les événements terminés sont filtrés au build (`src/lib/events.ts`, fuseau Europe/Brussels).
 - **Actualité** : `title`, `date`, `summary`, `template` (`annonce` · `recit` · `galerie` · `bref`), `featured`, `image`, `gallery[]`, `videos[]`, `cta`, corps Markdown.
-- **À propos** : `intro`, `objectives[]`, `activitiesTitle`, `activities[]` (l'accroche, les trois missions et la photo viennent de `home.intro`).
+- **À propos** : `lead` (accroche), `image`, `missions[]`, `intro`, `objectives[]`, `activitiesTitle`, `activities[]`.
 - **Réglages** : nom, e-mail, adresse, BCE, réseaux sociaux, partenaires (`role` : `support` = « Avec le soutien de », la Ville de Bruxelles ; `partner` = « Partenaires » ; `showOnHome`). Le pied de page n'affiche que les entrées qui ont un logo.
 - **Fiches projets** : un bouton « Contact » (`mailto:` vers `settings.email`) est ajouté quand la fiche n'a aucun lien `mailto:` (`src/lib/project-links.ts`).
 - **Vidéos YouTube** : adresse validée par `src/lib/youtube.ts`, intégrée via `youtube-nocookie.com`.

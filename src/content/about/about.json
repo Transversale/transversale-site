@@ -1,4 +1,23 @@
 {
+  "lead": "Parce que la culture est un formidable vecteur de rencontre, Transversale imagine des projets ouverts à toutes et tous, au croisement de la création artistique, de la participation citoyenne et de la vie locale.",
+  "missions": [
+    {
+      "title": "Créer",
+      "text": "Nous imaginons et réalisons des projets artistiques."
+    },
+    {
+      "title": "Transmettre",
+      "text": "Nous faisons vivre la culture par la participation et la rencontre."
+    },
+    {
+      "title": "Accompagner",
+      "text": "Nous mettons notre expertise au service des projets."
+    }
+  ],
+  "image": {
+    "src": "../../assets/photos/conteuse-en-plein-air.jpg",
+    "alt": "Une femme aux cheveux relevés, mains ouvertes devant elle, s'exprime avec expressivité sur fond de verdure."
+  },
   "intro": "Créée en mars 2010 par un collectif d’artistes bruxellois, l’asbl Transversale a pour objectifs :",
   "objectives": [
     "Le soutien aux porteurs de projets artistiques et culturels, en favorisant l’interdisciplinarité et la collaboration entre les disciplines.",
