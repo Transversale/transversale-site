@@ -44,7 +44,7 @@
   "sections": {
     "agenda": true,
     "projects": true,
-    "news": false,
+    "news": true,
     "partners": true
   },
   "agendaCount": 3,

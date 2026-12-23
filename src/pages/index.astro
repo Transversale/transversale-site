@@ -8,9 +8,10 @@ import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import ActionLink from '../components/ActionLink.astro';
 import DateList from '../components/DateList.astro';
-import { getHero, getHome, getProjects, getSettings, getUpcomingEvents } from '../lib/content.ts';
+import PartnerStrip from '../components/PartnerStrip.astro';
+import { getHero, getHome, getNews, getProjects, getSettings, getUpcomingEvents } from '../lib/content.ts';
 import { toFeatured } from '../lib/featured.ts';
-import { eventItem } from '../lib/date-items.ts';
+import { eventItem, newsTeaser } from '../lib/date-items.ts';
 import { typo } from '../lib/typo.ts';
 import '../styles/accueil.css';
 
@@ -19,6 +20,13 @@ const settings = await getSettings();
 const featured = toFeatured(await getHero());
 const events = (await getUpcomingEvents()).slice(0, home.agendaCount);
 const projects = await getProjects();
+const projectTitles = new Map(projects.map((p) => [p.id, p.data.title]));
+// Actualités : un teaser (date, titre, chapeau), les plus récentes d'abord ; le détail est sur /actualites/.
+const news = (await getNews()).slice(0, home.newsCount);
+// Logos : seulement ceux cochés « Afficher sur l'accueil » et qui ont un logo, la Ville de Bruxelles (soutien) d'abord.
+const logos = settings.partners.filter((p) => p.showOnHome && p.logo);
+const supporters = logos.filter((p) => p.role === 'support');
+const partners = logos.filter((p) => p.role !== 'support');
 // Aperçu : les projets choisis dans home.json (« projects.featured »), pas les premiers de la liste.
 const teaser = home.projects.featured
   .map((r) => projects.find((p) => p.id === r.id))
@@ -95,7 +103,7 @@ const accroche = typo(home.intro.text);
           {events.length === 0 ? (
             <p class="acc-lead acc-agenda__empty">Aucune date n’est annoncée pour le moment. Écrivez-nous pour être prévenu·e des prochaines.</p>
           ) : (
-            <DateList items={events.map(eventItem)} reveal />
+            <DateList items={events.map((e) => eventItem(e, projectTitles))} reveal />
           )}
           <div class="acc-agenda__more" data-reveal>
             <ActionLink href="/agenda/">Voir tout l’agenda</ActionLink>
@@ -103,6 +111,41 @@ const accroche = typo(home.intro.text);
           {agendaImage && (
             <div class="acc-frame acc-agenda__photo" data-reveal data-px-box>
               <Image class="acc-frame__img photo-duo" data-px="0.22" data-px-m="0.12" src={agendaImage.src} alt={agendaImage.alt} widths={[480, 720, 960, 1107]} sizes="(min-width: 1024px) 40vw, 100vw" loading="lazy" />
+            </div>
+          )}
+        </div>
+      </section>
+    )}
+
+    <!-- Dernières actualités : un teaser, quelques lignes et un lien vers la page Actualités. -->
+    {home.sections.news && news.length > 0 && (
+      <section class="acc-actus ground-base" id="actualites" aria-labelledby="actus-h">
+        <div class="wrap">
+          <div class="acc-actus__head" data-reveal>
+            <h2 id="actus-h" class="acc-h2 acc-underlined">Dernières actualités</h2>
+          </div>
+          <DateList class="acc-actus__list" items={news.map(newsTeaser)} reveal />
+          <div class="acc-actus__more" data-reveal>
+            <ActionLink href="/actualites/">Voir toutes les actualités</ActionLink>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Partenaires : le bandeau de logos (ceux cochés dans les réglages), la Ville de Bruxelles d'abord. -->
+    {home.sections.partners && logos.length > 0 && (
+      <section class="acc-partners ground-base" aria-label="Soutiens et partenaires">
+        <div class="wrap acc-partners__row" data-reveal>
+          {supporters.length > 0 && (
+            <div class="acc-partners__group">
+              <p class="t-label">Avec le soutien de</p>
+              <PartnerStrip homeOnly role="support" label="Avec le soutien de" />
+            </div>
+          )}
+          {partners.length > 0 && (
+            <div class="acc-partners__group">
+              <p class="t-label">Partenaires</p>
+              <PartnerStrip homeOnly role="partner" label="Partenaires" />
             </div>
           )}
         </div>

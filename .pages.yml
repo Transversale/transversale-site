@@ -337,7 +337,10 @@ content:
     fields:
       - { name: siteName, label: Nom du site, type: string, required: true }
       - { name: legalName, label: Dénomination légale, type: string, required: true }
-      - { name: tagline, label: Phrase d'accroche (facultatif), type: string }
+      - name: tagline
+        label: Phrase d'accroche (facultatif)
+        description: "Visible uniquement sur Google (description affichée par les moteurs de recherche sous le nom du site), jamais sur le site lui-même. Une ou deux phrases, 160 caractères au plus."
+        type: string
       - { name: email, label: E-mail de contact, type: string, required: true }
       - name: address
         label: Adresse
@@ -346,7 +349,6 @@ content:
           - { name: street, label: Rue et numéro, type: string, required: true }
           - { name: postalCode, label: Code postal, type: string, required: true }
           - { name: city, label: Commune, type: string, required: true }
-          - { name: country, label: Pays, type: string, default: Belgique }
       - { name: companyNumber, label: Numéro BCE, type: string }
       - { name: foundedYear, label: Année de création, type: number }
       - name: social

@@ -4,10 +4,11 @@ import Page from '../../components/Page.astro';
 import Button from '../../components/Button.astro';
 import DateList from '../../components/DateList.astro';
 import { eventItem } from '../../lib/date-items.ts';
-import { getSettings, getUpcomingEvents } from '../../lib/content.ts';
+import { getProjects, getSettings, getUpcomingEvents } from '../../lib/content.ts';
 
 const settings = await getSettings();
 const events = await getUpcomingEvents();
+const projectTitles = new Map((await getProjects()).map((p) => [p.id, p.data.title]));
 ---
 
 <Base og="agenda" title="Agenda" description="L’agenda de Transversale : concerts, ateliers, stages et mini-festival.">
@@ -21,7 +22,7 @@ const events = await getUpcomingEvents();
     ) : (
       <>
         <p class="page__lead">Les prochains rendez-vous de Transversale, annoncés dès qu’ils sont confirmés.</p>
-        <DateList class="page__list" items={events.map(eventItem)} as="h2" />
+        <DateList class="page__list" items={events.map((e) => eventItem(e, projectTitles))} as="h2" />
       </>
     )}
   </Page>
