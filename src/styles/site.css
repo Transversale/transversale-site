@@ -200,6 +200,19 @@ footer.closing > .wrap { height: auto; grid-template-rows: none; grid-auto-rows:
 .date-list__link::before { content: ""; position: absolute; inset: 0; }
 .date-list__item--link:has(.date-list__link:focus-visible) { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); }
 .date-list__link:focus-visible { outline: none; }
+/* 14.2 Les mises en page des actualités. Annonce : photo moyenne au-dessus du texte ; récit : grande photo, texte plus ample ;
+   galerie : grille de vignettes ; brève : ligne compacte, titre plus petit. L'agenda n'a pas de mise en page : rien ne change. */
+.date-list__photo { margin: 0; display: grid; gap: var(--space-2); width: min(100%, 30rem); }
+.date-list__photo .frame, .date-list__gallery .frame { aspect-ratio: 3 / 2; }
+.date-list__item--recit .date-list__photo { width: min(100%, 40rem); }
+.date-list__item--recit .date-list__photo .frame { aspect-ratio: 16 / 10; }
+.date-list__item--recit .date-list__text { font-size: var(--text-lg); max-width: 56ch; }
+.date-list__prose { max-width: 56ch; }
+.date-list__gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); width: min(100%, 40rem); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.date-list__gallery figure { margin: 0; display: grid; gap: var(--space-1); }
+.date-list__item--bref { padding-block: var(--space-4); }
+.date-list__item--bref .date-list__big { font-size: clamp(1.8rem, 1.5rem + 1vw, 2.5rem); }
+.date-list__item--bref .date-list__title { font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem); }
 .ground-inverse .date-list { --date-accent: var(--color-accent-2); }
 @media (max-width: 639px) {
   .date-list__item { grid-template-columns: 1fr; gap: var(--space-2); padding-block: var(--space-5); }

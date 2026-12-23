@@ -1,11 +1,15 @@
 // Une ligne de la liste des dates (DateList) : la même forme pour l'agenda (événements) et les actualités.
 // Les textes encore marqués TODO ne s'affichent pas (shown) ; la typographie française est appliquée.
 import type { CollectionEntry } from 'astro:content';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import { dayString, eventDateBlock } from './events.ts';
 import { shown } from './clean.ts';
+import { typo } from './typo.ts';
 import { youtubeClips } from './youtube.ts';
 
 export interface DateItem {
+  /** Ancre de la ligne (actualités : nom du fichier), pour pointer vers une actualité précise. */
+  id?: string;
   /** AAAA-MM-JJ, pour <time datetime>. */
   datetime: string;
   /** Grand chiffre ou mot (« 21–23 », « mai »). */
@@ -19,6 +23,19 @@ export interface DateItem {
   link?: { url: string; label: string };
   /** Vidéos YouTube intégrées (actualités). */
   videos?: { src: string; title: string }[];
+  /** Mise en page d'une actualité : annonce, récit, galerie ou brève (absente pour l'agenda). */
+  template?: 'annonce' | 'recit' | 'galerie' | 'bref';
+  /** Photo principale (annonce, récit) et photos de la galerie. */
+  image?: Photo;
+  gallery?: Photo[];
+  /** Texte de l'actualité (Markdown rendu), sans TODO. */
+  Content?: AstroComponentFactory;
+}
+
+export interface Photo {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
 }
 
 function linkOf(link: { url: string; label: string } | undefined, fallback?: string) {
@@ -44,9 +61,22 @@ export function eventItem(event: CollectionEntry<'events'>): DateItem {
 const dayFmt = new Intl.DateTimeFormat('fr-BE', { timeZone: 'UTC', day: 'numeric' });
 const monthFmt = new Intl.DateTimeFormat('fr-BE', { timeZone: 'UTC', month: 'long', year: 'numeric' });
 
-export function newsItem(item: CollectionEntry<'news'>): DateItem {
+const photoOf = (p: { src: ImageMetadata; alt: string; caption?: string }): Photo => ({
+  src: p.src,
+  alt: typo(p.alt),
+  caption: shown(p.caption),
+});
+
+export function newsItem(item: CollectionEntry<'news'>, Content?: AstroComponentFactory): DateItem {
   const d = item.data;
+  const template = d.template;
   return {
+    id: item.id,
+    template,
+    // la brève n'a pas de photo ; la galerie montre ses photos, pas une photo principale
+    image: d.image && (template === 'annonce' || template === 'recit') ? photoOf(d.image) : undefined,
+    gallery: template === 'galerie' ? d.gallery.map(photoOf) : undefined,
+    Content,
     datetime: dayString(d.date),
     big: dayFmt.format(d.date),
     small: monthFmt.format(d.date),

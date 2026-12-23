@@ -4,10 +4,16 @@ import Page from '../../components/Page.astro';
 import Button from '../../components/Button.astro';
 import DateList from '../../components/DateList.astro';
 import { newsItem } from '../../lib/date-items.ts';
+import { render } from 'astro:content';
+import { isTodo } from '../../lib/clean.ts';
 import { getNews, getSettings } from '../../lib/content.ts';
 
 const settings = await getSettings();
 const news = await getNews();
+// Le texte (Markdown) s'affiche tant qu'il ne contient pas de TODO.
+const items = await Promise.all(
+  news.map(async (n) => newsItem(n, n.body?.trim() && !isTodo(n.body) ? (await render(n)).Content : undefined)),
+);
 ---
 
 <Base og="actualites" title="Actualités" description="Les actualités de Transversale asbl : annonces, stages et mini-festival.">
@@ -21,7 +27,7 @@ const news = await getNews();
     ) : (
       <>
         <p class="page__lead">Les dernières nouvelles de l’asbl, de la plus récente à la plus ancienne.</p>
-        <DateList class="page__list" items={news.map(newsItem)} as="h2" />
+        <DateList class="page__list" items={items} as="h2" />
       </>
     )}
   </Page>
