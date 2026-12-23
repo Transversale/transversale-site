@@ -198,3 +198,28 @@ test('.pages.yml : la page À propos et le rôle des partenaires suivent les sch
   const role = partnersCfg.fields.find((f) => f.name === 'role');
   assert.deepEqual(role.options.values.map((v) => v.value), ['support', 'partner']);
 });
+
+test('PageCMS : un lien, une image ou un bouton vide ({} ou champs vides) vaut « absent »', () => {
+  const home = JSON.parse(readFileSync(join(root, 'home/home.json'), 'utf8'));
+  for (const link of [{}, { label: '', url: '' }, { label: 'Lire' }, { url: 'https://x.be' }]) {
+    const parsed = homeSchema(image).parse({ ...home, hero: { ...home.hero, link } });
+    assert.equal(parsed.hero.link, undefined, JSON.stringify(link));
+  }
+  const hero = homeSchema(image).parse({ ...home, hero: { ...home.hero, image: {}, link: { label: 'Lire', url: '/projets/' } } });
+  assert.equal(hero.hero.image, undefined);
+  assert.equal(hero.hero.link.url, '/projets/');
+  // une adresse invalide reste refusée
+  assert.throws(() => homeSchema(image).parse({ ...home, hero: { ...home.hero, link: { label: 'a', url: 'www.x.be' } } }));
+
+  const news = newsSchema(image).parse({ title: 't', date: '2027-01-01', cta: {}, image: {}, gallery: [{}], videos: [{}] });
+  assert.equal(news.cta, undefined);
+  assert.equal(news.image, undefined);
+  assert.deepEqual(news.gallery, []);
+  assert.deepEqual(news.videos, []);
+  const event = eventSchema(image).parse({ title: 't', date: '2027-01-01', place: 'p', link: {}, image: {} });
+  assert.equal(event.link, undefined);
+  assert.equal(event.image, undefined);
+  const project = projectSchema(image).parse({ title: 't', summary: 's', discipline: 'd', links: [{}, { label: 'a', url: '/x/' }], images: [{}] });
+  assert.equal(project.links.length, 1);
+  assert.deepEqual(project.images, []);
+});
