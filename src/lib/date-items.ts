@@ -21,6 +21,8 @@ export interface DateItem {
   meta?: string;
   text?: string;
   link?: { url: string; label: string };
+  /** Lien vers la fiche du projet concerné (agenda), si le projet est affiché sur le site. */
+  project?: { url: string; title: string };
   /** Vidéos YouTube intégrées (actualités). */
   videos?: { src: string; title: string }[];
   /** Mise en page d'une actualité : annonce, récit, galerie ou brève (absente pour l'agenda). */
@@ -44,8 +46,12 @@ function linkOf(link: { url: string; label: string } | undefined, fallback?: str
   return label ? { url: link.url, label } : undefined;
 }
 
-export function eventItem(event: CollectionEntry<'events'>): DateItem {
+/** Projets affichés sur le site, par identifiant : un projet masqué (« active » décoché) ne donne pas de lien. */
+export type ProjectTitles = Map<string, string>;
+
+export function eventItem(event: CollectionEntry<'events'>, projects: ProjectTitles = new Map()): DateItem {
   const d = event.data;
+  const projectTitle = d.project ? projects.get(d.project.id) : undefined;
   const date = eventDateBlock({ ...d, dateNote: shown(d.dateNote) });
   return {
     datetime: dayString(d.date),
@@ -55,6 +61,8 @@ export function eventItem(event: CollectionEntry<'events'>): DateItem {
     meta: [shown(d.time), shown(d.place)].filter(Boolean).join(' · ') || undefined,
     text: shown(d.summary),
     link: linkOf(d.link, 'En savoir plus'),
+    image: d.image ? photoOf(d.image) : undefined,
+    project: d.project && projectTitle ? { url: `/projets/${d.project.id}/`, title: projectTitle } : undefined,
   };
 }
 
@@ -84,5 +92,18 @@ export function newsItem(item: CollectionEntry<'news'>, Content?: AstroComponent
     text: shown(d.summary),
     link: linkOf(d.cta),
     videos: youtubeClips(d.videos),
+  };
+}
+
+/** Version courte d'une actualité pour l'accueil : date, titre, chapeau et lien vers la page Actualités (ni photo, ni vidéo, ni texte). */
+export function newsTeaser(item: CollectionEntry<'news'>): DateItem {
+  const full = newsItem(item);
+  return {
+    datetime: full.datetime,
+    big: full.big,
+    small: full.small,
+    title: full.title,
+    text: full.text,
+    link: { url: `/actualites/#${item.id}`, label: 'Lire l\u2019actualité' },
   };
 }

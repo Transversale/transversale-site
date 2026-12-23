@@ -107,7 +107,6 @@ export const settingsSchema = (image: ImageFn) =>
       street: z.string(),
       postalCode: z.string(),
       city: z.string(),
-      country: z.string().default('Belgique'),
     }),
     companyNumber: z.string().optional(),
     foundedYear: z.number().int().optional(),

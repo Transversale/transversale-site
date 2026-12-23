@@ -132,6 +132,16 @@
 .acc-agenda__photo .acc-frame__img { --pos: 42% 50%; }
 .acc-agenda__more { margin-top: var(--space-6); }
 
+/* ---- 3b. Actualités (teaser) et bandeau des partenaires, sur blanc, entre l'agenda et les projets ---- */
+.acc-actus { padding-block: 0 var(--acc-pad); }
+.acc-actus__head { margin-bottom: var(--space-7); }
+.acc-actus__list { max-width: 60rem; }
+.acc-actus__more { margin-top: var(--space-6); }
+.acc-partners { padding-block: var(--space-7); border-top: 1px solid var(--line-strong); }
+.acc-partners__row { display: flex; flex-wrap: wrap; align-items: start; gap: var(--space-6) var(--space-9); }
+.acc-partners__group { display: grid; gap: var(--space-4); }
+@media (max-width: 639px) { .acc-partners__row { gap: var(--space-6); } }
+
 /* ---- 4. Projets : une scène plein cadre fixe, les trois projets défilent dessus ---- */
 .acc-projets { overflow: visible; background: var(--color-ink); color: var(--color-on-ink); }
 /* la scène : collée sous l'en-tête pendant toute la section ; trois photos superposées, une seule visible */

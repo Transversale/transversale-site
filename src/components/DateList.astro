@@ -71,6 +71,9 @@ const { items, as: Heading = 'h3', reveal = false, class: className } = Astro.pr
           </figure>
         ))}
         {item.link && <ActionLink class="date-list__link" href={item.link.url}>{item.link.label}</ActionLink>}
+        {item.project && (
+          <ActionLink class="date-list__project" href={item.project.url}>Voir le projet<span class="sr-only"> {item.project.title}</span></ActionLink>
+        )}
       </div>
     </li>
   ))}
