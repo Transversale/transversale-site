@@ -380,8 +380,3 @@ content:
             fields:
               - { name: src, label: Fichier du logo, type: image, options: { media: partners } }
               - { name: alt, label: Description du logo, type: string }
-          - name: showOnHome
-            label: Afficher le logo sur l'accueil
-            description: La Ville de Bruxelles doit toujours être affichée.
-            type: boolean
-            default: false

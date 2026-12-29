@@ -115,8 +115,6 @@ const partner = (image: ImageFn) =>
     role: z.enum(PARTNER_ROLES).default('partner'),
     url: z.string().optional(),
     logo: pictures(image).optional(),
-    /** Affiché sur l'accueil (la Ville de Bruxelles : obligatoire). */
-    showOnHome: z.boolean().default(false),
   });
 
 export const settingsSchema = (image: ImageFn) =>
