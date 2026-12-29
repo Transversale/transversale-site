@@ -285,6 +285,27 @@ test('à la une : plus aucun événement à venir, le bloc est masqué (null)', 
   assert.equal(pickFeaturedEvent('x', [], now), null);
 });
 
+test("l'appel à l'action de l'accueil est éditable (.pages.yml) et retombe sur les textes d'origine", () => {
+  const cfg = parse(readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8'));
+  const homeCfg = cfg.content.find((c) => c.name === 'contenu').items.find((c) => c.name === 'home');
+  const closing = homeCfg.fields.find((f) => f.name === 'closing');
+  assert.deepEqual(closing.fields.map((f) => f.name), ['title', 'lead', 'link']);
+  assert.equal(closing.fields.find((f) => f.name === 'link').component, 'link');
+  assert.equal(home.closing.title, 'Programmer nos projets');
+  assert.equal(home.closing.link.url, 'mailto:info@transversale.be');
+  const raw = JSON.parse(readFileSync(join(root, 'home/home.json'), 'utf8'));
+  for (const closingRaw of [undefined, {}, { title: '', lead: ' ', link: {} }]) {
+    const c = homeSchema(image).parse({ ...raw, closing: closingRaw }).closing;
+    assert.equal(c.title, 'Programmer nos projets');
+    assert.match(c.lead, /^Fanfare de rue/);
+    assert.equal(c.link, undefined);
+  }
+  const c = homeSchema(image).parse({ ...raw, closing: { title: 'T', link: { label: 'Go', url: 'https://x.be' } } }).closing;
+  assert.equal(c.title, 'T');
+  assert.equal(c.link.url, 'https://x.be');
+  assert.throws(() => homeSchema(image).parse({ ...raw, closing: { link: { label: 'a', url: 'www.x.be' } } }));
+});
+
 test('.pages.yml : la photo et le lien d’un événement sont facultatifs jusque dans leurs sous-champs', () => {
   const cfg = parse(readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8'));
   const eventsCfg = cfg.content.flatMap((c) => c.items ?? [c]).find((c) => c.name === 'events');

@@ -151,6 +151,15 @@ export const aboutSchema = (image: ImageFn) =>
     activities: z.array(z.string().min(1)).min(1),
   });
 
+/** Texte d'un champ de l'appel à l'action ; laissé vide dans Pages CMS, il reprend le texte d'origine. */
+export const CLOSING_DEFAULTS = {
+  title: 'Programmer nos projets',
+  lead: 'Fanfare de rue, création jeune public, film, ateliers : parlez-nous de votre lieu, de votre date et de votre public, nous vous répondons par e-mail.',
+  /** Bouton par défaut ; l'adresse (mailto: de l'e-mail du site) est ajoutée par la page. */
+  linkLabel: 'Écrire à Transversale',
+} as const;
+const orDefault = (fallback: string) => z.preprocess((v) => (blank(v) ? undefined : v), z.string().default(fallback));
+
 export const homeSchema = (image: ImageFn) =>
   z.object({
     hero: z.object({
@@ -167,6 +176,15 @@ export const homeSchema = (image: ImageFn) =>
     intro: z.object({ text: z.string() }),
     /** Aperçu des projets sur l'accueil : trois projets choisis pour montrer la variété (le reste est sur /projets/). */
     projects: z.object({ featured: z.array(ref('projects')).min(1).max(3) }),
+    /** Appel à l'action de fin de page (au-dessus du pied de page) : titre, texte et bouton (https://…, mailto:… ou page du site). */
+    closing: z.preprocess(
+      (v) => v ?? {},
+      z.object({
+        title: orDefault(CLOSING_DEFAULTS.title),
+        lead: orDefault(CLOSING_DEFAULTS.lead),
+        link: links.optional(),
+      }),
+    ),
     /** Photo posée à côté des prochaines dates. */
     agenda: z.object({ image: pictures(image).optional() }).default({}),
     sections: z.object({
