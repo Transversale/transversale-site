@@ -150,7 +150,7 @@ export const aboutSchema = (image: ImageFn) =>
     objectives: z.array(z.string().min(1)).min(1),
     /** Titre court de la section des activités (« Nos activités »). */
     activitiesTitle: z.string(),
-    /** Une activité : son texte et le slug de l'icône tapé dans Pages CMS (absent ou inconnu : l'icône de sa place, voir activity-icons.ts). Une simple chaîne (ancien format) reste acceptée. */
+    /** Une activité : son texte et le nom de son icône Material Symbols (tapé dans Pages CMS ; vide ou inconnu : icône générique, voir material-icons.ts). Une simple chaîne (ancien format) reste acceptée. */
     activities: z.array(z.preprocess(
       (a) => (typeof a === 'string' ? { text: a } : a),
       z.object({ text: z.string().min(1), icon: z.preprocess((v) => (blank(v) ? undefined : v), z.string().optional()) }),

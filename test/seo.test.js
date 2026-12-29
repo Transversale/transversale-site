@@ -41,14 +41,12 @@ function readPage(file) {
 
 let pages;
 let indexable;
-const NOINDEX = ['/404', '/reference-icones/'];
 let byPath;
 before(() => {
   const build = spawnSync(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build'], { cwd: root, encoding: 'utf8' });
   assert.equal(build.status, 0, `astro build a échoué :\n${build.stdout}\n${build.stderr}`);
   pages = htmlFiles().map(readPage);
-  // Hors indexation voulue : la 404 et la page de référence des icônes (lien depuis Pages CMS seulement).
-  indexable = pages.filter((p) => !NOINDEX.includes(p.path));
+  indexable = pages.filter((p) => p.path !== '/404');
   byPath = Object.fromEntries(pages.map((p) => [p.path, p]));
 });
 
@@ -179,17 +177,6 @@ test('la page 404 n’est pas indexée et n’a pas de lien canonique', () => {
   const p = byPath['/404'];
   assert.match(p.meta.robots, /noindex/);
   assert.equal(p.canonical, undefined);
-});
-
-test('la page de référence des icônes est construite, non indexée, hors sitemap', () => {
-  const p = byPath['/reference-icones/'];
-  assert.ok(p, 'page manquante : /reference-icones/');
-  assert.match(p.meta.robots, /noindex/);
-  assert.equal(p.canonical, undefined);
-  assert.doesNotMatch(readFileSync(join(dist, 'sitemap.xml'), 'utf8'), /reference-icones/);
-  const html = readFileSync(join(dist, 'reference-icones', 'index.html'), 'utf8');
-  for (const slug of ['creation', 'mediation', 'ateliers', 'evenements', 'gestion', 'expertise']) assert.match(html, new RegExp(`<code[^>]*>${slug}</code>`));
-  assert.equal((html.match(/class="ap-icon"/g) ?? []).length, 6);
 });
 
 test('les autres pages restent indexables (pas de noindex)', () => {
