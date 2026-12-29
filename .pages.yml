@@ -67,16 +67,18 @@ content:
             fields:
               - name: source
                 label: Que mettre à la une ?
+                description: "Le bandeau « À la une » de l'accueil se règle uniquement ici. Il ne change jamais la grande photo de l'accueil ci-dessous."
                 type: select
                 default: auto
                 options:
                   values:
-                    - { value: auto, label: "Automatique (la dernière actualité « à la une », sinon le prochain événement)" }
+                    - { value: auto, label: "Automatique (le prochain événement à venir)" }
                     - { value: news, label: Une actualité précise }
                     - { value: event, label: Un événement précis }
                     - { value: text, label: Un texte libre }
               - name: news
                 label: Actualité (si « Une actualité précise »)
+                description: "Utilisé seulement si « Que mettre à la une ? » est réglé sur « Une actualité précise ». Si laissé vide, le site affiche le prochain événement à venir."
                 type: reference
                 options:
                   collection: news
@@ -85,6 +87,7 @@ content:
                   search: title
               - name: event
                 label: Événement (si « Un événement précis »)
+                description: "Utilisé seulement si « Que mettre à la une ? » est réglé sur « Un événement précis ». Une fois la date passée (ou si laissé vide), le site passe automatiquement au prochain événement à venir."
                 type: reference
                 options:
                   collection: events
@@ -93,16 +96,19 @@ content:
                   search: title
               - name: title
                 label: Titre (si « Un texte libre »)
+                description: "Utilisé seulement si « Que mettre à la une ? » est réglé sur « Un texte libre »."
                 type: string
               - name: text
                 label: Texte (si « Un texte libre »)
+                description: "Court texte affiché sous le titre du bandeau « À la une » (mode « Un texte libre » uniquement)."
                 type: text
               - name: image
                 label: Grande photo de l'accueil (à droite du titre)
-                description: Affichée quel que soit le choix ci-dessus.
+                description: "Toujours affichée quel que soit le choix ci-dessus (la photo de l'actualité ou de l'événement mis à la une ne la remplace pas)."
                 component: picture
               - name: link
                 label: Lien (si « Un texte libre »)
+                description: "Bouton ou lien affiché sous le texte du bandeau « À la une » (mode « Un texte libre » uniquement)."
                 component: link
           - name: intro
             label: Présentation
@@ -192,7 +198,7 @@ content:
           label: Ajouter une date
         view:
           primary: title
-          fields: [title, date, place, featured]
+          fields: [title, date, place]
           sort: [date]
           default:
             sort: date
@@ -230,10 +236,6 @@ content:
               value: "{path}"
               label: "{title}"
               search: title
-          - name: featured
-            label: Mettre à la une
-            type: boolean
-            default: false
 
       - name: news
         label: Actualités
@@ -245,7 +247,7 @@ content:
           label: Ajouter une actualité
         view:
           primary: title
-          fields: [title, date, template, featured]
+          fields: [title, date, template]
           sort: [date]
           default:
             sort: date
@@ -265,10 +267,6 @@ content:
                 - { value: galerie, label: "Galerie — retour en images" }
                 - { value: bref, label: "Brève — une ou deux phrases" }
           - { name: summary, label: Chapeau (introduction courte), type: text }
-          - name: featured
-            label: Mettre à la une sur l'accueil
-            type: boolean
-            default: false
           - name: image
             label: Photo principale
             component: picture

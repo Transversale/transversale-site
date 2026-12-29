@@ -1,9 +1,8 @@
 ---
 title: "Layout : à la une"
 date: 2026-12-15
-summary: "Exemple de démonstration : une actualité cochée « Mettre à la une ». Elle apparaît à la une de l'accueil quand le choix est « Automatique ». À supprimer dans Pages CMS."
+summary: "Exemple de démonstration : cette actualité peut être choisie dans Page d'accueil → Emplacement « À la une ». À supprimer dans Pages CMS."
 template: annonce
-featured: true
 image:
   src: ../../assets/photos/chanteur-chapeau-rouge.jpg
   alt: Un homme à barbe grisonnante, coiffé d'un chapeau rouge, parle dans un micro sur fond sombre.
@@ -12,4 +11,4 @@ cta:
   url: /agenda/
 ---
 
-Dans Pages CMS, cochez « Mettre à la une sur l'accueil » : l'actualité prend la place du grand bloc de l'accueil.
+Pour afficher cette actualité dans le bandeau « À la une » de l'accueil, ouvrez **Page d'accueil → Emplacement « À la une »**, choisissez « Une actualité précise » puis sélectionnez-la. La grande photo de droite de l'accueil reste toujours celle définie dans **Page d'accueil**.

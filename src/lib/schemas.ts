@@ -92,7 +92,6 @@ export const eventSchema = (image: ImageFn) =>
     image: pictures(image).optional(),
     link: links.optional(),
     project: ref('projects').optional(),
-    featured: z.boolean().default(false),
   });
 
 export const newsSchema = (image: ImageFn) =>
@@ -101,7 +100,6 @@ export const newsSchema = (image: ImageFn) =>
     date: day,
     summary: z.string().optional().describe('Chapeau'),
     template: z.enum(NEWS_TEMPLATES).default('annonce'),
-    featured: z.boolean().default(false),
     image: pictures(image).optional(),
     gallery: pictures(image).list(),
     videos: videos.list(),
@@ -158,7 +156,7 @@ export const aboutSchema = (image: ImageFn) =>
 export const homeSchema = (image: ImageFn) =>
   z.object({
     hero: z.object({
-      /** news | event : référence ; text : texte libre ; auto : première actu « à la une », sinon prochain événement « à la une » */
+      /** news | event : référence ; text : texte libre ; auto : prochain événement à venir */
       source: z.enum(['auto', 'news', 'event', 'text']).default('auto'),
       news: ref('news').optional(),
       event: ref('events').optional(),

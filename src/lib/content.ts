@@ -2,6 +2,7 @@
 import { getCollection, getEntry } from 'astro:content';
 import { byDateDesc, upcoming } from './events.ts';
 import { withRealTitle } from './clean.ts';
+import { resolveHero } from './featured.ts';
 
 export async function getSettings() {
   const entry = await getEntry('settings', 'settings');
@@ -38,31 +39,23 @@ export async function getNews() {
 }
 
 /**
- * Emplacement « à la une » de l'accueil.
- * - source news / event : l'entrée référencée dans home.json ;
- * - text : texte libre ;
- * - auto (ou référence introuvable) : première actualité « à la une », sinon premier événement
- *   « à la une » à venir, sinon prochain événement.
+ * Emplacement « à la une » de l'accueil, piloté uniquement depuis `home.json` :
+ * - `text` : texte libre (`title`, `text`, `link`) ;
+ * - `news` : l'actualité référencée (si vide : mode `auto`) ;
+ * - `event` : l'événement référencé ; s'il est déjà passé (ou vide), mode `auto` ;
+ * - `auto` : prochain événement à venir (hors `TODO` et hors passés), sinon `null`.
  */
-export async function getHero() {
-  const home = await getHome();
-  const { hero } = home;
-  if (hero.source === 'text') {
-    return { kind: 'text' as const, title: hero.title ?? '', text: hero.text, image: hero.image, link: hero.link };
-  }
-  if (hero.source === 'news' && hero.news) {
-    const entry = await getEntry('news', hero.news.id);
-    if (entry) return { kind: 'news' as const, entry };
-    throw new Error(`home.json : l'actualité « ${hero.news.id} » n'existe pas`);
-  }
-  if (hero.source === 'event' && hero.event) {
-    const entry = await getEntry('events', hero.event.id);
-    if (entry) return { kind: 'event' as const, entry };
-    throw new Error(`home.json : l'événement « ${hero.event.id} » n'existe pas`);
-  }
-  const news = (await getNews()).find((n) => n.data.featured);
-  if (news) return { kind: 'news' as const, entry: news };
-  const events = await getUpcomingEvents();
-  const event = events.find((e) => e.data.featured) ?? events[0];
-  return event ? { kind: 'event' as const, entry: event } : null;
+export async function getHero(now = new Date()) {
+  const { hero } = await getHome();
+  const [newsEntry, eventEntry, upcomingEvents] = await Promise.all([
+    hero.source === 'news' && hero.news ? getEntry('news', hero.news.id) : undefined,
+    hero.source === 'event' && hero.event ? getEntry('events', hero.event.id) : undefined,
+    getUpcomingEvents(now),
+  ]);
+  return resolveHero(hero, {
+    getNewsEntry: () => newsEntry,
+    getEventEntry: () => eventEntry,
+    upcomingEvents,
+    now,
+  });
 }
