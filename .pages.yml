@@ -222,12 +222,24 @@ content:
           - { name: time, label: Heure (ex. 20h00), type: string }
           - { name: place, label: Lieu, type: string, required: true }
           - { name: summary, label: Texte court, type: text }
+          # Photo et lien facultatifs : pas de composant partagé (ses sous-champs sont obligatoires et bloqueraient l'enregistrement).
+          # Le site ignore une photo sans fichier et un lien incomplet ; avec une photo, la description reste obligatoire (schemas.ts).
           - name: image
-            label: Photo
-            component: picture
+            label: Photo (facultatif)
+            type: object
+            fields:
+              - { name: src, label: Photo, type: image }
+              - name: alt
+                label: Description de la photo (obligatoire si une photo est ajoutée)
+                description: "Décrire ce qu'on voit, en une phrase. Ex. : « Six musiciens posent devant une porte bleue. »"
+                type: string
+              - { name: caption, label: Légende ou crédit (facultatif), type: string }
           - name: link
-            label: Lien (billetterie, infos…)
-            component: link
+            label: Lien (billetterie, infos… — facultatif)
+            type: object
+            fields:
+              - { name: label, label: Texte du lien, type: string }
+              - { name: url, label: Adresse (https://… ou mailto:…), type: string }
           - name: project
             label: Projet concerné
             type: reference

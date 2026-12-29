@@ -35,3 +35,11 @@ test('réglages : le champ « pays » n’existe plus (le JSON-LD écrit BE lui-
   assert.doesNotMatch(readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8'), /name: country/);
   assert.doesNotMatch(readFileSync(new URL('../src/content/settings/settings.json', import.meta.url), 'utf8'), /country/);
 });
+
+test('agenda : sans lien ni photo, la ligne n’a ni lien, ni photo', () => {
+  const item = eventItem(event({ link: undefined, image: undefined }));
+  assert.equal(item.link, undefined);
+  assert.equal(item.image, undefined);
+  // un lien sans adresse ne donne pas de lien mort
+  assert.equal(eventItem(event({ link: { url: '', label: 'Billets' } })).link, undefined);
+});
