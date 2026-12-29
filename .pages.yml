@@ -156,7 +156,6 @@ content:
               - { name: agenda, label: Prochaines dates, type: boolean, default: true }
               - { name: projects, label: Aperçu des projets, type: boolean, default: true }
               - { name: news, label: Actualités, type: boolean, default: true }
-              - { name: partners, label: Logos des partenaires, type: boolean, default: true }
           - { name: agendaCount, label: Nombre de dates affichées (3 au plus), type: number, default: 3, options: { min: 1, max: 3 } }
           - { name: newsCount, label: Nombre d'actualités affichées, type: number, default: 3, options: { min: 1, max: 12 } }
 
@@ -233,12 +232,24 @@ content:
           - { name: time, label: Heure (ex. 20h00), type: string }
           - { name: place, label: Lieu, type: string, required: true }
           - { name: summary, label: Texte court, type: text }
+          # Photo et lien facultatifs : pas de composant partagé (ses sous-champs sont obligatoires et bloqueraient l'enregistrement).
+          # Le site ignore une photo sans fichier et un lien incomplet ; avec une photo, la description reste obligatoire (schemas.ts).
           - name: image
-            label: Photo
-            component: picture
+            label: Photo (facultatif)
+            type: object
+            fields:
+              - { name: src, label: Photo, type: image }
+              - name: alt
+                label: Description de la photo (obligatoire si une photo est ajoutée)
+                description: "Décrire ce qu'on voit, en une phrase. Ex. : « Six musiciens posent devant une porte bleue. »"
+                type: string
+              - { name: caption, label: Légende ou crédit (facultatif), type: string }
           - name: link
-            label: Lien (billetterie, infos…)
-            component: link
+            label: Lien (billetterie, infos… — facultatif)
+            type: object
+            fields:
+              - { name: label, label: Texte du lien, type: string }
+              - { name: url, label: Adresse (https://… ou mailto:…), type: string }
           - name: project
             label: Projet concerné
             type: reference
@@ -278,9 +289,18 @@ content:
                 - { value: galerie, label: "Galerie — retour en images" }
                 - { value: bref, label: "Brève — une ou deux phrases" }
           - { name: summary, label: Chapeau (introduction courte), type: text }
+          # Photo facultative : pas de composant partagé (ses sous-champs sont obligatoires et bloqueraient l'enregistrement).
+          # Le site ignore une photo sans fichier ; avec une photo, la description reste obligatoire (schemas.ts).
           - name: image
-            label: Photo principale
-            component: picture
+            label: Photo principale (facultatif)
+            type: object
+            fields:
+              - { name: src, label: Photo, type: image }
+              - name: alt
+                label: Description de la photo (obligatoire si une photo est ajoutée)
+                description: "Décrire ce qu'on voit, en une phrase. Ex. : « Six musiciens posent devant une porte bleue. »"
+                type: string
+              - { name: caption, label: Légende ou crédit (facultatif), type: string }
           - name: gallery
             label: Galerie de photos (mise en page « Galerie »)
             component: picture
@@ -392,8 +412,3 @@ content:
             fields:
               - { name: src, label: Fichier du logo, type: image, options: { media: partners } }
               - { name: alt, label: Description du logo, type: string }
-          - name: showOnHome
-            label: Afficher le logo sur l'accueil
-            description: La Ville de Bruxelles doit toujours être affichée.
-            type: boolean
-            default: false
