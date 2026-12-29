@@ -15,12 +15,12 @@
      en paysage : photo à gauche, texte à droite) et « empilée » (téléphone, tablette en portrait : photo en haut, texte
      dessous sur toute la largeur). */
   --acc-split: 0.46;
-  /* largeur du titre en em (« la culture, » avec son retrait en escalier + la barre qui le dépasse) : l'échelle du titre
+  /* largeur du titre en em (« et accompagner » avec son retrait en escalier + la barre qui le dépasse) : l'échelle du titre
      en découle, il tient donc dans sa colonne à toutes les largeurs au lieu de déborder du .wrap */
-  --acc-title-em: 6.7;
+  --acc-title-em: 10.4;
 }
 @media (max-width: 799px), (max-width: 1023px) and (orientation: portrait) { .acc { --acc-split: 0; } }
-@media (max-width: 639px) { .acc { --acc-title-em: 6.5; } }
+@media (max-width: 639px) { .acc { --acc-title-em: 10.2; } }
 .acc > section { position: relative; isolation: isolate; overflow: clip; }
 
 /* ---- 1. Pièces communes : plan photo, cadre, barre, titres ---- */
