@@ -8,7 +8,7 @@ import {
   aboutSchema, eventSchema, homeSchema, newsSchema, projectSchema, settingsSchema,
 } from '../src/lib/schemas.ts';
 import { projectLinks } from '../src/lib/project-links.ts';
-import { isUpcoming, upcoming, todayInBrussels, formatEventDates } from '../src/lib/events.ts';
+import { isUpcoming, upcoming, todayInBrussels, formatEventDates, splitByTime, pickFeaturedEvent, lastDay } from '../src/lib/events.ts';
 
 const root = new URL('../src/content/', import.meta.url).pathname;
 // En test, image() est remplacé par une chaîne dont on vérifie ensuite l'existence sur disque.
@@ -222,4 +222,65 @@ test('PageCMS : un lien, une image ou un bouton vide ({} ou champs vides) vaut �
   const project = projectSchema(image).parse({ title: 't', summary: 's', discipline: 'd', links: [{}, { label: 'a', url: '/x/' }], images: [{}] });
   assert.equal(project.links.length, 1);
   assert.deepEqual(project.images, []);
+});
+
+// ---- agenda : à venir / passés, recalculés selon « maintenant » (au build et dans le navigateur) ----
+const span = (e) => ({ start: e.start, last: e.last });
+const rows = [
+  { id: 'vieux', start: '2026-03-01', last: '2026-03-01' },
+  { id: 'mai', start: '2027-05-01', last: '2027-05-31' },
+  { id: 'stage', start: '2026-12-21', last: '2026-12-23' },
+  { id: 'hier', start: '2026-12-21', last: '2026-12-21' },
+  { id: 'demain', start: '2026-12-23', last: '2026-12-23' },
+];
+
+test('splitByTime : à venir du plus proche au plus lointain, passés du plus récent au plus ancien', () => {
+  const r = splitByTime(rows, span, now); // 22 décembre 2026
+  assert.deepEqual(r.upcoming.map((e) => e.id), ['stage', 'demain', 'mai']);
+  assert.deepEqual(r.past.map((e) => e.id), ['hier', 'vieux']);
+});
+
+test('splitByTime ne retire jamais rien : tout événement est dans à venir ou passés', () => {
+  for (const t of ['2026-01-01T12:00:00Z', '2026-12-22T10:00:00+01:00', '2027-06-01T12:00:00Z', '2030-01-01T00:00:00Z']) {
+    const r = splitByTime(rows, span, new Date(t));
+    assert.equal(r.upcoming.length + r.past.length, rows.length);
+    assert.deepEqual([...r.upcoming, ...r.past].map((e) => e.id).sort(), rows.map((e) => e.id).sort());
+  }
+});
+
+test('splitByTime : un événement bascule dans « passés » le lendemain de son dernier jour (fuseau de Bruxelles)', () => {
+  const one = [{ id: 'stage', start: '2026-12-21', last: '2026-12-23' }];
+  assert.equal(splitByTime(one, span, new Date('2026-12-23T23:30:00Z')).upcoming.length, 0); // 00h30 le 24 à Bruxelles : passé
+  assert.equal(splitByTime(one, span, new Date('2026-12-23T22:30:00Z')).upcoming.length, 1); // 23h30 le 23 : encore à venir
+  assert.equal(splitByTime(one, span, new Date('2026-12-23T12:00:00Z')).past.length, 0);
+});
+
+test('lastDay : endDate sinon date', () => {
+  assert.equal(lastDay({ date: d('2026-12-21'), endDate: d('2026-12-23') }), '2026-12-23');
+  assert.equal(lastDay({ date: d('2026-12-21') }), '2026-12-21');
+});
+
+// ---- accueil : « à la une » événementiel ----
+const cands = [
+  { id: 'stage', start: '2026-12-21', last: '2026-12-23', featured: false },
+  { id: 'avril', start: '2027-04-10', last: '2027-04-10', featured: false },
+  { id: 'mai', start: '2027-05-01', last: '2027-05-31', featured: true },
+];
+
+test('à la une : l\'événement choisi reste tant qu\'il n\'est pas passé', () => {
+  assert.equal(pickFeaturedEvent('stage', cands, now), 'stage');
+  assert.equal(pickFeaturedEvent('avril', cands, now), 'avril');
+});
+
+test('à la une : un événement choisi passé laisse la place au prochain « à la une », sinon au prochain à venir', () => {
+  const after = new Date('2026-12-29T12:00:00Z');
+  assert.equal(pickFeaturedEvent('stage', cands, after), 'mai');
+  const noFeatured = cands.map((c) => ({ ...c, featured: false }));
+  assert.equal(pickFeaturedEvent('stage', noFeatured, after), 'avril');
+  assert.equal(pickFeaturedEvent(undefined, noFeatured, after), 'avril');
+});
+
+test('à la une : plus aucun événement à venir, le bloc est masqué (null)', () => {
+  assert.equal(pickFeaturedEvent('mai', cands, new Date('2027-06-01T12:00:00Z')), null);
+  assert.equal(pickFeaturedEvent('x', [], now), null);
 });

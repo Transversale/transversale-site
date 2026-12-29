@@ -21,7 +21,7 @@ const { items, as: Heading = 'h3', reveal = false, class: className } = Astro.pr
 
 <ol class:list={['date-list', className]} role="list">
   {items.map((item) => (
-    <li id={item.id} class:list={['date-list__item', item.template && `date-list__item--${item.template}`, { 'date-list__item--link': item.link }]} data-reveal={reveal ? '' : undefined}>
+    <li id={item.id} class:list={['date-list__item', item.template && `date-list__item--${item.template}`, { 'date-list__item--link': item.link }]} data-reveal={reveal ? '' : undefined} data-start={item.last ? item.datetime : undefined} data-last={item.last}>
       <p class="date-list__when">
         <time datetime={item.datetime}>
           <span class="date-list__big">{item.big}</span>

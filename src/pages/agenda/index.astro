@@ -4,26 +4,38 @@ import Page from '../../components/Page.astro';
 import Button from '../../components/Button.astro';
 import DateList from '../../components/DateList.astro';
 import { eventItem } from '../../lib/date-items.ts';
-import { getProjects, getSettings, getUpcomingEvents } from '../../lib/content.ts';
+import { getEvents, getProjects, getSettings } from '../../lib/content.ts';
+import { dayString, lastDay, splitByTime } from '../../lib/events.ts';
 
 const settings = await getSettings();
-const events = await getUpcomingEvents();
 const projectTitles = new Map((await getProjects()).map((p) => [p.id, p.data.title]));
+// Aucun événement n'est retiré : à venir et passés ont chacun leur section. Le rangement du build est recalculé dans le
+// navigateur (src/scripts/agenda-split.ts), pour rester juste entre deux builds.
+const { upcoming, past } = splitByTime(
+  await getEvents(),
+  (e) => ({ start: dayString(e.data.date), last: lastDay(e.data) }),
+);
+const toItems = (list: typeof upcoming) => list.map((e) => eventItem(e, projectTitles));
 ---
 
 <Base og="agenda" title="Agenda" description="L’agenda de Transversale : concerts, ateliers, stages et mini-festival.">
   <Page>
     <h1>Agenda</h1>
-    {events.length === 0 ? (
-      <>
+    <section class="agenda-section" aria-labelledby="agenda-avenir-h" data-agenda="upcoming">
+      <h2 id="agenda-avenir-h" class="agenda-section__title">Événements à venir</h2>
+      <div data-agenda-empty hidden={upcoming.length > 0}>
         <p class="page__lead">Aucune date n’est annoncée pour le moment. Écrivez-nous pour être prévenu·e des prochaines.</p>
         <div class="btn-row"><Button href={`mailto:${settings.email}`} arrow>Écrire à Transversale</Button></div>
-      </>
-    ) : (
-      <>
-        <p class="page__lead">Les prochains rendez-vous de Transversale, annoncés dès qu’ils sont confirmés.</p>
-        <DateList class="page__list" items={events.map((e) => eventItem(e, projectTitles))} as="h2" />
-      </>
-    )}
+      </div>
+      <p class="page__lead" data-agenda-lead hidden={upcoming.length === 0}>Les prochains rendez-vous de Transversale, annoncés dès qu’ils sont confirmés.</p>
+      <DateList class="page__list" items={toItems(upcoming)} as="h3" />
+    </section>
+    <section class="agenda-section agenda-section--past" aria-labelledby="agenda-passes-h" data-agenda="past" hidden={past.length === 0}>
+      <h2 id="agenda-passes-h" class="agenda-section__title">Événements passés</h2>
+      <DateList class="page__list" items={toItems(past)} as="h3" />
+    </section>
   </Page>
+  <script>
+    import '../../scripts/agenda-split.ts';
+  </script>
 </Base>

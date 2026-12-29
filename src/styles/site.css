@@ -170,6 +170,17 @@ footer.closing > .wrap { height: auto; grid-template-rows: none; grid-auto-rows:
 
 /* ---- 14. Agenda, actualités, à propos : le contenu des collections, posé dans la page ---- */
 .page .page__list { margin-top: var(--space-7); max-width: 60rem; }
+/* Agenda : « à venir » puis « passés », deux sections ; les passés restent consultables mais plus discrets (date en prune au lieu
+   de vermillon, plus petite, titre plus petit) sans baisser le contraste du texte. */
+.agenda-section[hidden], .agenda-section [hidden] { display: none; }
+.agenda-section__title { margin-top: var(--space-7); font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1.1; }
+.agenda-section__title + .page__lead, .agenda-section__title + [data-agenda-empty] { margin-top: var(--space-3); }
+.agenda-section .page__list { margin-top: var(--space-5); }
+.agenda-section--past { margin-top: var(--space-8); }
+.agenda-section--past .date-list { --date-accent: var(--color-ink); border-top-width: 1px; }
+.agenda-section--past .date-list__item { padding-block: var(--space-4); }
+.agenda-section--past .date-list__big { font-size: clamp(1.8rem, 1.5rem + 1vw, 2.5rem); }
+.agenda-section--past .date-list .date-list__title { font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem); }
 
 /* 14.1 La liste des dates (DateList) : la même à l'accueil (#agenda), sur l'Agenda et les Actualités.
    Un trait prune ouvre la liste, un filet sépare les lignes ; la date en Shrikhand vermillon (grand texte : 4,2:1),

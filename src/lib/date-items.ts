@@ -2,7 +2,7 @@
 // Les textes encore marqués TODO ne s'affichent pas (shown) ; la typographie française est appliquée.
 import type { CollectionEntry } from 'astro:content';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
-import { dayString, eventDateBlock } from './events.ts';
+import { dayString, eventDateBlock, lastDay } from './events.ts';
 import { shown } from './clean.ts';
 import { typo } from './typo.ts';
 import { youtubeClips } from './youtube.ts';
@@ -12,6 +12,8 @@ export interface DateItem {
   id?: string;
   /** AAAA-MM-JJ, pour <time datetime>. */
   datetime: string;
+  /** Dernier jour (AAAA-MM-JJ), pour ranger l'événement « à venir » ou « passé » (agenda). */
+  last?: string;
   /** Grand chiffre ou mot (« 21–23 », « mai »). */
   big: string;
   /** Second niveau (« décembre 2026 »). */
@@ -55,6 +57,7 @@ export function eventItem(event: CollectionEntry<'events'>, projects: ProjectTit
   const date = eventDateBlock({ ...d, dateNote: shown(d.dateNote) });
   return {
     datetime: dayString(d.date),
+    last: lastDay(d),
     big: date.big,
     small: date.small || undefined,
     title: shown(d.title) ?? '',
