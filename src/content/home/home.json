@@ -28,7 +28,7 @@
     "agenda": true,
     "projects": true,
     "news": true,
-    "partners": true
+    "partners": false
   },
   "agendaCount": 3,
   "newsCount": 3
