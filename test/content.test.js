@@ -80,9 +80,9 @@ test('les références (projet, hero) pointent vers des entrées existantes', ()
   if (home.hero.event) assert.ok(events.some((e) => e.id === home.hero.event.id));
 });
 
-test('le logo de la Ville de Bruxelles est sur l\'accueil, aucune trace de la FWB', () => {
+test('le logo de la Ville de Bruxelles est dans les réglages, aucune trace de la FWB', () => {
   const bxl = settings.partners.find((p) => /ville de bruxelles/i.test(p.name));
-  assert.ok(bxl?.logo && bxl.showOnHome);
+  assert.ok(bxl?.logo);
   const corpus = readdirSync(root, { recursive: true, withFileTypes: true })
     .filter((d) => d.isFile() && /\.(md|json)$/.test(d.name))
     .map((d) => readFileSync(join(d.parentPath, d.name), 'utf8')).join('\n');
@@ -320,4 +320,60 @@ test('icônes : nom vide, inconnu ou mal tapé → icône générique ; casse, e
   assert.equal(activityIcon('theater comedy'), 'theater_comedy');
   assert.equal(activityIcon('theater-comedy'), 'theater_comedy');
   assert.equal(activityIcon(FALLBACK_ICON), FALLBACK_ICON);
+});
+
+test("l'appel à l'action de l'accueil est éditable (.pages.yml) et retombe sur les textes d'origine", () => {
+  const cfg = parse(readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8'));
+  const homeCfg = cfg.content.find((c) => c.name === 'contenu').items.find((c) => c.name === 'home');
+  const closing = homeCfg.fields.find((f) => f.name === 'closing');
+  assert.deepEqual(closing.fields.map((f) => f.name), ['title', 'lead', 'link']);
+  assert.equal(closing.fields.find((f) => f.name === 'link').component, 'link');
+  assert.equal(home.closing.title, 'Programmer nos projets');
+  assert.equal(home.closing.link.url, 'mailto:info@transversale.be');
+  const raw = JSON.parse(readFileSync(join(root, 'home/home.json'), 'utf8'));
+  for (const closingRaw of [undefined, {}, { title: '', lead: ' ', link: {} }]) {
+    const c = homeSchema(image).parse({ ...raw, closing: closingRaw }).closing;
+    assert.equal(c.title, 'Programmer nos projets');
+    assert.match(c.lead, /^Fanfare de rue/);
+    assert.equal(c.link, undefined);
+  }
+  const c = homeSchema(image).parse({ ...raw, closing: { title: 'T', link: { label: 'Go', url: 'https://x.be' } } }).closing;
+  assert.equal(c.title, 'T');
+  assert.equal(c.link.url, 'https://x.be');
+  assert.throws(() => homeSchema(image).parse({ ...raw, closing: { link: { label: 'a', url: 'www.x.be' } } }));
+});
+
+test('.pages.yml : la photo et le lien d’un événement sont facultatifs jusque dans leurs sous-champs', () => {
+  const cfg = parse(readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8'));
+  const eventsCfg = cfg.content.flatMap((c) => c.items ?? [c]).find((c) => c.name === 'events');
+  for (const name of ['image', 'link']) {
+    const field = eventsCfg.fields.find((f) => f.name === name);
+    assert.ok(field, name);
+    assert.ok(!field.required, `${name} ne doit pas être obligatoire`);
+    assert.ok(!field.component, `${name} : un composant partagé rendrait ses sous-champs obligatoires`);
+    for (const sub of field.fields) assert.ok(!sub.required, `${name}.${sub.name} ne doit pas être obligatoire`);
+  }
+  // sans fichier, la photo est absente ; avec un fichier, la description reste obligatoire
+  const base = { title: 't', date: '2027-01-01', place: 'p' };
+  const parsed = eventSchema(image).parse({ ...base, image: { src: '', alt: '', caption: '' }, link: { label: '', url: '' } });
+  assert.equal(parsed.image, undefined);
+  assert.equal(parsed.link, undefined);
+  assert.equal(eventSchema(image).parse(base).link, undefined);
+});
+
+test('.pages.yml : la photo principale d’une actualité est facultative jusque dans ses sous-champs', () => {
+  const cfg = parse(readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8'));
+  const newsCfg = cfg.content.flatMap((c) => c.items ?? [c]).find((c) => c.name === 'news' && c.type === 'collection');
+  const field = newsCfg.fields.find((f) => f.name === 'image');
+  assert.ok(!field.required && !field.component, 'image : ni obligatoire ni composant partagé');
+  for (const sub of field.fields) assert.ok(!sub.required, `image.${sub.name} ne doit pas être obligatoire`);
+  // une actualité enregistrée sans photo (champ absent ou vide) est valide, quelle que soit la mise en page
+  for (const template of ['annonce', 'recit', 'galerie', 'bref']) {
+    for (const img of [undefined, {}, { src: '', alt: '', caption: '' }]) {
+      const parsed = newsSchema(image).parse({ title: 't', date: '2027-01-01', template, image: img });
+      assert.equal(parsed.image, undefined, `${template} ${JSON.stringify(img)}`);
+    }
+  }
+  // avec un fichier, la description reste obligatoire
+  assert.throws(() => newsSchema(image).parse({ title: 't', date: '2027-01-01', image: { src: 'x.jpg', alt: '' } }));
 });

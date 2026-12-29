@@ -15,12 +15,12 @@
      en paysage : photo à gauche, texte à droite) et « empilée » (téléphone, tablette en portrait : photo en haut, texte
      dessous sur toute la largeur). */
   --acc-split: 0.46;
-  /* largeur du titre en em (« transmettre, » avec son retrait en escalier + la barre qui le dépasse) : l'échelle du titre
+  /* largeur du titre en em (« et accompagner » avec son retrait en escalier + la barre qui le dépasse) : l'échelle du titre
      en découle, il tient donc dans sa colonne à toutes les largeurs au lieu de déborder du .wrap */
-  --acc-title-em: 8.05;
+  --acc-title-em: 10.4;
 }
 @media (max-width: 799px), (max-width: 1023px) and (orientation: portrait) { .acc { --acc-split: 0; } }
-@media (max-width: 639px) { .acc { --acc-title-em: 7.85; } }
+@media (max-width: 639px) { .acc { --acc-title-em: 10.2; } }
 .acc > section { position: relative; isolation: isolate; overflow: clip; }
 
 /* ---- 1. Pièces communes : plan photo, cadre, barre, titres ---- */
@@ -84,14 +84,14 @@
 }
 .acc-line { display: block; overflow: clip; overflow-clip-margin: 0.08em; padding-bottom: 0.06em; }
 .acc-line > span { display: inline-block; }
-/* escalier : chaque verbe un cran plus loin, comme une affiche de spectacle */
+/* escalier : chaque ligne un cran plus loin, comme une affiche de spectacle */
 .acc-line:nth-child(2) { padding-left: 0.9em; }
 .acc-line:nth-child(3) { padding-left: 0.3em; }
 .acc-hero__trait {
   position: absolute; z-index: -1; left: 0; bottom: 0.02em; width: 104%;
 }
 .acc-hero__foot { display: grid; gap: var(--space-5); justify-items: start; padding-left: 0.3em; }
-.acc-hero__title + .acc-hero__foot { padding-left: calc(0.3 * var(--acc-fs)); } /* sous « accompagner », décalé comme lui */
+.acc-hero__title + .acc-hero__foot { padding-left: calc(0.3 * var(--acc-fs)); } /* sous « ensemble », décalé comme lui */
 .acc-hero__lead { max-width: 33em; margin: 0; font-size: clamp(1.125rem, 1rem + 0.4vw, 1.4rem); line-height: 1.45; color: var(--color-on-ink); }
 .acc .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
 
@@ -137,10 +137,6 @@
 .acc-actus__head { margin-bottom: var(--space-7); }
 .acc-actus__list { max-width: 60rem; }
 .acc-actus__more { margin-top: var(--space-6); }
-.acc-partners { padding-block: var(--space-7); border-top: 1px solid var(--line-strong); }
-.acc-partners__row { display: flex; flex-wrap: wrap; align-items: start; gap: var(--space-6) var(--space-9); }
-.acc-partners__group { display: grid; gap: var(--space-4); }
-@media (max-width: 639px) { .acc-partners__row { gap: var(--space-6); } }
 
 /* ---- 4. Projets : une scène plein cadre fixe, les trois projets défilent dessus ---- */
 .acc-projets { overflow: visible; background: var(--color-ink); color: var(--color-on-ink); }
@@ -209,7 +205,7 @@
 
 /* ---- 9. Mouvement ---- */
 @media (prefers-reduced-motion: no-preference) {
-  /* 9.1 Entrée du héros : la photo se pose, les verbes montent de leur masque, la barre se trace à travers */
+  /* 9.1 Entrée du héros : la photo se pose, les lignes montent de leur masque, la barre se trace à travers */
   .acc-hero__img { animation: acc-settle 1600ms cubic-bezier(0.16, 1, 0.3, 1) both; }
   .acc-line > span { animation: acc-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(140ms + var(--i, 0) * 110ms); }
   .acc-hero__trait { animation: acc-draw 850ms cubic-bezier(0.65, 0, 0.35, 1) 560ms both; }

@@ -8,12 +8,12 @@ import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import ActionLink from '../components/ActionLink.astro';
 import DateList from '../components/DateList.astro';
-import PartnerStrip from '../components/PartnerStrip.astro';
 import { getHero, getHome, getNews, getProjects, getSettings, getUpcomingEvents } from '../lib/content.ts';
 import { toFeatured } from '../lib/featured.ts';
 import { dayString, lastDay, pickFeaturedEvent } from '../lib/events.ts';
 import { eventItem, newsTeaser } from '../lib/date-items.ts';
 import { typo } from '../lib/typo.ts';
+import { CLOSING_DEFAULTS } from '../lib/schemas.ts';
 import '../styles/accueil.css';
 
 const home = await getHome();
@@ -42,10 +42,6 @@ const projects = await getProjects();
 const projectTitles = new Map(projects.map((p) => [p.id, p.data.title]));
 // Actualités : un teaser (date, titre, chapeau), les plus récentes d'abord ; le détail est sur /actualites/.
 const news = (await getNews()).slice(0, home.newsCount);
-// Logos : seulement ceux cochés « Afficher sur l'accueil » et qui ont un logo, la Ville de Bruxelles (soutien) d'abord.
-const logos = settings.partners.filter((p) => p.showOnHome && p.logo);
-const supporters = logos.filter((p) => p.role === 'support');
-const partners = logos.filter((p) => p.role !== 'support');
 // Aperçu : les projets choisis dans home.json (« projects.featured »), pas les premiers de la liste.
 const teaser = home.projects.featured
   .map((r) => projects.find((p) => p.id === r.id))
@@ -53,6 +49,8 @@ const teaser = home.projects.featured
 const heroImage = home.hero.image;
 const agendaImage = home.agenda.image;
 const accroche = typo(home.intro.text);
+// Grand titre : une phrase ; chaque retour à la ligne saisi dans Pages CMS ouvre une ligne de l'escalier.
+const heroLines = home.intro.title.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => typo(l));
 ---
 
 <Base
@@ -61,10 +59,10 @@ const accroche = typo(home.intro.text);
   title={`${settings.siteName} asbl · Créer, transmettre, accompagner à Bruxelles`}
   description="Transversale imagine des projets ouverts à toutes et tous, au croisement de la création artistique, de la participation citoyenne et de la vie locale."
   close={{
-    title: 'Programmer nos projets',
-    lead: 'Fanfare de rue, création jeune public, film, ateliers : parlez-nous de votre lieu, de votre date et de votre public, nous vous répondons par e-mail.',
-    label: 'Écrire à Transversale',
-    href: `mailto:${settings.email}`,
+    title: home.closing.title,
+    lead: home.closing.lead,
+    label: home.closing.link?.label ?? CLOSING_DEFAULTS.linkLabel,
+    href: home.closing.link?.url ?? `mailto:${settings.email}`,
   }}
 >
   <script is:inline>
@@ -72,8 +70,8 @@ const accroche = typo(home.intro.text);
     (function(d){d.classList.add('acc-js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('acc-rm');setTimeout(function(){d.classList.add('acc-safe')},4000)})(document.documentElement);
   </script>
   <div class="acc">
-    <!-- Tableau 1 : le héros. La photo en duotone remplit l'écran sur un plan lent ; les trois verbes, en escalier,
-         sortent de la bouche du chanteur ; la barre se trace sous le dernier. -->
+    <!-- Tableau 1 : le héros. La photo en duotone remplit l'écran sur un plan lent ; la phrase des trois missions, en escalier,
+         sortent de la bouche du chanteur ; la barre se trace sous la dernière. -->
     <section class="acc-hero ground-inverse" aria-labelledby="hero-h" data-px-box>
       {heroImage && (
         <div class="acc-plate acc-hero__plate" data-px="0.5" data-px-m="0.4" data-px-mode="top">
@@ -82,9 +80,7 @@ const accroche = typo(home.intro.text);
       )}
       <div class="acc-hero__copy wrap" data-px="0.35" data-px-copy>
         <h1 id="hero-h" class="acc-hero__title">
-          <span class="acc-line" style="--i: 0"><span>Créer,</span></span>
-          <span class="acc-line" style="--i: 1"><span>transmettre,</span></span>
-          <span class="acc-line" style="--i: 2"><span>accompagner</span></span>
+          {heroLines.map((line, i) => <><span class="acc-line" style={`--i: ${i}`}><span>{line}</span></span>{' '}</>)}
           <span class="acc-trait acc-hero__trait" aria-hidden="true"></span>
         </h1>
         <div class="acc-hero__foot">
@@ -156,26 +152,6 @@ const accroche = typo(home.intro.text);
           <div class="acc-actus__more" data-reveal>
             <ActionLink href="/actualites/">Voir toutes les actualités</ActionLink>
           </div>
-        </div>
-      </section>
-    )}
-
-    <!-- Partenaires : le bandeau de logos (ceux cochés dans les réglages), la Ville de Bruxelles d'abord. -->
-    {home.sections.partners && logos.length > 0 && (
-      <section class="acc-partners ground-base" aria-label="Soutiens et partenaires">
-        <div class="wrap acc-partners__row" data-reveal>
-          {supporters.length > 0 && (
-            <div class="acc-partners__group">
-              <p class="t-label">Avec le soutien de</p>
-              <PartnerStrip homeOnly role="support" label="Avec le soutien de" />
-            </div>
-          )}
-          {partners.length > 0 && (
-            <div class="acc-partners__group">
-              <p class="t-label">Partenaires</p>
-              <PartnerStrip homeOnly role="partner" label="Partenaires" />
-            </div>
-          )}
         </div>
       </section>
     )}

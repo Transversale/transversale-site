@@ -1,15 +1,24 @@
 {
   "hero": {
     "source": "news",
-    "news": "src/content/news/exemple-video-potlatch.md",
+    "news": "src/content/news/mini-festival-mai-2027.md",
     "image": {
-      "src": "../../assets/photos/chanteur-chapeau-rouge.jpg",
-      "alt": "Un homme à barbe grisonnante, coiffé d'un chapeau rouge, parle dans un micro sur fond sombre."
+      "src": "../../assets/photos/balade-contes-et-musique-2.jpg",
+      "alt": "Une conteuse s’adresse à un public intergénérationnel installé en demi-cercle dans un sous-bois ensoleillé."
     },
     "link": {}
   },
   "intro": {
+    "title": "Créer, transmettre\net accompagner\nensemble",
     "text": "Parce que la culture est un formidable vecteur de rencontre, Transversale imagine des projets ouverts à toutes et tous, au croisement de la création artistique, de la participation citoyenne et de la vie locale!"
+  },
+  "closing": {
+    "title": "Programmer nos projets",
+    "lead": "Fanfare de rue, création jeune public, film, ateliers : parlez-nous de votre lieu, de votre date et de votre public, nous vous répondons par e-mail.",
+    "link": {
+      "label": "Écrire à Transversale",
+      "url": "mailto:info@transversale.be"
+    }
   },
   "agenda": {
     "image": {
@@ -27,8 +36,7 @@
   "sections": {
     "agenda": true,
     "projects": true,
-    "news": true,
-    "partners": true
+    "news": true
   },
   "agendaCount": 3,
   "newsCount": 3

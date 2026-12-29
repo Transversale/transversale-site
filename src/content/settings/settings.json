@@ -17,8 +17,7 @@
       "logo": {
         "src": "../../assets/partners/ville-de-bruxelles.jpg",
         "alt": "Logo de la Ville de Bruxelles"
-      },
-      "showOnHome": true
+      }
     },
     {
       "name": "Bibliothèques de Bruxelles",
@@ -26,8 +25,7 @@
       "logo": {
         "src": "../../assets/partners/bibliotheques-de-bruxelles.png",
         "alt": "Logo des Bibliothèques de Bruxelles"
-      },
-      "showOnHome": false
+      }
     },
     {
       "name": "La Maison des Pilifs asbl",
@@ -35,8 +33,7 @@
       "logo": {
         "src": "../../assets/partners/maison-des-pilifs.jpg",
         "alt": "Logo de La Maison des Pilifs asbl"
-      },
-      "showOnHome": false
+      }
     },
     {
       "name": "Promenade Verte asbl",
@@ -44,8 +41,7 @@
       "logo": {
         "src": "../../assets/partners/promenade-verte.jpeg",
         "alt": "Logo de la Promenade Verte asbl"
-      },
-      "showOnHome": false
+      }
     },
     {
       "name": "GC Nohva",
@@ -53,8 +49,7 @@
       "logo": {
         "src": "../../assets/partners/gc-nohva.avif",
         "alt": "Logo du centre communautaire GC Nohva"
-      },
-      "showOnHome": false
+      }
     }
   ]
 }
