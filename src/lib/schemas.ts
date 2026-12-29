@@ -2,6 +2,7 @@
 // testés avec `node --test` (sans le runtime Astro) : `image` est injecté.
 import { z } from 'astro/zod';
 import { isYoutubeUrl } from './youtube.ts';
+import { ACTIVITY_ICON_KEYS } from './activity-icons.ts';
 
 type ImageFn = () => z.ZodType;
 
@@ -150,7 +151,11 @@ export const aboutSchema = (image: ImageFn) =>
     objectives: z.array(z.string().min(1)).min(1),
     /** Titre court de la section des activités (« Nos activités »). */
     activitiesTitle: z.string(),
-    activities: z.array(z.string().min(1)).min(1),
+    /** Une activité : son texte et l'icône choisie dans Pages CMS (absente : celle de sa place). Une simple chaîne (ancien format) reste acceptée. */
+    activities: z.array(z.preprocess(
+      (a) => (typeof a === 'string' ? { text: a } : a),
+      z.object({ text: z.string().min(1), icon: z.preprocess((v) => (blank(v) ? undefined : v), z.enum(ACTIVITY_ICON_KEYS).optional()) }),
+    )).min(1),
   });
 
 export const homeSchema = (image: ImageFn) =>

@@ -63,8 +63,8 @@ const creation = typo(about.intro).split(/(mars 2010)/);
         <ul class="ap-activities__list">
           {about.activities.map((a, i) => (
             <li class="ap-activities__item">
-              <ActivityIcon index={i} />
-              {typo(a)}
+              <ActivityIcon icon={a.icon} index={i} />
+              {typo(a.text)}
             </li>
           ))}
         </ul>

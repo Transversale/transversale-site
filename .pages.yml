@@ -184,9 +184,24 @@ content:
             required: true
           - name: activities
             label: Activités
-            type: text
-            list: true
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{text}" }
             required: true
+            fields:
+              - { name: text, label: Texte, type: text, required: true }
+              - name: icon
+                label: Icône
+                description: "Le petit dessin au-dessus de l'activité. Si rien n'est choisi, le site prend l'icône de la place de l'activité dans la liste."
+                type: select
+                options:
+                  values:
+                    - { value: creation, label: "Création artistique (notes de musique)" }
+                    - { value: mediation, label: "Médiation (deux cercles qui se rejoignent)" }
+                    - { value: ateliers, label: "Ateliers et stages (groupe de personnes)" }
+                    - { value: evenements, label: "Événements (scène et étoile)" }
+                    - { value: gestion, label: "Gestion de projets (dossier coché)" }
+                    - { value: expertise, label: "Expertise (boussole)" }
 
       - name: events
         label: Agenda

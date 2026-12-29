@@ -26,11 +26,29 @@
   ],
   "activitiesTitle": "Nos activités",
   "activities": [
-    "Création et co-direction de projets artistiques et culturels : groupes musicaux, arts plastiques, films documentaires, projets transversaux.",
-    "Médiation et accompagnement des porteurs de projets auprès des organisateurs d’événements : promotion, négociation, conventions, facturation.",
-    "Organisation de cours, ateliers et stages destinés à des publics variés, en privilégiant l’inclusion des publics fragilisés (enfants d’écoles à indice socio-économique faible, personnes en situation de handicap, maisons de jeunes, AMO, etc.).",
-    "Organisation d’événements artistiques et culturels inclusifs favorisant la rencontre entre disciplines.",
-    "Appui à la gestion de projets : accompagnement au montage de dossiers de financement, à la gestion administrative et au rapportage, dans le respect des valeurs de l’association.",
-    "Expertise thématique dans les domaines artistiques et culturels, avec un accent sur l’inclusion et la transversalité."
+    {
+      "text": "Création et co-direction de projets artistiques et culturels : groupes musicaux, arts plastiques, films documentaires, projets transversaux.",
+      "icon": "creation"
+    },
+    {
+      "text": "Médiation et accompagnement des porteurs de projets auprès des organisateurs d’événements : promotion, négociation, conventions, facturation.",
+      "icon": "mediation"
+    },
+    {
+      "text": "Organisation de cours, ateliers et stages destinés à des publics variés, en privilégiant l’inclusion des publics fragilisés (enfants d’écoles à indice socio-économique faible, personnes en situation de handicap, maisons de jeunes, AMO, etc.).",
+      "icon": "ateliers"
+    },
+    {
+      "text": "Organisation d’événements artistiques et culturels inclusifs favorisant la rencontre entre disciplines.",
+      "icon": "evenements"
+    },
+    {
+      "text": "Appui à la gestion de projets : accompagnement au montage de dossiers de financement, à la gestion administrative et au rapportage, dans le respect des valeurs de l’association.",
+      "icon": "gestion"
+    },
+    {
+      "text": "Expertise thématique dans les domaines artistiques et culturels, avec un accent sur l’inclusion et la transversalité.",
+      "icon": "expertise"
+    }
   ]
 }
