@@ -14,6 +14,7 @@ import { toFeatured } from '../lib/featured.ts';
 import { dayString, lastDay, pickFeaturedEvent } from '../lib/events.ts';
 import { eventItem, newsTeaser } from '../lib/date-items.ts';
 import { typo } from '../lib/typo.ts';
+import { CLOSING_DEFAULTS } from '../lib/schemas.ts';
 import '../styles/accueil.css';
 
 const home = await getHome();
@@ -61,10 +62,10 @@ const accroche = typo(home.intro.text);
   title={`${settings.siteName} asbl · Créer, transmettre, accompagner à Bruxelles`}
   description="Transversale imagine des projets ouverts à toutes et tous, au croisement de la création artistique, de la participation citoyenne et de la vie locale."
   close={{
-    title: 'Programmer nos projets',
-    lead: 'Fanfare de rue, création jeune public, film, ateliers : parlez-nous de votre lieu, de votre date et de votre public, nous vous répondons par e-mail.',
-    label: 'Écrire à Transversale',
-    href: `mailto:${settings.email}`,
+    title: home.closing.title,
+    lead: home.closing.lead,
+    label: home.closing.link?.label ?? CLOSING_DEFAULTS.linkLabel,
+    href: home.closing.link?.url ?? `mailto:${settings.email}`,
   }}
 >
   <script is:inline>

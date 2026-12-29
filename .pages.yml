@@ -118,6 +118,17 @@ content:
                 label: Texte d'introduction (sous le titre de l'accueil)
                 type: text
                 required: true
+          - name: closing
+            label: Appel à l'action en bas de l'accueil (« Programmer nos projets »)
+            description: "Le grand bloc juste au-dessus du pied de page de l'accueil. Un champ laissé vide reprend le texte d'origine."
+            type: object
+            fields:
+              - { name: title, label: Titre, type: string }
+              - { name: lead, label: Description, type: text }
+              - name: link
+                label: Bouton
+                description: "Texte du bouton et adresse : https://… (site), mailto:… (e-mail) ou /page/ (page du site). Laissé vide, le bouton écrit à l'e-mail du site."
+                component: link
           - name: agenda
             label: Bloc « prochaines dates »
             type: object
