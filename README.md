@@ -189,8 +189,8 @@ npm run preview  # sert dist/
 Les schémas zod sont dans `src/lib/schemas.ts` (branchés dans `src/content.config.ts`). Chaque fichier de contenu est rangé à la même profondeur (`src/content/<collection>/<fichier>`) pour que les images s'écrivent toujours `../../assets/photos/xxx.jpg` et passent par `astro:assets` (WebP, tailles).
 
 - **Projet** : `title`, `summary`, `discipline`, `order`, `active`, `images[]`, `videos[]` (YouTube), `links[]`, corps Markdown. Le slug est le nom du fichier.
-- **Événement** : `title`, `date` (+ `endDate`), `dateNote`, `time`, `place`, `summary`, `image`, `link`, `project` (référence), `featured`. Les événements terminés sont filtrés au build (`src/lib/events.ts`, fuseau Europe/Brussels).
-- **Actualité** : `title`, `date`, `summary`, `template` (`annonce` · `recit` · `galerie` · `bref`), `featured`, `image`, `gallery[]`, `videos[]`, `cta`, corps Markdown.
+- **Événement** : `title`, `date` (+ `endDate`), `dateNote`, `time`, `place`, `summary`, `image`, `link`, `project` (référence). Les événements terminés sont filtrés au build (`src/lib/events.ts`, fuseau Europe/Brussels).
+- **Actualité** : `title`, `date`, `summary`, `template` (`annonce` · `recit` · `galerie` · `bref`), `image`, `gallery[]`, `videos[]`, `cta`, corps Markdown.
 - **À propos** : `lead` (accroche), `image`, `missions[]`, `intro`, `objectives[]`, `activitiesTitle`, `activities[]`.
 - **Réglages** : nom, e-mail, adresse, BCE, réseaux sociaux, partenaires (`role` : `support` = « Avec le soutien de », la Ville de Bruxelles ; `partner` = « Partenaires » ; `showOnHome`). Le pied de page n'affiche que les entrées qui ont un logo.
 - **Fiches projets** : un bouton « Contact » (`mailto:` vers `settings.email`) est ajouté quand la fiche n'a aucun lien `mailto:` (`src/lib/project-links.ts`).

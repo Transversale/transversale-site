@@ -3,7 +3,6 @@ title: Un mini-festival en mai
 date: 2026-12-20
 template: annonce
 summary: Transversale organise un mini-festival en mai 2027.
-featured: true
 image:
   src: ../../assets/photos/ateliers-voix-et-rythmes.jpg
   alt: Musique!

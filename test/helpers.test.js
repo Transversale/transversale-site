@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { typo } from '../src/lib/typo.ts';
 import { isTodo, shown, withRealTitle } from '../src/lib/clean.ts';
-import { toFeatured } from '../src/lib/featured.ts';
+import { resolveHero, toFeatured } from '../src/lib/featured.ts';
 import { eventDateBlock } from '../src/lib/events.ts';
 import { isCurrent, NAV } from '../src/lib/nav.ts';
 
@@ -38,6 +38,40 @@ test('featured : actualité, événement, texte libre', () => {
   assert.equal(news.link.url, 'mailto:a@b.be');
   assert.equal(toFeatured({ kind: 'news', entry: { data: { title: 'TODO: titre' } } }), null);
   assert.equal(toFeatured({ kind: 'text', title: 'Libre', text: 'Bonjour' }).kind, 'text');
+});
+
+test('resolveHero : tous les modes, événement passé, référence vide, aucun événement', () => {
+  const now = new Date('2026-12-29T12:00:00Z');
+  const nextEv = { id: 'next', data: { title: 'Concert janvier', date: new Date('2027-01-15T00:00:00Z') } };
+  const pastEv = { id: 'past', data: { title: 'Vieux stage', date: new Date('2026-12-21T00:00:00Z'), endDate: new Date('2026-12-23T00:00:00Z') } };
+  const newsA = { id: 'actu', data: { title: 'Une actualité' } };
+  const baseDeps = {
+    getNewsEntry: (id) => (id === 'actu' ? newsA : undefined),
+    getEventEntry: (id) => (id === 'next' ? nextEv : id === 'past' ? pastEv : undefined),
+    upcomingEvents: [nextEv],
+    now,
+  };
+
+  // text
+  const free = resolveHero({ source: 'text', title: 'Annonce', text: 'Bienvenue', link: { label: 'Lire', url: '/agenda/' } }, baseDeps);
+  assert.deepEqual(free, { kind: 'text', title: 'Annonce', text: 'Bienvenue', image: undefined, link: { label: 'Lire', url: '/agenda/' } });
+
+  // news (référence valide, vide, introuvable)
+  assert.equal(resolveHero({ source: 'news', news: { id: 'actu' } }, baseDeps)?.kind, 'news');
+  assert.equal(resolveHero({ source: 'news', news: { id: 'actu' } }, baseDeps)?.entry.id, 'actu');
+  assert.equal(resolveHero({ source: 'news' }, baseDeps)?.entry.id, 'next');
+  assert.throws(() => resolveHero({ source: 'news', news: { id: 'inexistant' } }, baseDeps), /inexistant/);
+
+  // event (à venir, déjà passé → fallback auto, vide, introuvable)
+  assert.equal(resolveHero({ source: 'event', event: { id: 'next' } }, baseDeps)?.entry.id, 'next');
+  assert.equal(resolveHero({ source: 'event', event: { id: 'past' } }, baseDeps)?.entry.id, 'next');
+  assert.equal(resolveHero({ source: 'event', event: { id: 'past' } }, { ...baseDeps, upcomingEvents: [] }), null);
+  assert.equal(resolveHero({ source: 'event' }, baseDeps)?.entry.id, 'next');
+  assert.throws(() => resolveHero({ source: 'event', event: { id: 'inexistant' } }, baseDeps), /inexistant/);
+
+  // auto (prochain événement à venir, ou null)
+  assert.equal(resolveHero({ source: 'auto' }, baseDeps)?.entry.id, 'next');
+  assert.equal(resolveHero({ source: 'auto' }, { ...baseDeps, upcomingEvents: [] }), null);
 });
 
 test('nav : page courante', () => {

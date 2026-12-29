@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { eventItem, newsTeaser } from '../src/lib/date-items.ts';
 
-const event = (data) => ({ id: 'e', data: { title: 'Concert', date: new Date('2026-12-21'), place: 'Bruxelles', featured: false, ...data } });
+const event = (data) => ({ id: 'e', data: { title: 'Concert', date: new Date('2026-12-21'), place: 'Bruxelles', ...data } });
 const photo = { src: { src: '/p.jpg', width: 10, height: 10, format: 'jpg' }, alt: 'Une photo' };
 
 test('agenda : sans photo ni projet, rien en plus', () => {

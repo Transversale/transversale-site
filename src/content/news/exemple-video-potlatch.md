@@ -3,7 +3,6 @@ title: "Potlatch Orchestra en concert (exemple d’actualité avec vidéo)"
 date: 2026-12-12
 summary: "Exemple de démonstration : une actualité avec une vidéo YouTube intégrée, à lire directement sur la page. À remplacer ou à supprimer dans Pages CMS."
 template: annonce
-featured: false
 videos:
   - url: https://www.youtube.com/watch?v=aqz-KE-bpKQ
     title: "Exemple de vidéo YouTube intégrée (à remplacer dans Pages CMS)"
