@@ -65,21 +65,21 @@ const emailLabel = settings.email.replace('@', '(at)');
         <nav class="footer__nav" aria-label="Plan du site">
           {NAV.map((item) => <a class="menu-link" href={item.href}>{item.label}</a>)}
         </nav>
-        <span class="footer__fine">
-          &copy; {year} {settings.siteName} asbl
-        </span>
+        <div class="footer__fine">
+          <p class="footer__credit">
+            Site réalisé par
+            <a class="footer__credit-link" href="https://aubuscule.com" target="_blank" rel="noopener noreferrer">
+              <img src="/credits/aubuscule-mark.svg" alt="" width="20" height="20" />Aubuscule<span class="sr-only"> (nouvel onglet)</span>
+            </a>
+          </p>
+          <span class="footer__copy">&copy; {year} {settings.siteName} asbl</span>
+        </div>
         {settings.social.length > 0 && (
           <ul class="socials" aria-label="Réseaux sociaux">
             {settings.social.map((s) => <li><a class="menu-link" href={s.url} rel="noopener">{s.label}</a></li>)}
           </ul>
         )}
       </div>
-      <p class="footer__credit">
-        Site réalisé par
-        <a class="footer__credit-link" href="https://aubuscule.com" target="_blank" rel="noopener noreferrer">
-          <img src="/credits/aubuscule-mark.svg" alt="" width="20" height="20" />Aubuscule<span class="sr-only"> (nouvel onglet)</span>
-        </a>
-      </p>
     </div>
   </div>
 </footer>
