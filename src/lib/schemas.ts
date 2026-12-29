@@ -175,7 +175,6 @@ export const homeSchema = (image: ImageFn) =>
       agenda: z.boolean().default(true),
       projects: z.boolean().default(true),
       news: z.boolean().default(true),
-      partners: z.boolean().default(true),
     }),
     agendaCount: z.number().int().min(1).max(3).default(3),
     newsCount: z.number().int().min(1).default(3),
