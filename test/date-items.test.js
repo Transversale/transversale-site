@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { eventItem, newsTeaser } from '../src/lib/date-items.ts';
+import { eventItem, newsItem, newsTeaser } from '../src/lib/date-items.ts';
 
 const event = (data) => ({ id: 'e', data: { title: 'Concert', date: new Date('2026-12-21'), place: 'Bruxelles', ...data } });
 const photo = { src: { src: '/p.jpg', width: 10, height: 10, format: 'jpg' }, alt: 'Une photo' };
@@ -34,4 +34,21 @@ test('accueil : le teaser d’actualité n’a ni photo, ni vidéo, et mène à 
 test('réglages : le champ « pays » n’existe plus (le JSON-LD écrit BE lui-même)', () => {
   assert.doesNotMatch(readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8'), /name: country/);
   assert.doesNotMatch(readFileSync(new URL('../src/content/settings/settings.json', import.meta.url), 'utf8'), /country/);
+});
+
+test('agenda : sans lien ni photo, la ligne n’a ni lien, ni photo', () => {
+  const item = eventItem(event({ link: undefined, image: undefined }));
+  assert.equal(item.link, undefined);
+  assert.equal(item.image, undefined);
+  // un lien sans adresse ne donne pas de lien mort
+  assert.equal(eventItem(event({ link: { url: '', label: 'Billets' } })).link, undefined);
+});
+
+test('actualités : sans photo, aucune photo pour aucune mise en page', () => {
+  for (const template of ['annonce', 'recit', 'galerie', 'bref']) {
+    const news = { id: 'n', data: { title: 'Nouvelle', date: new Date('2026-12-01'), template, gallery: [], videos: [] } };
+    const item = newsItem(news);
+    assert.equal(item.image, undefined, template);
+    assert.deepEqual(item.gallery ?? [], [], template);
+  }
 });
