@@ -78,6 +78,19 @@ Si la date n'est pas encore fixée, écrivez à la place un texte comme « mai 
 > [!IMPORTANT]
 > Une date passée disparaît de l'agenda quand le site est reconstruit après cette date. Aujourd'hui, la reconstruction a lieu à chaque enregistrement dans Pages CMS, pas automatiquement chaque nuit. Si l'agenda affiche encore un événement terminé, il suffit de refaire un enregistrement, ou de demander à la personne technique de relancer la mise en ligne (voir « Le coin technique »).
 
+### Changer l'icône d'une activité
+
+Chaque activité de la page « À propos » (section « Nos activités ») a une petite icône. Pour la changer :
+
+1. Allez sur **https://fonts.google.com/icons** et cherchez une icône (par exemple « music » pour la musique).
+2. Cliquez sur l'icône choisie : son **nom** (en minuscules, avec des `_`) s'affiche dans le panneau de droite. Par exemple `music_note`.
+3. Dans Pages CMS : **Page « À propos »** → **Activités** → l'activité voulue → champ **Icône (nom)**. Collez le nom, par exemple `music_note`, puis enregistrez.
+
+Quelques exemples : `music_note` (musique), `groups` (groupe de personnes), `theater_comedy` (spectacle), `explore` (boussole).
+
+> [!NOTE]
+> Si le champ est **vide**, ou si le nom est **mal tapé** ou n'existe pas, le site n'affiche pas d'erreur : il met une icône générique à la place (trois petites formes). Il suffit alors de corriger le nom. Les majuscules, les espaces et les tirets sont acceptés (« Theater Comedy » fonctionne comme `theater_comedy`).
+
 ### Publier une actualité
 
 Quatre mises en page au choix :
