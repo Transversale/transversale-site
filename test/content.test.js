@@ -7,7 +7,7 @@ import { z } from 'astro/zod';
 import {
   aboutSchema, eventSchema, homeSchema, newsSchema, projectSchema, settingsSchema,
 } from '../src/lib/schemas.ts';
-import { ACTIVITY_ICONS, ACTIVITY_ICON_KEYS, activityIcon } from '../src/lib/activity-icons.ts';
+import { ACTIVITY_ICON_KEYS, activityIcon } from '../src/lib/activity-icons.ts';
 import { projectLinks } from '../src/lib/project-links.ts';
 import { isUpcoming, upcoming, todayInBrussels, formatEventDates, splitByTime, pickFeaturedEvent, lastDay } from '../src/lib/events.ts';
 
@@ -286,16 +286,23 @@ test('à la une : plus aucun événement à venir, le bloc est masqué (null)', 
   assert.equal(pickFeaturedEvent('x', [], now), null);
 });
 
-test('activités : chacune a une icône de la liste, et .pages.yml propose exactement cette liste', () => {
+test('activités : chacune a un slug connu, et .pages.yml est un champ texte qui renvoie vers la page de référence', () => {
   for (const a of about.activities) assert.ok(ACTIVITY_ICON_KEYS.includes(a.icon), `icône inconnue : ${a.icon}`);
   const cfg = parse(readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8'));
   const aboutCfg = cfg.content.find((c) => c.name === 'contenu').items.find((c) => c.name === 'about');
   const field = aboutCfg.fields.find((f) => f.name === 'activities').fields.find((f) => f.name === 'icon');
-  assert.equal(field.type, 'select');
-  assert.deepEqual(field.options.values.map((v) => v.value), ACTIVITY_ICONS.map((i) => i.value));
-  assert.deepEqual(field.options.values.map((v) => v.label), ACTIVITY_ICONS.map((i) => i.label));
-  // Libellés lisibles pour Nola, pas des clés techniques.
-  for (const v of field.options.values) assert.match(v.label, /^[A-ZÉ][^_]* /u);
+  assert.equal(field.type, 'string');
+  assert.ok(!field.required);
+  assert.match(field.description, /https:\/\/transversale\.aubuscule\.com\/reference-icones\//);
+});
+
+test('page de référence des icônes : non référencée, hors plan du site, un rendu et un slug par icône', () => {
+  const page = readFileSync(new URL('../src/pages/reference-icones/index.astro', import.meta.url), 'utf8');
+  assert.match(page, /<Base noindex/);
+  assert.match(page, /ACTIVITY_ICONS\.map/);
+  assert.match(page, /<ActivityIcon icon=\{i\.value\}/);
+  assert.doesNotMatch(readFileSync(new URL('../src/lib/nav.ts', import.meta.url), 'utf8'), /reference-icones/);
+  assert.doesNotMatch(readFileSync(new URL('../src/pages/sitemap.xml.ts', import.meta.url), 'utf8'), /reference-icones/);
 });
 
 test('activités : un dessin existe dans ActivityIcon.astro pour chaque icône', () => {
@@ -303,14 +310,15 @@ test('activités : un dessin existe dans ActivityIcon.astro pour chaque icône',
   for (const k of ACTIVITY_ICON_KEYS) assert.match(svg, new RegExp(`icon === '${k}'`));
 });
 
-test('activités : ancien format (simple texte) et icône vide acceptés, repli sur la place', () => {
+test('activités : ancien format, icône vide, faute de frappe → repli sur la place ; casse et espaces tolérés', () => {
   const base = JSON.parse(readFileSync(join(root, 'about/about.json'), 'utf8'));
-  const parsed = aboutSchema(image).parse({ ...base, activities: ['Un texte', { text: 'Deux', icon: '' }, { text: 'Trois', icon: 'expertise' }] });
-  assert.deepEqual(parsed.activities, [{ text: 'Un texte' }, { text: 'Deux', icon: undefined }, { text: 'Trois', icon: 'expertise' }]);
+  const parsed = aboutSchema(image).parse({ ...base, activities: ['Un texte', { text: 'Deux', icon: '' }, { text: 'Trois', icon: 'expertise' }, { text: 'Quatre', icon: 'mussique' }, { text: 'Cinq', icon: ' Gestion ' }] });
+  assert.deepEqual(parsed.activities.slice(0, 3), [{ text: 'Un texte' }, { text: 'Deux', icon: undefined }, { text: 'Trois', icon: 'expertise' }]);
   assert.equal(activityIcon(parsed.activities[0].icon, 0), 'creation');
   assert.equal(activityIcon(parsed.activities[1].icon, 1), 'mediation');
   assert.equal(activityIcon(parsed.activities[2].icon, 2), 'expertise');
+  assert.equal(activityIcon(parsed.activities[3].icon, 3), 'evenements');
+  assert.equal(activityIcon(parsed.activities[4].icon, 0), 'gestion');
   assert.equal(activityIcon(undefined, 6), undefined);
   assert.equal(activityIcon('nimporte', 9), undefined);
-  assert.throws(() => aboutSchema(image).parse({ ...base, activities: [{ text: 'x', icon: 'nimporte' }] }));
 });

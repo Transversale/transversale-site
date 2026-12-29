@@ -1,11 +1,11 @@
 ---
 // Icônes sobres des six activités de « Nos activités » (À propos) : trait fin de 1,6 en prune, un petit accent vermillon.
-// Dessinées sur mesure ; l'icône de chaque activité se choisit dans Pages CMS (clé `icon`, liste dans src/lib/activity-icons.ts).
+// Dessinées sur mesure ; l'icône de chaque activité se choisit dans Pages CMS en tapant son slug (clé `icon`, liste dans src/lib/activity-icons.ts, page de référence /reference-icones/).
 // Sans choix, l'icône suit la place de l'activité (création, médiation, ateliers, événements, gestion, expertise) ; au-delà de six, aucune icône.
 // Décoratives : l'activité est déjà dite par son texte. Couleurs : a-propos.css (.ap-icon, .ap-icon__accent).
 import { activityIcon } from '../lib/activity-icons.ts';
 interface Props {
-  /** Icône choisie dans Pages CMS (clé de activity-icons.ts) ; absente, on prend celle de la place. */
+  /** Slug saisi dans Pages CMS (clé de activity-icons.ts) ; absent ou inconnu, on prend l'icône de la place. */
   icon?: string;
   /** Rang de l'activité dans about.json (repli quand aucune icône n'est choisie). */
   index: number;

@@ -1,0 +1,37 @@
+---
+// Page de référence (non référencée, hors navigation et plan du site) : les icônes des activités de « À propos », avec le slug à recopier dans Pages CMS.
+// Liste : src/lib/activity-icons.ts. Lien depuis .pages.yml (champ « Icône (slug) » de la page À propos).
+import Base from '../../layouts/Base.astro';
+import ActivityIcon from '../../components/ActivityIcon.astro';
+import { ACTIVITY_ICONS } from '../../lib/activity-icons.ts';
+import '../../styles/a-propos.css';
+---
+
+<Base noindex title="Icônes des activités" description="Référence interne : les icônes disponibles pour « Nos activités » et leur slug.">
+  <div class="ap ground-base">
+    <section class="ap-hero">
+      <div class="wrap">
+        <h1 class="ap-h1">Icônes des activités</h1>
+        <p class="ap-lead">Pour changer l’icône d’une activité : dans Pages CMS, page « À propos », ouvrir l’activité et recopier le slug de l’icône voulue dans le champ « Icône (slug) ». Champ vide ou slug inconnu : le site garde l’icône par défaut de la place de l’activité.</p>
+        <ul class="ref-icons">
+          {ACTIVITY_ICONS.map((i) => (
+            <li class="ref-icons__item">
+              <ActivityIcon icon={i.value} index={-1} />
+              <p class="ref-icons__name">{i.label}</p>
+              <p class="ref-icons__slug"><code>{i.value}</code></p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .ref-icons { list-style: none; margin: var(--space-7) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-6); }
+  .ref-icons__item { border-top: 1px solid var(--line-strong); padding-top: var(--space-5); }
+  .ref-icons__name { margin: 0; font-size: var(--t-body); }
+  .ref-icons__slug { margin: var(--space-2) 0 0; }
+  .ref-icons__slug code { font-size: 1.125rem; font-weight: 700; user-select: all; background: var(--color-surface, #f4eef2); padding: 0.1em 0.45em; border-radius: 4px; }
+  @media (min-width: 1024px) { .ref-icons { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>
