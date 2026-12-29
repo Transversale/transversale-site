@@ -279,9 +279,18 @@ content:
                 - { value: galerie, label: "Galerie — retour en images" }
                 - { value: bref, label: "Brève — une ou deux phrases" }
           - { name: summary, label: Chapeau (introduction courte), type: text }
+          # Photo facultative : pas de composant partagé (ses sous-champs sont obligatoires et bloqueraient l'enregistrement).
+          # Le site ignore une photo sans fichier ; avec une photo, la description reste obligatoire (schemas.ts).
           - name: image
-            label: Photo principale
-            component: picture
+            label: Photo principale (facultatif)
+            type: object
+            fields:
+              - { name: src, label: Photo, type: image }
+              - name: alt
+                label: Description de la photo (obligatoire si une photo est ajoutée)
+                description: "Décrire ce qu'on voit, en une phrase. Ex. : « Six musiciens posent devant une porte bleue. »"
+                type: string
+              - { name: caption, label: Légende ou crédit (facultatif), type: string }
           - name: gallery
             label: Galerie de photos (mise en page « Galerie »)
             component: picture

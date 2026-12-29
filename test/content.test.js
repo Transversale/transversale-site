@@ -302,3 +302,20 @@ test('.pages.yml : la photo et le lien d’un événement sont facultatifs jusqu
   assert.equal(parsed.link, undefined);
   assert.equal(eventSchema(image).parse(base).link, undefined);
 });
+
+test('.pages.yml : la photo principale d’une actualité est facultative jusque dans ses sous-champs', () => {
+  const cfg = parse(readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8'));
+  const newsCfg = cfg.content.flatMap((c) => c.items ?? [c]).find((c) => c.name === 'news' && c.type === 'collection');
+  const field = newsCfg.fields.find((f) => f.name === 'image');
+  assert.ok(!field.required && !field.component, 'image : ni obligatoire ni composant partagé');
+  for (const sub of field.fields) assert.ok(!sub.required, `image.${sub.name} ne doit pas être obligatoire`);
+  // une actualité enregistrée sans photo (champ absent ou vide) est valide, quelle que soit la mise en page
+  for (const template of ['annonce', 'recit', 'galerie', 'bref']) {
+    for (const img of [undefined, {}, { src: '', alt: '', caption: '' }]) {
+      const parsed = newsSchema(image).parse({ title: 't', date: '2027-01-01', template, image: img });
+      assert.equal(parsed.image, undefined, `${template} ${JSON.stringify(img)}`);
+    }
+  }
+  // avec un fichier, la description reste obligatoire
+  assert.throws(() => newsSchema(image).parse({ title: 't', date: '2027-01-01', image: { src: 'x.jpg', alt: '' } }));
+});
