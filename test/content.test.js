@@ -79,9 +79,9 @@ test('les références (projet, hero) pointent vers des entrées existantes', ()
   if (home.hero.event) assert.ok(events.some((e) => e.id === home.hero.event.id));
 });
 
-test('le logo de la Ville de Bruxelles est sur l\'accueil, aucune trace de la FWB', () => {
+test('le logo de la Ville de Bruxelles est dans les réglages, aucune trace de la FWB', () => {
   const bxl = settings.partners.find((p) => /ville de bruxelles/i.test(p.name));
-  assert.ok(bxl?.logo && bxl.showOnHome);
+  assert.ok(bxl?.logo);
   const corpus = readdirSync(root, { recursive: true, withFileTypes: true })
     .filter((d) => d.isFile() && /\.(md|json)$/.test(d.name))
     .map((d) => readFileSync(join(d.parentPath, d.name), 'utf8')).join('\n');

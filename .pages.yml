@@ -145,7 +145,6 @@ content:
               - { name: agenda, label: Prochaines dates, type: boolean, default: true }
               - { name: projects, label: Aperçu des projets, type: boolean, default: true }
               - { name: news, label: Actualités, type: boolean, default: true }
-              - { name: partners, label: Logos des partenaires, type: boolean, default: true }
           - { name: agendaCount, label: Nombre de dates affichées (3 au plus), type: number, default: 3, options: { min: 1, max: 3 } }
           - { name: newsCount, label: Nombre d'actualités affichées, type: number, default: 3, options: { min: 1, max: 12 } }
 
@@ -402,8 +401,3 @@ content:
             fields:
               - { name: src, label: Fichier du logo, type: image, options: { media: partners } }
               - { name: alt, label: Description du logo, type: string }
-          - name: showOnHome
-            label: Afficher le logo sur l'accueil
-            description: La Ville de Bruxelles doit toujours être affichée.
-            type: boolean
-            default: false
