@@ -165,8 +165,12 @@ export const homeSchema = (image: ImageFn) =>
       image: pictures(image).optional(),
       link: links.optional(),
     }),
-    /** Présentation : l'accroche du héros de l'accueil (les missions et la photo sont dans la page À propos). */
-    intro: z.object({ text: z.string() }),
+    /** Présentation : le grand titre et l'accroche du héros de l'accueil (les missions et la photo sont dans la page À propos).
+     *  Le titre est une seule phrase ; un retour à la ligne y marque un cran de l'escalier (sans retour, le texte passe à la ligne tout seul). */
+    intro: z.object({
+      title: z.string().trim().min(1).default('Créer, transmettre\net accompagner\nensemble'),
+      text: z.string(),
+    }),
     /** Aperçu des projets sur l'accueil : trois projets choisis pour montrer la variété (le reste est sur /projets/). */
     projects: z.object({ featured: z.array(ref('projects')).min(1).max(3) }),
     /** Photo posée à côté des prochaines dates. */

@@ -53,6 +53,8 @@ const teaser = home.projects.featured
 const heroImage = home.hero.image;
 const agendaImage = home.agenda.image;
 const accroche = typo(home.intro.text);
+// Grand titre : une phrase ; chaque retour à la ligne saisi dans Pages CMS ouvre une ligne de l'escalier.
+const heroLines = home.intro.title.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => typo(l));
 ---
 
 <Base
@@ -82,9 +84,7 @@ const accroche = typo(home.intro.text);
       )}
       <div class="acc-hero__copy wrap" data-px="0.35" data-px-copy>
         <h1 id="hero-h" class="acc-hero__title">
-          <span class="acc-line" style="--i: 0"><span>Créer, transmettre</span></span>
-          <span class="acc-line" style="--i: 1"><span>et accompagner</span></span>
-          <span class="acc-line" style="--i: 2"><span>ensemble</span></span>
+          {heroLines.map((line, i) => <><span class="acc-line" style={`--i: ${i}`}><span>{line}</span></span>{' '}</>)}
           <span class="acc-trait acc-hero__trait" aria-hidden="true"></span>
         </h1>
         <div class="acc-hero__foot">
