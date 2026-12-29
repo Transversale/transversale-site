@@ -59,7 +59,8 @@
 .ap-activities__list { list-style: none; margin: var(--space-7) 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--space-6); }
 .ap-activities__item { padding-block: var(--space-5) var(--space-6); border-top: 1px solid var(--line-strong); font-size: var(--t-body); line-height: 1.5; text-wrap: pretty; }
 /* l'icône : trait prune (la couleur du texte), un accent vermillon ; assez d'air entre elle et le texte */
-.ap-icon { display: block; margin-bottom: var(--space-4); color: var(--color-ink); }
-.ap-icon__accent { stroke: var(--color-accent-1); }
+.ap-icon { display: block; width: 32px; height: 32px; margin-bottom: var(--space-4); overflow: hidden; color: var(--color-ink);
+  font-family: 'Material Symbols Outlined'; font-weight: 300; font-style: normal; font-size: 32px; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr;
+  font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; }
 @media (min-width: 640px) { .ap-activities__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .ap-activities__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

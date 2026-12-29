@@ -61,10 +61,10 @@ const creation = typo(about.intro).split(/(mars 2010)/);
       <div class="wrap">
         <h2 id="activites-h" class="ap-h2">{typo(about.activitiesTitle)}</h2>
         <ul class="ap-activities__list">
-          {about.activities.map((a, i) => (
+          {about.activities.map((a) => (
             <li class="ap-activities__item">
-              <ActivityIcon index={i} />
-              {typo(a)}
+              <ActivityIcon icon={a.icon} />
+              {typo(a.text)}
             </li>
           ))}
         </ul>

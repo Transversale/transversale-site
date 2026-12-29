@@ -7,6 +7,7 @@ import { z } from 'astro/zod';
 import {
   aboutSchema, eventSchema, homeSchema, newsSchema, projectSchema, settingsSchema,
 } from '../src/lib/schemas.ts';
+import { activityIcon, FALLBACK_ICON } from '../src/lib/material-icons.ts';
 import { projectLinks } from '../src/lib/project-links.ts';
 import { isUpcoming, upcoming, todayInBrussels, formatEventDates, splitByTime, pickFeaturedEvent, lastDay } from '../src/lib/events.ts';
 
@@ -283,6 +284,42 @@ test('à la une : un événement choisi passé laisse la place au prochain « à
 test('à la une : plus aucun événement à venir, le bloc est masqué (null)', () => {
   assert.equal(pickFeaturedEvent('mai', cands, new Date('2027-06-01T12:00:00Z')), null);
   assert.equal(pickFeaturedEvent('x', [], now), null);
+});
+
+test('activités : chaque icône du contenu existe dans la police, et .pages.yml est un champ texte qui renvoie au catalogue Google', () => {
+  for (const a of about.activities) assert.equal(activityIcon(a.icon), a.icon, `icône inconnue de la police : ${a.icon}`);
+  const cfg = parse(readFileSync(new URL('../.pages.yml', import.meta.url), 'utf8'));
+  const aboutCfg = cfg.content.find((c) => c.name === 'contenu').items.find((c) => c.name === 'about');
+  const field = aboutCfg.fields.find((f) => f.name === 'activities').fields.find((f) => f.name === 'icon');
+  assert.equal(field.type, 'string');
+  assert.ok(!field.required);
+  assert.match(field.description, /https:\/\/fonts\.google\.com\/icons/);
+  assert.match(field.description, /music_note/);
+});
+
+test('icônes : police auto-hébergée, @font-face présent, plus de page ni de SVG sur mesure', () => {
+  const css = readFileSync(new URL('../src/styles/fonts.css', import.meta.url), 'utf8');
+  assert.match(css, /font-family: 'Material Symbols Outlined'/);
+  const file = css.match(/url\('\/(fonts\/material-symbols-outlined[^']+)'\)/)[1];
+  assert.ok(existsSync(new URL(`../public/${file}`, import.meta.url)), `police manquante : ${file}`);
+  assert.ok(existsSync(new URL('../public/fonts/LICENSE-material-symbols.txt', import.meta.url)));
+  assert.ok(!existsSync(new URL('../src/pages/reference-icones', import.meta.url)));
+  assert.doesNotMatch(readFileSync(new URL('../src/components/ActivityIcon.astro', import.meta.url), 'utf8'), /<svg/);
+});
+
+test('icônes : nom vide, inconnu ou mal tapé → icône générique ; casse, espaces et tirets tolérés', () => {
+  const base = JSON.parse(readFileSync(join(root, 'about/about.json'), 'utf8'));
+  const parsed = aboutSchema(image).parse({ ...base, activities: ['Un texte', { text: 'Deux', icon: '' }, { text: 'Trois', icon: 'groups' }] });
+  assert.deepEqual(parsed.activities, [{ text: 'Un texte' }, { text: 'Deux', icon: undefined }, { text: 'Trois', icon: 'groups' }]);
+  assert.equal(activityIcon(undefined), FALLBACK_ICON);
+  assert.equal(activityIcon(''), FALLBACK_ICON);
+  assert.equal(activityIcon('mussique'), FALLBACK_ICON);
+  assert.equal(activityIcon('<script>'), FALLBACK_ICON);
+  assert.equal(activityIcon('groups'), 'groups');
+  assert.equal(activityIcon(' Music_Note '), 'music_note');
+  assert.equal(activityIcon('theater comedy'), 'theater_comedy');
+  assert.equal(activityIcon('theater-comedy'), 'theater_comedy');
+  assert.equal(activityIcon(FALLBACK_ICON), FALLBACK_ICON);
 });
 
 test("l'appel à l'action de l'accueil est éditable (.pages.yml) et retombe sur les textes d'origine", () => {

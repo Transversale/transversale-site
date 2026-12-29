@@ -27,3 +27,14 @@
   font-display: swap;
   src: url('/fonts/alegreya-sans-800-1d6c.woff2') format('woff2');
 }
+
+/* Material Symbols Outlined (Google, licence Apache 2.0, voir LICENSE-material-symbols.txt) : police d'icônes à ligatures,
+   figée à épaisseur 300 / sans remplissage (une seule instance, ~420 Ko au lieu de 4 Mo). Utilisée par les icônes des activités (À propos) ;
+   le navigateur ne la télécharge que si une icône est affichée. `block` : pas de nom d'icône en clair pendant le chargement. */
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 300;
+  font-display: block;
+  src: url('/fonts/material-symbols-outlined-300.woff2') format('woff2');
+}

@@ -148,7 +148,11 @@ export const aboutSchema = (image: ImageFn) =>
     objectives: z.array(z.string().min(1)).min(1),
     /** Titre court de la section des activités (« Nos activités »). */
     activitiesTitle: z.string(),
-    activities: z.array(z.string().min(1)).min(1),
+    /** Une activité : son texte et le nom de son icône Material Symbols (tapé dans Pages CMS ; vide ou inconnu : icône générique, voir material-icons.ts). Une simple chaîne (ancien format) reste acceptée. */
+    activities: z.array(z.preprocess(
+      (a) => (typeof a === 'string' ? { text: a } : a),
+      z.object({ text: z.string().min(1), icon: z.preprocess((v) => (blank(v) ? undefined : v), z.string().optional()) }),
+    )).min(1),
   });
 
 /** Texte d'un champ de l'appel à l'action ; laissé vide dans Pages CMS, il reprend le texte d'origine. */

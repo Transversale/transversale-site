@@ -199,9 +199,16 @@ content:
             required: true
           - name: activities
             label: Activités
-            type: text
-            list: true
+            type: object
+            list:
+              collapsible: { collapsed: true, summary: "{text}" }
             required: true
+            fields:
+              - { name: text, label: Texte, type: text, required: true }
+              - name: icon
+                label: Icône (nom)
+                description: "Choisis une icône sur https://fonts.google.com/icons (Material Symbols), clique dessus : son nom (en minuscules, avec des _) s'affiche dans le panneau de droite. Colle-le ici, par exemple music_note, groups ou theater_comedy. Si le champ est vide ou si le nom n'existe pas (faute de frappe), le site affiche une icône générique."
+                type: string
 
       - name: events
         label: Agenda
