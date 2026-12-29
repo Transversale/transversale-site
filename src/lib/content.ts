@@ -32,6 +32,11 @@ export async function getUpcomingEvents(now = new Date()) {
   return upcoming(withRealTitle(await getCollection('events')), now);
 }
 
+/** Tous les événements, passés compris (jamais supprimés : la page Agenda les range dans « passés »). */
+export async function getEvents() {
+  return withRealTitle(await getCollection('events'));
+}
+
 /** Actualités, de la plus récente à la plus ancienne, sans les exemples encore marqués TODO. */
 export async function getNews() {
   return byDateDesc(withRealTitle(await getCollection('news')));

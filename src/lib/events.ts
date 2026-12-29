@@ -22,10 +22,18 @@ interface Dated {
   endDate?: Date;
 }
 
-/** Un événement reste visible jusqu'à la fin de son dernier jour (inclus). */
+/** Dernier jour d'un événement (AAAA-MM-JJ) : `endDate` s'il y en a une, sinon `date`. */
+export function lastDay(event: Dated): string {
+  return dayString(event.endDate ?? event.date);
+}
+
+/** Un événement reste « à venir » jusqu'à la fin de son dernier jour (inclus). `today` : AAAA-MM-JJ. */
+export function isUpcomingDay(last: string, today: string): boolean {
+  return last >= today;
+}
+
 export function isUpcoming(event: Dated, now: Date = new Date()): boolean {
-  const last = dayString(event.endDate ?? event.date);
-  return last >= todayInBrussels(now);
+  return isUpcomingDay(lastDay(event), todayInBrussels(now));
 }
 
 /** Événements à venir, du plus proche au plus lointain. Les dates passées sont retirées au build. */
@@ -33,6 +41,26 @@ export function upcoming<T extends { data: Dated }>(events: T[], now: Date = new
   return events
     .filter((e) => isUpcoming(e.data, now))
     .sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+}
+
+/**
+ * Sépare des éléments (entrées, lignes de la page…) en « à venir » (du plus proche au plus lointain) et « passés »
+ * (du plus récent au plus ancien) selon `now`. Rien n'est retiré : tout élément est dans l'un des deux.
+ * Même logique au build (Astro) et dans le navigateur (src/scripts/agenda-split.ts).
+ * `span` donne le premier et le dernier jour (AAAA-MM-JJ).
+ */
+export function splitByTime<T>(
+  items: T[],
+  span: (item: T) => { start: string; last: string },
+  now: Date = new Date(),
+): { upcoming: T[]; past: T[] } {
+  const today = todayInBrussels(now);
+  const rows = items.map((item) => ({ item, ...span(item) }));
+  const cmp = (a: { start: string }, b: { start: string }) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0);
+  return {
+    upcoming: rows.filter((r) => isUpcomingDay(r.last, today)).sort(cmp).map((r) => r.item),
+    past: rows.filter((r) => !isUpcomingDay(r.last, today)).sort((a, b) => cmp(b, a)).map((r) => r.item),
+  };
 }
 
 /** Actualités, de la plus récente à la plus ancienne. */
@@ -84,4 +112,27 @@ export function eventDateBlock(e: { date: Date; endDate?: Date; dateNote?: strin
     big: `${day(d1)} ${MONTHS_SHORT[month(d1)]}\u2013${day(d2)} ${MONTHS_SHORT[month(d2)]}`,
     small: year(d1) === year(d2) ? String(year(d1)) : `${year(d1)}\u2013${year(d2)}`,
   };
+}
+
+export interface EventCandidate {
+  id: string;
+  /** Premier et dernier jour (AAAA-MM-JJ). */
+  start: string;
+  last: string;
+  /** Case « à la une » de l'événement. */
+  featured: boolean;
+}
+
+/**
+ * Événement à montrer dans l'emplacement « à la une » de l'accueil, selon `now` : l'événement choisi (`chosenId`) tant qu'il
+ * n'est pas passé ; sinon, parmi les événements encore à venir, le premier « à la une », à défaut le prochain. `null` si aucun.
+ * Même logique au build et dans le navigateur (src/scripts/une-evenement.ts) : la page reste juste entre deux builds.
+ */
+export function pickFeaturedEvent(chosenId: string | undefined, candidates: EventCandidate[], now: Date = new Date()): string | null {
+  const today = todayInBrussels(now);
+  const alive = candidates.filter((c) => isUpcomingDay(c.last, today));
+  const chosen = alive.find((c) => c.id === chosenId);
+  if (chosen) return chosen.id;
+  const next = [...alive].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+  return (next.find((c) => c.featured) ?? next[0])?.id ?? null;
 }

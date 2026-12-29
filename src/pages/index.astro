@@ -11,14 +11,33 @@ import DateList from '../components/DateList.astro';
 import PartnerStrip from '../components/PartnerStrip.astro';
 import { getHero, getHome, getNews, getProjects, getSettings, getUpcomingEvents } from '../lib/content.ts';
 import { toFeatured } from '../lib/featured.ts';
+import { dayString, lastDay, pickFeaturedEvent } from '../lib/events.ts';
 import { eventItem, newsTeaser } from '../lib/date-items.ts';
 import { typo } from '../lib/typo.ts';
 import '../styles/accueil.css';
 
 const home = await getHome();
 const settings = await getSettings();
-const featured = toFeatured(await getHero());
-const events = (await getUpcomingEvents()).slice(0, home.agendaCount);
+const hero = await getHero();
+const upcomingEvents = await getUpcomingEvents();
+const events = upcomingEvents.slice(0, home.agendaCount);
+// « À la une » : une actualité ou un texte libre ne périme pas. Un événement, si : le build rend donc l'événement choisi et
+// les événements encore à venir, un seul visible, et src/scripts/une-evenement.ts bascule sur le bon à l'ouverture de la page.
+type Une = { featured: NonNullable<ReturnType<typeof toFeatured>>; event?: { id: string; start: string; last: string; featured: boolean }; chosen?: boolean; visible: boolean };
+let unes: Une[] = [];
+if (hero?.kind === 'event') {
+  const pool = [hero.entry, ...upcomingEvents.filter((e) => e.id !== hero.entry.id)];
+  const candidates = pool.flatMap((e) => {
+    const featured = toFeatured({ kind: 'event', entry: e });
+    const event = { id: e.id, start: dayString(e.data.date), last: lastDay(e.data), featured: e.data.featured };
+    return featured ? [{ featured, event, chosen: e.id === hero.entry.id }] : [];
+  });
+  const shownId = pickFeaturedEvent(hero.entry.id, candidates.map((c) => c.event));
+  unes = candidates.map((c) => ({ ...c, visible: c.event.id === shownId }));
+} else {
+  const featured = toFeatured(hero);
+  if (featured) unes = [{ featured, visible: true }];
+}
 const projects = await getProjects();
 const projectTitles = new Map(projects.map((p) => [p.id, p.data.title]));
 // Actualités : un teaser (date, titre, chapeau), les plus récentes d'abord ; le détail est sur /actualites/.
@@ -76,11 +95,20 @@ const accroche = typo(home.intro.text);
           </div>
         </div>
       </div>
-      {featured && (
-        <aside class="acc-une ground-surface" aria-labelledby="une-label">
+      {unes.map(({ featured, event, chosen, visible }, i) => (
+        <aside
+          class="acc-une ground-surface"
+          aria-labelledby={`une-label-${i}`}
+          hidden={!visible}
+          data-une-event={event?.id}
+          data-une-start={event?.start}
+          data-une-last={event?.last}
+          data-une-featured={event?.featured ? '' : undefined}
+          data-une-chosen={chosen ? '' : undefined}
+        >
           <div class="wrap acc-une__row">
             <div class="acc-une__head">
-              <p class="acc-une__label" id="une-label">À la une</p>
+              <p class="acc-une__label" id={`une-label-${i}`}>À la une</p>
               <p class="acc-une__title">{typo(featured.title)}</p>
             </div>
             <div class="acc-une__body">
@@ -89,7 +117,7 @@ const accroche = typo(home.intro.text);
             </div>
           </div>
         </aside>
-      )}
+      ))}
     </section>
 
     <!-- Tableau 2 : l'agenda, trois dates au plus, sur blanc ; la photo de l'agenda en duotone glisse dans son cadre. -->
@@ -197,5 +225,6 @@ const accroche = typo(home.intro.text);
   </div>
   <script>
     import '../scripts/accueil-motion.ts';
+    import '../scripts/une-evenement.ts';
   </script>
 </Base>
