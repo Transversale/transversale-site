@@ -1,7 +1,7 @@
 {
   "hero": {
     "source": "news",
-    "news": "src/content/news/exemple-video-potlatch.md",
+    "news": "src/content/news/mini-festival-mai-2027.md",
     "image": {
       "src": "../../assets/photos/chanteur-chapeau-rouge.jpg",
       "alt": "Un homme à barbe grisonnante, coiffé d'un chapeau rouge, parle dans un micro sur fond sombre."
