@@ -49,6 +49,8 @@ const teaser = home.projects.featured
 const heroImage = home.hero.image;
 const agendaImage = home.agenda.image;
 const accroche = typo(home.intro.text);
+// Grand titre : une phrase ; chaque retour à la ligne saisi dans Pages CMS ouvre une ligne de l'escalier.
+const heroLines = home.intro.title.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => typo(l));
 ---
 
 <Base
@@ -68,8 +70,8 @@ const accroche = typo(home.intro.text);
     (function(d){d.classList.add('acc-js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('acc-rm');setTimeout(function(){d.classList.add('acc-safe')},4000)})(document.documentElement);
   </script>
   <div class="acc">
-    <!-- Tableau 1 : le héros. La photo en duotone remplit l'écran sur un plan lent ; les trois verbes, en escalier,
-         sortent de la bouche du chanteur ; la barre se trace sous le dernier. -->
+    <!-- Tableau 1 : le héros. La photo en duotone remplit l'écran sur un plan lent ; la phrase des trois missions, en escalier,
+         sortent de la bouche du chanteur ; la barre se trace sous la dernière. -->
     <section class="acc-hero ground-inverse" aria-labelledby="hero-h" data-px-box>
       {heroImage && (
         <div class="acc-plate acc-hero__plate" data-px="0.5" data-px-m="0.4" data-px-mode="top">
@@ -78,9 +80,7 @@ const accroche = typo(home.intro.text);
       )}
       <div class="acc-hero__copy wrap" data-px="0.35" data-px-copy>
         <h1 id="hero-h" class="acc-hero__title">
-          <span class="acc-line" style="--i: 0"><span>Créer,</span></span>
-          <span class="acc-line" style="--i: 1"><span>transmettre,</span></span>
-          <span class="acc-line" style="--i: 2"><span>accompagner</span></span>
+          {heroLines.map((line, i) => <><span class="acc-line" style={`--i: ${i}`}><span>{line}</span></span>{' '}</>)}
           <span class="acc-trait acc-hero__trait" aria-hidden="true"></span>
         </h1>
         <div class="acc-hero__foot">

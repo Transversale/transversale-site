@@ -114,6 +114,11 @@ content:
             label: Présentation
             type: object
             fields:
+              - name: title
+                label: Grand titre de l'accueil (une seule phrase)
+                description: "La phrase en très gros sur la photo. Chaque retour à la ligne commence une nouvelle ligne décalée, comme un escalier ; sans retour à la ligne, la phrase se coupe toute seule. Restez court : quelques mots par ligne."
+                type: text
+                required: true
               - name: text
                 label: Texte d'introduction (sous le titre de l'accueil)
                 type: text
